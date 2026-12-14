@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -41,17 +41,27 @@ describe("Home page", () => {
     expect(screen.getByText("The underground")).toBeInTheDocument();
   });
 
-  it("renders the 4 theme options", () => {
+  it("opens the theme dropdown with 4 options", () => {
     render(
       <ThemeProvider initialTheme="phoenix">
         <Home />
       </ThemeProvider>
     );
-    const groups = screen.getAllByRole("radiogroup", { name: /color theme/i });
-    expect(groups.length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("radio", { name: "Phoenix" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("radio", { name: "Light" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("radio", { name: "Dark" }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("radio", { name: "System" }).length).toBeGreaterThan(0);
+
+    const trigger = screen.getByRole("button", { name: /theme: phoenix/i });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    const group = screen.getByRole("radiogroup", { name: /color theme/i });
+    expect(group).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Phoenix" })).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByRole("radio", { name: "Light" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("radio", { name: "Dark" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "System" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(screen.queryByRole("radiogroup", { name: /color theme/i })).not.toBeInTheDocument();
   });
 });

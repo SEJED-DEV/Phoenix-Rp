@@ -26,6 +26,15 @@ docs/                    # markdown docs (this guide + user guide)
 
 The hero video is a derived 12.4s silent loop (`public/videos/hero-loop.mp4`) with a poster (`public/images/hero-poster.jpg`). The full community trailer (138s, 55 MB) is not committed; keep it outside the repo (e.g. `media-src/hero-full.mp4`) and regenerate the loop with ffmpeg if the source changes.
 
+## Interface layer
+
+- `src/components/SiteHeader.tsx` — sticky floating pill (`.header-pill` inside `.site-header`). The header is `pointer-events: none`, the pill re-enables pointer events. Section anchors use `scroll-margin-top` to clear the bar.
+- `src/components/ThemeSwitcher.tsx` — disclosure trigger (`aria-haspopup="menu"`, `aria-expanded`) + `role="radiogroup"` popover of `role="radio"` items (`aria-checked`). Closes on outside pointerdown, `Escape`, and selection.
+- `src/components/HeroVideo.tsx` — muted inline loop with manual opacity fades at the loop boundary; poster + gradient cover first paint and blocked autoplay.
+- `src/components/ContextMenu.tsx` — mounted once in `src/app/layout.tsx`. On `(pointer: fine)` it replaces `contextmenu` with a `role="menu"` (arrow-key roving focus, `Escape`, outside pointerdown, scroll/resize close). Inputs, textareas, selects, `[contenteditable='true']`, and `[data-native-menu]` keep the native menu; coarse pointers are ignored.
+- `src/app/page.module.css` — about section uses `::before` with `/images/banner.webp` at `blur(80px)` and `::after` as a theme-aware gradient veil.
+- `src/app/globals.css` — themed scrollbar (`scrollbar-color` for Firefox, `::-webkit-scrollbar-*` for Chromium/Safari) and the context menu / theme dropdown styles.
+
 ## Local development
 
 ```bash

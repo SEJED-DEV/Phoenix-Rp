@@ -142,6 +142,36 @@ function UserDocs() {
       </section>
 
       <section className="docs-section">
+        <p className="docs-section-kicker">Website settings</p>
+        <h2 className="docs-heading">Moving around the site</h2>
+        <ul className="docs-list docs-list-bullets">
+          <li className="docs-list-item">
+            <strong>Floating menu bar.</strong> The bar at the top stays with you
+            while you scroll. On phones it collapses into a menu button.
+          </li>
+          <li className="docs-list-item">
+            <strong>Theme dropdown.</strong> Tap the theme button, then pick
+            Phoenix, Light, Dark, or System. The menu closes after you choose.
+          </li>
+          <li className="docs-list-item">
+            <strong>Background video.</strong> The home page plays a short,
+            silent city clip behind the title. It loops automatically; if your
+            device blocks autoplay you will see a still image instead.
+          </li>
+          <li className="docs-list-item">
+            <strong>Right-click menu.</strong> On a computer, right-click anywhere
+            for shortcuts: Home, The city, Docs, Discord, copy the connect code, or
+            jump back to the top. Right-clicking inside a text field keeps the
+            normal browser menu so copy and paste still work.
+          </li>
+          <li className="docs-list-item">
+            <strong>Scrollbar.</strong> The scrollbar picks up the colors of your
+            chosen theme.
+          </li>
+        </ul>
+      </section>
+
+      <section className="docs-section">
         <p className="docs-section-kicker">Need help?</p>
         <h2 className="docs-heading">Contact &amp; community</h2>
         <p className="docs-text">
@@ -159,6 +189,43 @@ function UserDocs() {
 function DevDocs() {
   return (
     <div className="docs-body">
+      <section className="docs-section">
+        <p className="docs-section-kicker">Interface</p>
+        <h2 className="docs-heading">Landing page components</h2>
+        <ul className="docs-list docs-list-bullets">
+          <li className="docs-list-item">
+            <strong>Floating header:</strong> <code className="docs-code">SiteHeader</code> renders a sticky
+            translucent pill (<code className="docs-code">.header-pill</code>). The header itself is
+            <code className="docs-code">pointer-events: none</code> so the pill floats over content; section anchors
+            get <code className="docs-code">scroll-margin-top</code> to clear it.
+          </li>
+          <li className="docs-list-item">
+            <strong>Theme dropdown:</strong> <code className="docs-code">ThemeSwitcher</code> is a disclosure
+            button plus a <code className="docs-code">role=&quot;radiogroup&quot;</code> popover of
+            <code className="docs-code">role=&quot;radio&quot;</code> items. It closes on outside pointerdown and
+            <code className="docs-code">Escape</code>, and reports state through
+            <code className="docs-code">aria-expanded</code> / <code className="docs-code">aria-checked</code>.
+          </li>
+          <li className="docs-list-item">
+            <strong>Hero video:</strong> <code className="docs-code">HeroVideo</code> plays
+            <code className="docs-code">/videos/hero-loop.mp4</code> muted and inline, fades in/out around the loop
+            boundary, and falls back to <code className="docs-code">/images/hero-poster.jpg</code> plus the gradient.
+          </li>
+          <li className="docs-list-item">
+            <strong>Context menu:</strong> <code className="docs-code">ContextMenu</code> is mounted in the root
+            layout. It swaps the native right-click menu for a <code className="docs-code">role=&quot;menu&quot;</code>
+            with arrow-key navigation, restores focus, closes on outside click/scroll/<code className="docs-code">Escape</code>,
+            and only activates on <code className="docs-code">(pointer: fine)</code>. Inputs, textareas, selects,
+            and <code className="docs-code">[data-native-menu]</code> keep the native menu.
+          </li>
+          <li className="docs-list-item">
+            <strong>Scroll reveals:</strong> <code className="docs-code">RevealObserver</code> adds
+            <code className="docs-code">is-visible</code> via IntersectionObserver; the scrollbar is themed in
+            <code className="docs-code">globals.css</code> (WebKit + Firefox).
+          </li>
+        </ul>
+      </section>
+
       <section className="docs-section">
         <p className="docs-section-kicker">Overview</p>
         <h2 className="docs-heading">Project overview</h2>
@@ -259,8 +326,12 @@ src/app/layout.tsx               # Root layout + fonts + metadata
 src/app/globals.css              # Theme tokens + base styles
 src/app/api/theme/route.ts       # Theme GET/POST (Supabase persistence)
 src/components/ThemeProvider.tsx   # Theme state + DB sync
-src/components/ThemeSwitcher.tsx   # Theme picker UI
-src/components/SiteHeader.tsx      # Header / nav
+src/components/ThemeSwitcher.tsx   # Theme dropdown (radiogroup popover)
+src/components/SiteHeader.tsx      # Floating header / nav pill
+src/components/MobileNav.tsx       # Mobile disclosure menu
+src/components/HeroVideo.tsx       # Hero loop + fade + poster fallback
+src/components/ContextMenu.tsx     # Custom right-click menu
+src/components/Reveal.tsx          # Scroll reveal observer
 src/components/SiteFooter.tsx      # Footer
 src/lib/theme.ts                 # Theme types/constants
 src/lib/supabase/*               # Supabase client helpers

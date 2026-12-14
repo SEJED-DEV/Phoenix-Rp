@@ -14,7 +14,8 @@ Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 - **Landing page (`/`)** — full-bleed cinematic hero over the community video (gradient headline, join CTAs, direct-connect code, live stat bar), partner strip, about section with the community banner, four roleplay paths, a three-step onboarding, and a join card.
 - **Docs (`/docs`)** — in-site documentation with a **User guide** / **Developer docs** toggle.
 - **Privacy (`/privacy`)** and **Terms (`/terms`)** — kept up to date with actual behavior.
-- **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets.
+- **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
+- **Interface details** — a floating translucent pill navbar, a background hero video (`/videos/hero-loop.mp4`, 12.4s silent loop) with poster fallback, a blurred banner backdrop behind the about section, a themed custom scrollbar, and a custom right-click context menu on desktop (Home, The city, Docs, Discord, copy connect code, back to top). Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
 
 ## Tech stack
 
@@ -55,7 +56,15 @@ src/
     docs/page.tsx            # In-site docs (user/dev toggle)
     privacy/page.tsx         # Privacy policy
     terms/page.tsx           # Terms of service
-  components/                # Header, footer, theme provider/switcher, docs content
+  components/
+    SiteHeader.tsx           # Floating pill header + nav
+    ThemeSwitcher.tsx        # Theme dropdown (radiogroup popover)
+    MobileNav.tsx            # Mobile disclosure menu
+    HeroVideo.tsx            # Hero loop, fades, poster fallback
+    ContextMenu.tsx          # Custom desktop right-click menu
+    Reveal.tsx               # Scroll reveal observer
+    SiteFooter.tsx           # Footer
+    DocsContent.tsx          # User guide + developer docs content
   lib/
     theme.ts                 # Theme types/constants
     supabase/                # Supabase client/server/middleware helpers

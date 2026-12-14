@@ -14,13 +14,20 @@ The site is the public home for Tunisian Phoenix RP (phoenixrp.online), a Tunisi
 
 ## Changing the theme
 
-Use the theme switcher in the top bar. Options:
+Use the theme dropdown in the floating top bar: open it, then choose one option.
 - **Phoenix** (default) — branded ash/ember look.
 - **Light** — bright theme.
 - **Dark** — neutral dark theme.
 - **System** — follows your device light/dark setting.
 
 Your choice is saved automatically. It is also stored on the server side (by a random browser ID) so it can be restored even after cookie/local storage loss in the same browser profile.
+
+## Getting around
+
+- The top bar floats and stays visible as you scroll. On phones it collapses into a menu button.
+- The home hero plays a short silent background video; if autoplay is blocked, a still image shows instead.
+- On a computer, right-click anywhere to open a quick menu: Home, The city, Docs, Discord, copy the connect code, or jump back to the top. Right-clicking inside a text field keeps the normal browser menu.
+- The scrollbar follows your chosen theme.
 
 ## Pages
 

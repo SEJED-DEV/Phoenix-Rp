@@ -19,6 +19,7 @@ export function MobileNav() {
       <summary aria-label="Open menu">
         <span aria-hidden="true" />
         <span aria-hidden="true" />
+        <span aria-hidden="true" />
       </summary>
       <div className="nav-mobile-panel" onClick={close}>
         <Link href="/#about">About</Link>

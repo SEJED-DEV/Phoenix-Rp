@@ -7,6 +7,12 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 ## [Unreleased]
 
 ### Added
+- Floating pill navbar: the header now renders as a sticky, translucent, rounded bar (`.header-pill`) that floats over content, with anchor scroll offsets so sections clear it.
+- Theme dropdown: the header theme control is now a disclosure button that opens a `role="radiogroup"` popover (Phoenix / Light / Dark / System) with check marks, outside-click and `Escape` close, and arrow-free keyboard support.
+- About section backdrop: the banner image now sits behind the about copy as a heavy blur (`filter: blur(80px)`) with a gradient veil, matching the hero's depth.
+- Custom context menu: right-click on desktop swaps the native menu for a brand menu (Home, The city, Docs, Discord, copy connect code, back to top) with arrow-key navigation; inputs and `[data-native-menu]` keep the native menu, and touch devices are untouched.
+- Themed custom scrollbar (Firefox `scrollbar-color` + WebKit pseudo-elements) that follows the active theme.
+- Context-menu unit tests plus `@testing-library` auto-cleanup in the test setup.
 - Initial Next.js 16 + TypeScript + Supabase app scaffold (`phoenix-app`).
 - Branded landing page for Tunisian Phoenix RP (hero, about, paths, join sections) with live-site content.
 - Hero background video component with fade-in/fade-out seamless loop and poster frame (`/videos/hero-loop.mp4`, 12s silent dark loop, 2.8 MB) and gradient fallback.
@@ -21,6 +27,8 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 - `LICENSE` (private/use allowed with attribution to Sejed / sejed.dev).
 
 ### Changed
+- Header navigation replaced the full-width bar with a floating pill; mobile keeps the hamburger disclosure, the theme trigger drops its text label below 900px, and the join button hides on small screens.
+- Hero video scrim rebalanced (slightly brighter, more saturated loop with a softer center vignette) so the footage reads without washing out the headline.
 - Landing page redesign pass: full-bleed centered hero over the background video (gradient headline, single CTA pair, inline connect code, stat bar), partner strip, image-backed about section, icon path cards, three-column steps, and a framed join card with a connection panel. Removed the stacked right-hand hero panel, the washed-out banner overlay, and the duplicated "Your story starts here." heading.
 - Header/footer: visible navigation restored below 1100px (scrollable second row), logo mark now renders the image at 34px instead of clipping it into a 14px box, added large button and screen-reader-only utilities.
 - Hero video is brighter/more saturated with a fixed dark cinematic scrim so the hero copy stays readable in every theme.
