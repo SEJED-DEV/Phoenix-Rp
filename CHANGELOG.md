@@ -44,6 +44,7 @@ The format is based on Keep a Changelog, and this project follows Semantic Versi
 
 ### Deployed
 - Reference server (`5.175.245.13`): `/opt/phoenix-rp` built and served by `phoenix-rp.service` on port `3010`; Cloudflare Tunnel ingress added for `next.phoenixrp.online`. The legacy PM2 `site` (`:3000`) and `bot` processes were left running and untouched. Cutover of `phoenixrp.online` / `www` to the new app is deferred until the owner approves.
+- UI pass deployed to the same `:3010` service (backup saved under `/root/phoenix-backups/`); verified home, `/docs`, `hero-loop.mp4`, and `hero-poster.jpg` all return 200, and the theme dropdown + context menu were exercised against `https://next.phoenixrp.online`.
 
 ### Notes
 - Community links: Discord https://discord.gg/XWTehUwsNb, Connect `cfx.re/join/bddk9b4`.
