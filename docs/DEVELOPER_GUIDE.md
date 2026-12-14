@@ -1,0 +1,170 @@
+﻿# Tunisian Phoenix RP — Developer Guide
+
+This guide is for developers and operators maintaining the website.
+
+## Stack
+
+- Next.js 16 (App Router, `src/`, Turbopack)
+- React 19 + TypeScript
+- Supabase (`@supabase/supabase-js`, `@supabase/ssr`) for theme preference persistence
+- Vitest + Testing Library for tests
+- CSS custom properties for 4 themes (`phoenix`, `light`, `dark`, `system`)
+
+## Project structure
+
+```text
+src/app/                 # routes (/, /docs, /privacy, /terms, /api/theme)
+src/components/          # UI components (header/footer/theme/docs/hero)
+src/lib/theme.ts         # theme constants/types
+src/lib/supabase/        # env guard + supabase clients (server/browser/middleware)
+supabase/schema.sql      # DB schema
+supabase/migrations/     # local supabase migrations
+scripts/setup-host.sh    # one-command host setup (Linux server)
+public/                  # static assets (public/videos/hero-loop.mp4 + hero-poster.jpg)
+docs/                    # markdown docs (this guide + user guide)
+```
+
+The hero video is a derived 12.4s silent loop (`public/videos/hero-loop.mp4`) with a poster (`public/images/hero-poster.jpg`). The full community trailer (138s, 55 MB) is not committed; keep it outside the repo (e.g. `media-src/hero-full.mp4`) and regenerate the loop with ffmpeg if the source changes.
+
+## Local development
+
+```bash
+npm install
+copy .env.example .env.local   # Windows
+# fill NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm run dev
+```
+
+App runs on http://localhost:3000.
+
+## Quality checks
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run test
+npm run build
+```
+
+## Environment variables
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+If missing/placeholder, the app still runs. Theme persistence falls back to cookie/localStorage; DB sync is skipped.
+
+## Supabase (local, optional)
+
+Requires Docker.
+
+```bash
+npx supabase start
+npx supabase status
+```
+
+Then copy local API URL + anon key into `.env.local`. Migrations in `supabase/migrations/` are applied by local Supabase.
+
+## Supabase (hosted)
+
+1. Create a Supabase project.
+2. Put project URL + anon key in `.env.local`.
+3. Run `supabase/schema.sql` (or apply migration) in Supabase SQL editor.
+
+## Theme system
+
+- Themes: `phoenix` (default), `light`, `dark`, `system`.
+- Server reads cookie `phoenix-theme` in `src/app/layout.tsx` to set `<html data-theme>`.
+- `ThemeProvider` syncs with `/api/theme` and persists choice to DB (when configured) + localStorage/cookie.
+- `/api/theme` stores preference in `public.theme_preferences` keyed by random `visitor_id`.
+
+## Hosting (simple, one command)
+
+On a fresh Linux machine (Ubuntu/Debian) with SSH access:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SEJED-DEV/Phoenix-Rp/main/scripts/setup-host.sh | bash
+```
+
+Or clone and run:
+
+```bash
+git clone https://github.com/SEJED-DEV/Phoenix-Rp.git /opt/phoenix-rp
+cd /opt/phoenix-rp
+APP_PORT=3010 bash scripts/setup-host.sh
+```
+
+What the script does (safe/additive):
+- installs missing dependencies (git/curl, Node 20) only if missing; add `INSTALL_DOCKER=1` to also install Docker
+- clones/updates repo (does not touch other services)
+- creates `.env.local` from example if missing (does not overwrite)
+- runs `npm install --legacy-peer-deps` + `npm run build`
+- creates/enables a systemd service `phoenix-rp` on `APP_PORT` (default 3010)
+- runs a health check against `http://127.0.0.1:$APP_PORT/`
+
+It fails if the chosen port is busy, unless the port belongs to an already-running `phoenix-rp.service` (re-install in place). Pick another port with `APP_PORT=...`. Never stop unrelated services to free a port.
+
+Manual start (without systemd):
+
+```bash
+cd /opt/phoenix-rp
+npm install --legacy-peer-deps
+npm run build
+PORT=3010 npm run start -- --port 3010
+```
+
+### Reference host layout
+
+| Piece | Value |
+| --- | --- |
+| App directory | `/opt/phoenix-rp` |
+| App port | `3010` (systemd `phoenix-rp.service`, unit template in `scripts/phoenix-rp.service`) |
+| Public preview | `https://next.phoenixrp.online` |
+| Tunnel | existing Cloudflare Tunnel (`cloudflared tunnel run phoenix-site`) |
+| Legacy stack | PM2 `site` on `:3000` and `bot` — still serving `phoenixrp.online`, left running untouched |
+
+Hostname cutover is deliberately deferred: `phoenixrp.online` and `www` still point at `:3000` until the owner approves switching to the new app.
+
+The tunnel config (`/root/.cloudflared/config.yml`) maps the public hostname to the app:
+
+```yaml
+ingress:
+  - hostname: next.phoenixrp.online
+    service: http://127.0.0.1:3010
+  - hostname: phoenixrp.online
+    service: http://127.0.0.1:3000
+  - hostname: www.phoenixrp.online
+    service: http://127.0.0.1:3000
+  - service: http_status:404
+```
+
+To publish the new app on the main domain, change the `phoenixrp.online` / `www` entries to `http://127.0.0.1:3010` and restart the tunnel. Back up the file first (`cp config.yml config.yml.bak`); rollback is restoring the backup and restarting the tunnel.
+
+```bash
+cloudflared tunnel route dns phoenix-site next.phoenixrp.online  # once per hostname
+pm2 restart tunnel                                               # cloudflared is PM2-managed here
+curl -sI https://next.phoenixrp.online | head -1                 # expect 200
+```
+
+Firewall note: UFW only allows SSH on this host; public traffic arrives through the tunnel, so the app port does not need to be opened.
+
+## Updating a deployed server
+
+```bash
+cd /opt/phoenix-rp
+git pull
+npm install --legacy-peer-deps
+npm run build
+sudo systemctl restart phoenix-rp.service
+```
+
+Until the repository is pushed to GitHub, sync files with `rsync`/`scp` (excluding `node_modules`, `.next`, `.env.local`) and run the same build/restart commands.
+
+## APISIX (optional gateway)
+
+Use APISIX in front of the app for WAF/rate-limit/IP rules/logging. Point upstream to the app port (e.g. `127.0.0.1:3010`). Do not expose admin ports publicly; keep keys secret.
+
+## Notes
+
+- Do not commit `.env.local`.
+- Keep README, CHANGELOG, `/docs` site pages, privacy/terms, and these docs updated with behavior changes.
+- Creator: Sejed (https://sejed.dev).
