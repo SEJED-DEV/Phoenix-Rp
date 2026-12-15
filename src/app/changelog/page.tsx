@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+
+export const metadata: Metadata = {
+  title: "Changelog",
+  description: "What changed in the Tunisian Phoenix RP website, in plain language.",
+};
+
+type Entry = {
+  version: string;
+  date: string;
+  note: string;
+  sections: { title: string; items: string[] }[];
+};
+
+const ENTRIES: Entry[] = [
+  {
+    version: "Unreleased",
+    date: "2026-12-15",
+    note: "Latest website work, shipping to the live preview.",
+    sections: [
+      {
+        title: "Added",
+        items: [
+          "A dedicated changelog page so updates are easy to find on the site.",
+          "A custom 404 page with an interactive desert scene that follows your selected theme.",
+          "A floating pill navbar that stays visible while you scroll and no longer takes layout space.",
+          "A theme dropdown (Phoenix, Light, Dark, System) with keyboard support and saved preference.",
+          "A custom desktop right-click menu with quick actions (Discord, copy connect code, back to top).",
+          "A themed custom scrollbar that matches the active look.",
+        ],
+      },
+      {
+        title: "Improved",
+        items: [
+          "The hero background video starts more reliably and retries playback when the browser blocks autoplay.",
+          "Docs, Privacy, and Terms pages now share the same visual style as the main site.",
+          "The hero and about section visuals were rebalanced for clearer, more readable presentation.",
+        ],
+      },
+    ],
+  },
+  {
+    version: "Initial release",
+    date: "2026-05-15",
+    note: "The first public version of the Tunisian Phoenix RP website.",
+    sections: [
+      {
+        title: "Highlights",
+        items: [
+          "Branded landing page with hero video, city paths, and a clear join flow.",
+          "Four-theme system (Phoenix, Light, Dark, System) with saved preference.",
+          "In-site Docs with User and Developer guides, plus Privacy and Terms pages.",
+          "Supabase-backed theme preference storage with a safe browser fallback.",
+        ],
+      },
+    ],
+  },
+];
+
+export default function ChangelogPage() {
+  return (
+    <>
+      <SiteHeader />
+      <main className="doc-page">
+        <div className="container doc-narrow">
+          <div className="doc-hero">
+            <p className="section-kicker">Updates</p>
+            <h1 className="doc-title">Changelog</h1>
+            <p className="doc-lead">
+              A clear record of what changed on the Tunisian Phoenix RP website.
+            </p>
+          </div>
+
+          <div className="docs-body">
+            {ENTRIES.map((entry) => (
+              <section className="docs-section" key={entry.version}>
+                <p className="docs-section-kicker">{entry.date}</p>
+                <h2 className="docs-heading">{entry.version}</h2>
+                <p className="docs-text">{entry.note}</p>
+                {entry.sections.map((section) => (
+                  <div key={section.title} className="changelog-group">
+                    <h3 className="changelog-group-title">{section.title}</h3>
+                    <ul className="docs-list docs-list-bullets">
+                      {section.items.map((item) => (
+                        <li className="docs-list-item" key={item}>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+        </div>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

@@ -37,6 +37,9 @@ export function SiteHeader() {
             <Link className="nav-link" href="/docs">
               Docs
             </Link>
+            <Link className="nav-link" href="/changelog">
+              Changelog
+            </Link>
           </nav>
 
           <div className="header-actions">

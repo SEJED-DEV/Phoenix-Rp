@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { DM_Sans } from "next/font/google";
 import "./globals.css";
+import "@/lib/shake404/shake404.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ContextMenu } from "@/components/ContextMenu";
 import { DEFAULT_THEME, THEME_COOKIE, isTheme } from "@/lib/theme";

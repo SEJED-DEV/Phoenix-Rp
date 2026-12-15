@@ -146,8 +146,9 @@ function UserDocs() {
         <h2 className="docs-heading">Moving around the site</h2>
         <ul className="docs-list docs-list-bullets">
           <li className="docs-list-item">
-            <strong>Floating menu bar.</strong> The bar at the top stays with you
-            while you scroll. On phones it collapses into a menu button.
+            <strong>Floating menu bar.</strong> The bar at the top stays visible
+            while you scroll (it floats over the page) and doesn&apos;t take extra layout space.
+            On phones it collapses into a menu button.
           </li>
           <li className="docs-list-item">
             <strong>Theme dropdown.</strong> Tap the theme button, then pick
@@ -155,8 +156,13 @@ function UserDocs() {
           </li>
           <li className="docs-list-item">
             <strong>Background video.</strong> The home page plays a short,
-            silent city clip behind the title. It loops automatically; if your
-            device blocks autoplay you will see a still image instead.
+            silent city clip behind the title. If autoplay is blocked, it retries
+            after your first interaction and a still image shows instead.
+          </li>
+          <li className="docs-list-item">
+            <strong>Changelog &amp; missing pages.</strong> See{" "}
+            <a className="docs-link" href="/changelog">/changelog</a> for updates.
+            If you open a bad link, a themed desert 404 page helps you get back home.
           </li>
           <li className="docs-list-item">
             <strong>Right-click menu.</strong> On a computer, right-click anywhere
@@ -194,10 +200,10 @@ function DevDocs() {
         <h2 className="docs-heading">Landing page components</h2>
         <ul className="docs-list docs-list-bullets">
           <li className="docs-list-item">
-            <strong>Floating header:</strong> <code className="docs-code">SiteHeader</code> renders a sticky
-            translucent pill (<code className="docs-code">.header-pill</code>). The header itself is
-            <code className="docs-code">pointer-events: none</code> so the pill floats over content; section anchors
-            get <code className="docs-code">scroll-margin-top</code> to clear it.
+            <strong>Floating header:</strong> <code className="docs-code">SiteHeader</code> renders a fixed
+            translucent pill (<code className="docs-code">.header-pill</code>) that stays on screen and takes no layout space.
+            The header itself is <code className="docs-code">pointer-events: none</code> so the pill floats over content;
+            section anchors and hero top padding clear it.
           </li>
           <li className="docs-list-item">
             <strong>Theme dropdown:</strong> <code className="docs-code">ThemeSwitcher</code> is a disclosure
@@ -402,3 +408,5 @@ journalctl -u phoenix-rp.service -f`}</code></pre>
     </div>
   );
 }
+
+

@@ -48,15 +48,34 @@ export function HeroVideo() {
       rafRef.current = requestAnimationFrame(tick);
     };
 
+    const tryPlay = () => {
+      if (video.paused) {
+        void video.play().catch(() => {
+          // Autoplay may be blocked; keep gradient fallback and retry on interaction.
+        });
+      }
+    };
+
     const onLoaded = () => {
       video.style.opacity = "0";
-      void video.play().catch(() => {
-        // Autoplay may be blocked; keep gradient fallback.
-      });
+      tryPlay();
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tryPlay();
+    };
+
+    const onFirstInteraction = () => {
+      tryPlay();
     };
 
     video.addEventListener("play", onPlay);
     video.addEventListener("loadeddata", onLoaded);
+    video.addEventListener("canplay", tryPlay);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pointerdown", onFirstInteraction, { passive: true });
+    window.addEventListener("keydown", onFirstInteraction);
+    window.addEventListener("touchstart", onFirstInteraction, { passive: true });
 
     // If already ready (e.g. cached)
     if (video.readyState >= 2) onLoaded();
@@ -64,6 +83,11 @@ export function HeroVideo() {
     return () => {
       video.removeEventListener("play", onPlay);
       video.removeEventListener("loadeddata", onLoaded);
+      video.removeEventListener("canplay", tryPlay);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pointerdown", onFirstInteraction);
+      window.removeEventListener("keydown", onFirstInteraction);
+      window.removeEventListener("touchstart", onFirstInteraction);
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
@@ -76,7 +100,7 @@ export function HeroVideo() {
         autoPlay
         muted
         playsInline
-        preload="metadata"
+        preload="auto"
         poster="/images/hero-poster.jpg"
         // Curated silent loop (dark, no burned-in titles). Full trailer kept outside public/.
         src="/videos/hero-loop.mp4"

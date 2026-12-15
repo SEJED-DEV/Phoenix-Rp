@@ -16,7 +16,7 @@
   display: flex;
   align-items: center;
   min-height: min(940px, 92svh);
-  padding: clamp(104px, 16vh, 180px) 0 clamp(72px, 10vh, 120px);
+  padding: clamp(132px, 19vh, 210px) 0 clamp(72px, 10vh, 120px);
   overflow: clip;
   color: #f7f4f0;
   border-bottom: 1px solid rgba(247, 244, 240, 0.1);
@@ -665,3 +665,4 @@
     margin: 0;
   }
 }
+

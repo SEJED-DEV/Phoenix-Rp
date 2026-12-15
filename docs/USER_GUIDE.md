@@ -1,4 +1,4 @@
-﻿# Tunisian Phoenix RP — User Guide
+# Tunisian Phoenix RP — User Guide
 
 This guide is for anyone visiting or using the Phoenix RP website.
 
@@ -24,8 +24,8 @@ Your choice is saved automatically. It is also stored on the server side (by a r
 
 ## Getting around
 
-- The top bar floats and stays visible as you scroll. On phones it collapses into a menu button.
-- The home hero plays a short silent background video; if autoplay is blocked, a still image shows instead.
+- The top bar floats over the page and stays visible as you scroll. On phones it collapses into a menu button.
+- The home hero plays a short silent background video; if autoplay is blocked, it retries after your first interaction and a still image shows instead.
 - On a computer, right-click anywhere to open a quick menu: Home, The city, Docs, Discord, copy the connect code, or jump back to the top. Right-clicking inside a text field keeps the normal browser menu.
 - The scrollbar follows your chosen theme.
 
@@ -39,3 +39,4 @@ Your choice is saved automatically. It is also stored on the server side (by a r
 ## Need help
 
 Join the Discord: https://discord.gg/XWTehUwsNb
+

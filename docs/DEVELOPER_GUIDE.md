@@ -1,4 +1,4 @@
-﻿# Tunisian Phoenix RP — Developer Guide
+# Tunisian Phoenix RP — Developer Guide
 
 This guide is for developers and operators maintaining the website.
 
@@ -13,10 +13,11 @@ This guide is for developers and operators maintaining the website.
 ## Project structure
 
 ```text
-src/app/                 # routes (/, /docs, /privacy, /terms, /api/theme)
-src/components/          # UI components (header/footer/theme/docs/hero)
+src/app/                 # routes (/, /docs, /changelog, /privacy, /terms, /api/theme, not-found)
+src/components/          # UI components (header/footer/theme/docs/hero/404)
 src/lib/theme.ts         # theme constants/types
 src/lib/supabase/        # env guard + supabase clients (server/browser/middleware)
+src/lib/shake404/        # vendored shake-404 engine (MIT, SShehan716)
 supabase/schema.sql      # DB schema
 supabase/migrations/     # local supabase migrations
 scripts/setup-host.sh    # one-command host setup (Linux server)
@@ -177,3 +178,4 @@ Use APISIX in front of the app for WAF/rate-limit/IP rules/logging. Point upstre
 - Do not commit `.env.local`.
 - Keep README, CHANGELOG, `/docs` site pages, privacy/terms, and these docs updated with behavior changes.
 - Creator: Sejed (https://sejed.dev).
+

@@ -18,6 +18,7 @@ export function SiteFooter() {
               Connect
             </a>
             <Link href="/docs">Docs</Link>
+            <Link href="/changelog">Changelog</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
           </nav>

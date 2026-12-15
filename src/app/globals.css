@@ -220,10 +220,10 @@ html {
   background: transparent;
 }
 
-/* Offset anchored sections for the floating header */
+/* Offset anchored sections for the fixed floating header */
 section[id],
 main[id] {
-  scroll-margin-top: 88px;
+  scroll-margin-top: 96px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -379,12 +379,14 @@ main[id] {
 }
 
 /* ===========================================
-   HEADER — floating pill
+   HEADER — floating pill (fixed overlay, no layout space)
    =========================================== */
 
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 12px;
+  left: 0;
+  right: 0;
   z-index: 100;
   pointer-events: none;
 }
@@ -872,7 +874,10 @@ main[id] {
 .doc-page {
   position: relative;
   z-index: 1;
-  padding: 72px 0 96px;
+  padding: 132px 0 96px;
+  background:
+    radial-gradient(900px 420px at 15% -10%, color-mix(in srgb, var(--hero-glow) 85%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-elev) 70%, transparent), transparent 28%);
 }
 
 .doc-narrow {
@@ -1169,3 +1174,23 @@ main[id] {
   object-fit: cover;
   display: block;
 }
+
+.changelog-group + .changelog-group {
+  margin-top: 20px;
+}
+.changelog-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin: 18px 0 10px;
+}
+
+.s404 {
+  z-index: 120;
+}
+.s404 .s404-home {
+  color: inherit;
+}
+

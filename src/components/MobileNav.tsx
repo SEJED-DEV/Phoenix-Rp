@@ -26,6 +26,7 @@ export function MobileNav() {
         <Link href="/#city">The city</Link>
         <Link href="/#join">Join</Link>
         <Link href="/docs">Docs</Link>
+        <Link href="/changelog">Changelog</Link>
         <a
           className="btn btn-primary"
           href="https://discord.gg/XWTehUwsNb"
