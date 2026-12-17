@@ -1,0 +1,95 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = atob(base64);
+  return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+}
+
+export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
+  const supported = typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const [permission, setPermission] = useState<NotificationPermission | "unsupported">(supported ? Notification.permission : "unsupported");
+  const [subscribed, setSubscribed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supported) return;
+    let cancelled = false;
+    void (async () => {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!cancelled) setSubscribed(!!sub);
+    })();
+    return () => { cancelled = true; };
+  }, [supported]);
+
+  async function enable() {
+    if (!vapidPublicKey) { setMsg("Push is not configured on the server yet (missing VAPID key)."); return; }
+    setBusy(true); setMsg(null);
+    try {
+      const perm = await Notification.requestPermission();
+      setPermission(perm);
+      if (perm !== "granted") { setMsg("Notification permission was not granted."); return; }
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) });
+      }
+      const res = await fetch("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()) });
+      if (!res.ok) throw new Error("save_failed");
+      setSubscribed(true);
+      setMsg("Push notifications enabled on this device.");
+    } catch {
+      setMsg("Could not enable push notifications on this device.");
+    } finally { setBusy(false); }
+  }
+
+  async function disable() {
+    setBusy(true); setMsg(null);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await fetch("/api/push/subscribe", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+        await sub.unsubscribe();
+      }
+      setSubscribed(false);
+      setMsg("Push notifications disabled on this device.");
+    } catch {
+      setMsg("Could not disable push notifications.");
+    } finally { setBusy(false); }
+  }
+
+  async function testPush() {
+    setBusy(true); setMsg(null);
+    try {
+      const res = await fetch("/api/push/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Phoenix RP", body: "Test notification from your profile.", url: "/profile" }) });
+      const data = await res.json().catch(() => ({} as { error?: string; sent?: number }));
+      if (!res.ok) { setMsg(data?.error === "push_not_configured" ? "Push is not configured on the server yet." : "Could not send test notification."); return; }
+      setMsg(data?.sent ? "Test notification sent." : "No subscribed device found for this account.");
+    } finally { setBusy(false); }
+  }
+
+  if (!supported) {
+    return <p className="panel-muted">Push notifications are not supported on this browser/device.</p>;
+  }
+
+  return (
+    <div>
+      <div className="panel-muted" style={{ marginBottom: 12 }}>Permission: <strong style={{ color: "var(--ink)" }}>{permission}</strong> · Device subscription: <strong style={{ color: "var(--ink)" }}>{subscribed ? "enabled" : "not enabled"}</strong></div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {!subscribed ? (
+          <button type="button" className="btn btn-primary btn-small" onClick={() => void enable()} disabled={busy}>{busy ? "Working..." : "Enable on this device"}</button>
+        ) : (
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => void disable()} disabled={busy}>{busy ? "Working..." : "Disable on this device"}</button>
+        )}
+        <button type="button" className="btn btn-ghost btn-small" onClick={() => void testPush()} disabled={busy || !subscribed}>Send test</button>
+      </div>
+      {msg ? <p className="panel-muted" style={{ marginTop: 10 }}>{msg}</p> : null}
+    </div>
+  );
+}

@@ -6,6 +6,9 @@ export type AuthUser = {
   id: string;
   username: string;
   avatar: string;
+  roles?: { id: string; name: string; color: string }[];
+  permissions?: string[];
+  isStaff?: boolean;
 };
 
 type AuthState =
@@ -20,18 +23,12 @@ export function useAuth(): AuthState {
     void fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) return null;
-        return (await res.json()) as {
-          authenticated?: boolean;
-          user?: AuthUser;
-        };
+        return (await res.json()) as { authenticated?: boolean; user?: AuthUser };
       })
       .then((data) => {
         if (cancelled) return;
-        if (data?.authenticated && data.user) {
-          setState({ loading: false, user: data.user });
-        } else {
-          setState({ loading: false, user: null });
-        }
+        if (data?.authenticated && data.user) setState({ loading: false, user: data.user });
+        else setState({ loading: false, user: null });
       })
       .catch(() => {
         if (!cancelled) setState({ loading: false, user: null });

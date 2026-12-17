@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   DEFAULT_SITE_CONFIG,
   DEFAULT_UI_LABELS,
+  type DocSection,
   type SiteConfig,
   type SiteContentItem,
   type SiteUiLabels,
@@ -40,6 +41,22 @@ function parseStringList(value: unknown, fallback: string[]): string[] {
   return items.length ? items : fallback;
 }
 
+function parseDocSections(value: unknown, fallback: DocSection[]): DocSection[] {
+  if (!Array.isArray(value)) return fallback;
+  const sections = value
+    .map((entry): DocSection | null => {
+      if (!entry || typeof entry !== "object") return null;
+      const row = entry as Record<string, unknown>;
+      const title = pickString(row.title, "");
+      const content = Array.isArray(row.content)
+        ? row.content.map((c) => pickString(c, "")).filter(Boolean)
+        : [];
+      return title && content.length ? { title, content } : null;
+    })
+    .filter((entry): entry is DocSection => entry !== null);
+  return sections.length ? sections : fallback;
+}
+
 function parseUiLabels(value: unknown): SiteUiLabels {
   if (!value || typeof value !== "object") return DEFAULT_UI_LABELS;
   const row = value as Record<string, unknown>;
@@ -66,18 +83,10 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       siteShortName: pickString(row.site_short_name, DEFAULT_SITE_CONFIG.siteShortName),
       siteUrl: pickString(row.site_url, DEFAULT_SITE_CONFIG.siteUrl),
       tagline: pickString(row.tagline, DEFAULT_SITE_CONFIG.tagline),
-      metadataTitleSuffix: pickString(
-        row.metadata_title_suffix,
-        DEFAULT_SITE_CONFIG.metadataTitleSuffix
-      ),
-      metadataDescriptionPrefix: pickString(
-        row.metadata_description_prefix,
-        DEFAULT_SITE_CONFIG.metadataDescriptionPrefix
-      ),
-      metadataKeywords: parseStringList(
-        row.metadata_keywords,
-        DEFAULT_SITE_CONFIG.metadataKeywords
-      ),
+      metadataTitleSuffix: pickString(row.metadata_title_suffix, DEFAULT_SITE_CONFIG.metadataTitleSuffix),
+      metadataDescriptionPrefix: pickString(row.metadata_description_prefix, DEFAULT_SITE_CONFIG.metadataDescriptionPrefix),
+      metadataKeywords: parseStringList(row.metadata_keywords, DEFAULT_SITE_CONFIG.metadataKeywords),
+      locale: pickString(row.locale, DEFAULT_SITE_CONFIG.locale),
       uiLabels: parseUiLabels(row.ui_labels),
       discordUrl: pickString(row.discord_url, DEFAULT_SITE_CONFIG.discordUrl),
       connectUrl: pickString(row.connect_url, DEFAULT_SITE_CONFIG.connectUrl),
@@ -125,6 +134,8 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       botTitle: pickString(row.bot_title, DEFAULT_SITE_CONFIG.botTitle),
       botDescription: pickString(row.bot_description, DEFAULT_SITE_CONFIG.botDescription),
       botInviteUrl: pickString(row.bot_invite_url, DEFAULT_SITE_CONFIG.botInviteUrl),
+      rules: parseDocSections(row.rules, DEFAULT_SITE_CONFIG.rules),
+      tutorials: parseDocSections(row.tutorials, DEFAULT_SITE_CONFIG.tutorials),
     };
   } catch {
     return DEFAULT_SITE_CONFIG;

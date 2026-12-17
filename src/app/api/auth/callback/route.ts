@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSession, setSessionCookie } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/site-url";
+import { upsertProfile } from "@/lib/staff/access";
+import { encryptString } from "@/lib/crypto";
 
 export async function GET(req: NextRequest) {
   const siteUrl = getSiteUrl(req.nextUrl.origin);
@@ -46,14 +48,19 @@ export async function GET(req: NextRequest) {
       avatar?: string | null;
     };
 
+    const avatar = user.avatar
+      ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
+      : `https://cdn.discordapp.com/embed/avatars/${Number.parseInt(user.discriminator || "0", 10) % 5}.png`;
+
+    // Store profile + roles + welcome notification in DB (best-effort).
+    await upsertProfile({ discordId: user.id, username: user.username, avatar });
+
     const token = await createSession({
       userId: user.id,
       username: user.username,
       discriminator: user.discriminator || "0",
-      avatar: user.avatar
-        ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`
-        : `https://cdn.discordapp.com/embed/avatars/${Number.parseInt(user.discriminator || "0", 10) % 5}.png`,
-      accessToken: access_token,
+      avatar,
+      accessToken: encryptString(access_token),
     });
 
     await setSessionCookie(token);

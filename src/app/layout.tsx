@@ -6,6 +6,7 @@ import "@/lib/shake404/shake404.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ContextMenu } from "@/components/ContextMenu";
 import { SiteConfigProvider } from "@/components/SiteConfigProvider";
+import { PwaClient } from "@/components/PwaClient";
 import { DEFAULT_THEME, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { formatSiteText, getSiteConfig, validSiteUrl } from "@/lib/site";
 
@@ -24,61 +25,81 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: siteUrl,
     title: {
-      default: `${site.siteName} — ${formatSiteText(site.metadataTitleSuffix, site)}`,
+      default: `${site.siteName} - ${formatSiteText(site.metadataTitleSuffix, site)}`,
       template: `%s | ${site.siteName}`,
     },
     description: `${formatSiteText(site.metadataDescriptionPrefix, site)} ${site.tagline}`,
     applicationName: site.siteName,
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent",
+      title: site.siteShortName || site.siteName,
+    },
     icons: {
       icon,
       shortcut: icon,
-      apple: icon,
+      apple: "/icons/apple-touch-icon.png",
     },
-    keywords: [
-      site.siteName,
-      site.siteShortName,
-      ...site.metadataKeywords.map((keyword) => formatSiteText(keyword, site)),
-    ],
+    keywords: site.metadataKeywords,
+    alternates: {
+      canonical: "/",
+    },
     openGraph: {
-      title: site.siteName,
-      description: site.tagline,
-      url: siteUrl,
+      title: `${site.siteName} - ${formatSiteText(site.metadataTitleSuffix, site)}`,
+      description: `${formatSiteText(site.metadataDescriptionPrefix, site)} ${site.tagline}`,
+      url: siteUrl ?? "/",
       siteName: site.siteName,
-      locale: "en_US",
+      locale: site.locale,
       type: "website",
-      images: [{ url: site.bannerUrl, width: 480, height: 270, alt: `${site.siteName} banner` }],
+      images: [{ url: site.bannerUrl }],
     },
     twitter: {
       card: "summary_large_image",
-      title: site.siteName,
-      description: site.tagline,
+      title: `${site.siteName} - ${formatSiteText(site.metadataTitleSuffix, site)}`,
+      description: `${formatSiteText(site.metadataDescriptionPrefix, site)} ${site.tagline}`,
       images: [site.bannerUrl],
     },
-    robots: { index: true, follow: true },
   };
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   const cookieStore = await cookies();
   const cookieTheme = cookieStore.get(THEME_COOKIE)?.value;
   const initialTheme = isTheme(cookieTheme) ? cookieTheme : DEFAULT_THEME;
   const site = await getSiteConfig();
+  const siteUrl = validSiteUrl(site.siteUrl)?.toString();
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: site.siteName,
+    url: siteUrl,
+    logo: site.logoUrl,
+    description: `${formatSiteText(site.metadataDescriptionPrefix, site)} ${site.tagline}`,
+    sameAs: [site.discordUrl],
+  };
 
   return (
-    <html
-      lang="en"
-      className={bodyFont.variable}
-      data-theme={initialTheme}
-      suppressHydrationWarning
-    >
-      <body>
-        <ThemeProvider initialTheme={initialTheme}>
-          <SiteConfigProvider value={site}>
-            {children}
+    <html lang="en" suppressHydrationWarning data-theme={initialTheme}>
+      <body className={`${bodyFont.variable} antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+        <SiteConfigProvider value={site}>
+          <ThemeProvider initialTheme={initialTheme}>
+            <PwaClient />
             <ContextMenu />
-          </SiteConfigProvider>
-        </ThemeProvider>
+            {children}
+          </ThemeProvider>
+        </SiteConfigProvider>
       </body>
     </html>
   );
 }
+

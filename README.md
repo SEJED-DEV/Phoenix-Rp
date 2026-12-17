@@ -183,3 +183,24 @@ Tests use Vitest + Testing Library (`jsdom`) and cover theme/env logic and core 
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md). Please keep `README.md`, `CHANGELOG.md`, and the in-site `/docs` + `/privacy`/`/terms` pages updated with any behavior changes.
 
+
+## Staff panel / auth / notifications (next.phoenixrp.online)
+
+- Discord login routes: /api/auth/login, /api/auth/callback, /api/auth/logout, /api/auth/me
+- Staff Control Center: /staff (requires panel.access)
+- Roles: /staff/roles (DB-managed roles/permissions)
+- Members: /staff/members
+- Profile: /profile (push notification device settings)
+- Notifications: header bell + /api/notifications*
+- Push: /api/push/subscribe, /api/push/test (requires VAPID keys)
+- PWA: /manifest.webmanifest + public/sw.js + install prompt
+
+### Required env (server)
+- DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI
+- SESSION_SECRET
+- SUPABASE_SERVICE_ROLE_KEY (for staff/notifications DB writes)
+- ENCRYPTION_KEY (AES-GCM for sensitive stored values)
+- NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (for push)
+
+### DB migrations
+Apply migrations in supabase/migrations/ (including 20261217000000_staff_panel.sql) to the Supabase project before using staff/notifications features.

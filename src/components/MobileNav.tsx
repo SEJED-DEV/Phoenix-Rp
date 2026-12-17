@@ -1,48 +1,61 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSiteConfig } from "./SiteConfigProvider";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import type { AuthUser } from "@/lib/use-auth";
+import { NotificationBell } from "./NotificationBell";
 
-/**
- * Mobile bottom bar: primary Discord login/account CTA + menu.
- * Theme selector lives inside the menu (replacing its header spot).
- */
 export function MobileNav({ user }: { user: AuthUser | null }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const [accountOpen, setAccountOpen] = useState(false);
   const site = useSiteConfig();
 
-  const close = () => {
-    if (ref.current) ref.current.open = false;
-  };
+  const close = () => { if (ref.current) ref.current.open = false; };
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onDown = (e: PointerEvent) => { if (!accountRef.current?.contains(e.target as Node)) setAccountOpen(false); };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [accountOpen]);
 
   return (
     <div className="mobile-bottom-bar" aria-label={site.uiLabels.mobileNav}>
       {user ? (
-        <button
-          type="button"
-          className="mobile-bottom-login mobile-bottom-account"
-          aria-label={`${user.username} account`}
-          onClick={() => {
-            if (ref.current) ref.current.open = !ref.current.open;
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={user.avatar} alt="" className="mobile-account-avatar" width={26} height={26} />
-          <span className="mobile-account-name">{user.username}</span>
-        </button>
+        <div className="mobile-account-wrap" ref={accountRef}>
+          <button
+            type="button"
+            className="mobile-bottom-login mobile-bottom-account"
+            aria-label={`${user.username} account`}
+            aria-haspopup="menu"
+            aria-expanded={accountOpen}
+            onClick={() => setAccountOpen((v) => !v)}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={user.avatar} alt="" className="mobile-account-avatar" width={26} height={26} />
+            <span className="mobile-account-name">{user.username}</span>
+          </button>
+          {accountOpen && (
+            <div className="mobile-account-menu" role="menu" aria-label="Account">
+              <Link role="menuitem" className="mobile-account-menu-item" href="/profile" onClick={() => setAccountOpen(false)}>Profile</Link>
+              {user.isStaff ? (
+                <Link role="menuitem" className="mobile-account-menu-item" href="/staff" onClick={() => setAccountOpen(false)}>Staff Panel</Link>
+              ) : null}
+              <a role="menuitem" className="mobile-account-menu-item" href="/api/auth/logout" onClick={() => setAccountOpen(false)}>Logout</a>
+            </div>
+          )}
+        </div>
       ) : (
-        <a
-          className="mobile-bottom-login"
-          href={site.loginUrl}
-          aria-label={site.uiLabels.loginWithDiscord}
-        >
+        <a className="mobile-bottom-login" href={site.loginUrl} aria-label={site.uiLabels.loginWithDiscord}>
           <DiscordIcon />
           <span>{site.uiLabels.loginWithDiscord}</span>
         </a>
       )}
+
+      {user ? <NotificationBell enabled={!!user} tone="mobile" /> : null}
 
       <details className="nav-mobile" ref={ref}>
         <summary aria-label={site.uiLabels.openMenu}>
@@ -51,7 +64,6 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
           <span aria-hidden="true" />
         </summary>
         <div className="nav-mobile-panel" onClick={(e) => {
-          // Don't close when interacting with the theme menu inside the panel.
           const target = e.target as HTMLElement;
           if (target.closest(".theme-menu")) return;
           close();
@@ -61,19 +73,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
           <Link href="/#join" onClick={close}>{site.uiLabels.join}</Link>
           <Link href="/docs" onClick={close}>{site.uiLabels.docs}</Link>
           <Link href="/changelog" onClick={close}>{site.uiLabels.changelog}</Link>
-          {user ? (
-            <a href="/api/auth/logout" onClick={close}>
-              Logout
-            </a>
-          ) : null}
-          <a
-            href={site.discordUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={close}
-          >
-            {site.uiLabels.joinDiscord}
-          </a>
+          <a href={site.discordUrl} target="_blank" rel="noopener noreferrer" onClick={close}>{site.uiLabels.joinDiscord}</a>
           <div className="mobile-menu-theme">
             <span className="mobile-menu-theme-label">{site.uiLabels.theme}</span>
             <ThemeSwitcher />

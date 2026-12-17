@@ -3,6 +3,11 @@ export type SiteContentItem = {
   description: string;
 };
 
+export type DocSection = {
+  title: string;
+  content: string[];
+};
+
 /** Shared navigation and action labels used across header, footer and menus. */
 export type SiteUiLabels = {
   home: string;
@@ -11,6 +16,8 @@ export type SiteUiLabels = {
   join: string;
   docs: string;
   changelog: string;
+  rules: string;
+  tutorial: string;
   privacy: string;
   terms: string;
   discord: string;
@@ -38,6 +45,8 @@ export const DEFAULT_UI_LABELS: SiteUiLabels = {
   join: "Join",
   docs: "Docs",
   changelog: "Changelog",
+  rules: "Rules",
+  tutorial: "Tutorial",
   privacy: "Privacy",
   terms: "Terms",
   discord: "Discord",
@@ -66,6 +75,7 @@ export type SiteConfig = {
   metadataTitleSuffix: string;
   metadataDescriptionPrefix: string;
   metadataKeywords: string[];
+  locale: string;
   uiLabels: SiteUiLabels;
   discordUrl: string;
   connectUrl: string;
@@ -113,6 +123,8 @@ export type SiteConfig = {
   botTitle: string;
   botDescription: string;
   botInviteUrl: string;
+  rules: DocSection[];
+  tutorials: DocSection[];
 };
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
@@ -123,6 +135,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   metadataTitleSuffix: "FiveM Roleplay Community",
   metadataDescriptionPrefix: "{site} is a FiveM roleplay community.",
   metadataKeywords: ["FiveM", "GTA RP", "Tunisia", "roleplay"],
+  locale: "en_US",
   uiLabels: DEFAULT_UI_LABELS,
   discordUrl: "https://discord.gg/rapZCCQBv",
   connectUrl: "fivem://connect/phoenixrp.venice-hosting.com",
@@ -210,6 +223,34 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   botTitle: "",
   botDescription: "",
   botInviteUrl: "",
+  rules: [
+    { title: "General Rules", content: [
+      "Respect all players and staff. Harassment, hate speech, or discrimination is not tolerated.",
+      "No metagaming, powergaming, or exploiting bugs/glitches. Report issues to staff.",
+      "Keep roleplay realistic and immersive. Value your character's life (Fear RP).",
+      "Do not combat log or disconnect to avoid RP consequences.",
+      "Staff decisions are final in-game; use proper channels for appeals."
+    ]},
+    { title: "RP Standards", content: [
+      "Use clear in-character communication when in RP situations.",
+      "Random Deathmatch (RDM) and Vehicle Deathmatch (VDM) are forbidden.",
+      "New Life Rule (NLR): after death you forget the events leading to it.",
+      "Follow server-specific job and faction rules when applicable."
+    ]}
+  ],
+  tutorials: [
+    { title: "Getting Started", content: [
+      "Join the Discord and read the rules before entering the city.",
+      "Connect using the server address shown on the home page.",
+      "Create your character and choose a path that fits your story.",
+      "Ask staff or community members if you need help getting started."
+    ]},
+    { title: "Staff Panel", content: [
+      "Log in with Discord to access your profile and notifications.",
+      "Staff members with access can open the Control Center from the account menu.",
+      "Roles and permissions are managed from the staff panel (Owner is locked)."
+    ]}
+  ],
 };
 
 export function formatSiteText(
