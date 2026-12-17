@@ -32,7 +32,7 @@ function getEntries(siteName: string): Entry[] {
           "A custom 404 page with an interactive desert scene that follows your selected theme.",
           "A floating pill navbar that stays visible while you scroll and no longer takes layout space.",
           "A theme dropdown (Phoenix, Light, Dark, System) with keyboard support and saved preference. On phones it lives inside the bottom-bar menu.",
-          "A desktop Login dropdown with Discord login and Join Discord options, plus a fixed mobile bottom bar with a direct Discord login button. The login URL is configurable (defaults to Discord login).",
+          "A desktop Login dropdown with Discord login and Join Discord options, plus a fixed mobile bottom bar with a direct Discord login button. The login URL is configurable (defaults to the main site's Discord bot login endpoint).",
           "DB-backed site settings for the site name, canonical URL, links, logo/favicon, hero media, spec values, metadata, shared UI labels and all landing-page copy — changing them in Supabase updates the site and shared menus.",
           "Optional, DB-driven bot details that appear only when configured. No bot values are hardcoded because the main site does not publish them.",
           "A DB-driven about backdrop and favicon, so changing the banner, logo or canonical URL updates the visuals without a rebuild.",

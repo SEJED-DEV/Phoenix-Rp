@@ -128,7 +128,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   connectUrl: "fivem://connect/phoenixrp.venice-hosting.com",
   connectCode: "phoenixrp.venice-hosting.com",
   // Real Discord OAuth/login URL should be set in site_settings.login_url.
-  loginUrl: "https://discord.com/login",
+  loginUrl: "https://phoenixrp.online/api/auth/login",
   logoUrl: "/images/logo.webp",
   faviconUrl: "/images/logo.webp",
   heroVideoUrl: "/videos/hero-loop.mp4",

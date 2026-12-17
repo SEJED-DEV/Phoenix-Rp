@@ -14,7 +14,7 @@ alter table public.site_settings
     "footerNav":"Footer","mobileNav":"Mobile navigation",
     "serverSpecs":"Server specifications","bannerAlt":"community banner"
   }'::jsonb,
-  add column if not exists login_url text not null default 'https://discord.com/login',
+  add column if not exists login_url text not null default 'https://phoenixrp.online/api/auth/login',
   add column if not exists hero_line_one text not null default 'Rise from',
   add column if not exists hero_line_two text not null default 'the ashes.',
   add column if not exists hero_lead text not null default 'A serious roleplay community with a custom framework, tuned performance, and stories that stay with you.',
