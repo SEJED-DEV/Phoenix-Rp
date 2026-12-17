@@ -168,7 +168,7 @@ function UserDocs({ site }: { site: SiteConfig }) {
         <p className="docs-text">
           The fastest way to get help is to contact Sejed TRABELSSI:{" "}
           <a className="docs-link" href="https://sejed.dev" target="_blank" rel="noopener noreferrer">
-            sejed.dev          </a>
+            sejed.dev</a>
           .
         </p>
       </section>
