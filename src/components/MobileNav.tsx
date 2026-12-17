@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useRef } from "react";
 import { useSiteConfig } from "./SiteConfigProvider";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import type { AuthUser } from "@/lib/use-auth";
 
 /**
- * Mobile bottom bar: primary Discord login CTA + menu.
+ * Mobile bottom bar: primary Discord login/account CTA + menu.
  * Theme selector lives inside the menu (replacing its header spot).
  */
-export function MobileNav() {
+export function MobileNav({ user }: { user: AuthUser | null }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const site = useSiteConfig();
 
@@ -19,16 +20,29 @@ export function MobileNav() {
 
   return (
     <div className="mobile-bottom-bar" aria-label={site.uiLabels.mobileNav}>
-      <a
-        className="mobile-bottom-login"
-        href={site.loginUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={site.uiLabels.loginWithDiscord}
-      >
-        <DiscordIcon />
-        <span>{site.uiLabels.loginWithDiscord}</span>
-      </a>
+      {user ? (
+        <button
+          type="button"
+          className="mobile-bottom-login mobile-bottom-account"
+          aria-label={`${user.username} account`}
+          onClick={() => {
+            if (ref.current) ref.current.open = !ref.current.open;
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={user.avatar} alt="" className="mobile-account-avatar" width={26} height={26} />
+          <span className="mobile-account-name">{user.username}</span>
+        </button>
+      ) : (
+        <a
+          className="mobile-bottom-login"
+          href={site.loginUrl}
+          aria-label={site.uiLabels.loginWithDiscord}
+        >
+          <DiscordIcon />
+          <span>{site.uiLabels.loginWithDiscord}</span>
+        </a>
+      )}
 
       <details className="nav-mobile" ref={ref}>
         <summary aria-label={site.uiLabels.openMenu}>
@@ -47,6 +61,11 @@ export function MobileNav() {
           <Link href="/#join" onClick={close}>{site.uiLabels.join}</Link>
           <Link href="/docs" onClick={close}>{site.uiLabels.docs}</Link>
           <Link href="/changelog" onClick={close}>{site.uiLabels.changelog}</Link>
+          {user ? (
+            <a href="/api/auth/logout" onClick={close}>
+              Logout
+            </a>
+          ) : null}
           <a
             href={site.discordUrl}
             target="_blank"
