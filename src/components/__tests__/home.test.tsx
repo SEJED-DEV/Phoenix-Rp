@@ -2,6 +2,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { SiteConfigProvider } from "@/components/SiteConfigProvider";
+import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
+
+vi.mock("@/lib/site", () => ({
+  getSiteConfig: async () => DEFAULT_SITE_CONFIG,
+  formatSiteText: (text: string, site: { siteName: string; siteShortName: string }) =>
+    text.replaceAll("{site}", site.siteName).replaceAll("{short}", site.siteShortName),
+}));
 
 vi.mock("next/link", () => ({
   default: ({
@@ -19,36 +27,42 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-describe("Home page", () => {
-  it("renders the main hero and live-site content", () => {
-    render(
-      <ThemeProvider initialTheme="phoenix">
-        <Home />
-      </ThemeProvider>
-    );
+async function renderHome() {
+  const page = await Home();
+  return render(
+    <ThemeProvider initialTheme="phoenix">
+      <SiteConfigProvider value={DEFAULT_SITE_CONFIG}>
+        {page}
+      </SiteConfigProvider>
+    </ThemeProvider>
+  );
+}
 
-    expect(screen.getByRole("heading", { name: /tunisian\s+rise\s+from the ashes\./i })).toBeInTheDocument();
+describe("Home page", () => {
+  it("renders the main hero and DB-driven summary values", async () => {
+    await renderHome();
+
+    expect(screen.getByRole("heading", { name: /tunisian\s+phoenix\s+rp.*rise\s+from the ashes\./i })).toBeInTheDocument();
     expect(screen.getAllByText(/Born from fire/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Tunisian FiveM roleplay/i)).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /join the discord/i })[0]).toHaveAttribute(
       "href",
-      "https://discord.gg/XWTehUwsNb"
+      DEFAULT_SITE_CONFIG.discordUrl
     );
-    expect(screen.getAllByText("cfx.re/join/bddk9b4").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(DEFAULT_SITE_CONFIG.connectCode).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(DEFAULT_SITE_CONFIG.statPlatformValue).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(DEFAULT_SITE_CONFIG.statSlotsValue).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(DEFAULT_SITE_CONFIG.statRegionValue).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(DEFAULT_SITE_CONFIG.statFrameworkValue).length).toBeGreaterThan(0);
     expect(screen.getByText("Law enforcement")).toBeInTheDocument();
     expect(screen.getByText("Emergency services")).toBeInTheDocument();
     expect(screen.getByText("Civilian life")).toBeInTheDocument();
     expect(screen.getByText("The underground")).toBeInTheDocument();
   });
 
-  it("opens the theme dropdown with 4 options", () => {
-    render(
-      <ThemeProvider initialTheme="phoenix">
-        <Home />
-      </ThemeProvider>
-    );
+  it("opens the theme dropdown with 4 options", async () => {
+    await renderHome();
 
-    const trigger = screen.getByRole("button", { name: /theme: phoenix/i });
+    const trigger = screen.getAllByRole("button", { name: /theme: phoenix/i })[0];
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(trigger);
@@ -63,5 +77,16 @@ describe("Home page", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
     expect(screen.queryByRole("radiogroup", { name: /color theme/i })).not.toBeInTheDocument();
+  });
+
+  it("shows desktop login menu with Discord options", async () => {
+    await renderHome();
+
+    const login = screen.getAllByRole("button", { name: /login/i })[0];
+    expect(login).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(login);
+    expect(login).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menuitem", { name: /login with discord/i })).toHaveAttribute("href", DEFAULT_SITE_CONFIG.loginUrl);
+    expect(screen.getByRole("menuitem", { name: /join discord/i })).toHaveAttribute("href", DEFAULT_SITE_CONFIG.discordUrl);
   });
 });

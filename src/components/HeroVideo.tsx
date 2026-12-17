@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
  * /public/images/hero-poster.jpg for the first paint. If the video is
  * missing, the gradient fallback remains visible.
  */
-export function HeroVideo() {
+export function HeroVideo({ src, poster }: { src: string; poster: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const rafRef = useRef<number | null>(null);
 
@@ -101,9 +101,8 @@ export function HeroVideo() {
         muted
         playsInline
         preload="auto"
-        poster="/images/hero-poster.jpg"
-        // Curated silent loop (dark, no burned-in titles). Full trailer kept outside public/.
-        src="/videos/hero-loop.mp4"
+        poster={poster}
+        src={src}
       />
       <div className="hero-video-overlay" />
     </div>

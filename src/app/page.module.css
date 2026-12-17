@@ -15,8 +15,8 @@
   isolation: isolate;
   display: flex;
   align-items: center;
-  min-height: min(940px, 92svh);
-  padding: clamp(132px, 19vh, 210px) 0 clamp(72px, 10vh, 120px);
+  min-height: 100svh;
+  padding: clamp(132px, 19vh, 210px) 0 clamp(88px, 12vh, 132px);
   overflow: clip;
   color: #f7f4f0;
   border-bottom: 1px solid rgba(247, 244, 240, 0.1);
@@ -224,12 +224,13 @@
   background: var(--bg);
 }
 
-.about::before {
-  content: "";
+.aboutBackdrop {
   position: absolute;
   inset: -22% -14%;
   z-index: -2;
-  background: url("/images/banner.webp") center / cover no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   filter: blur(48px) saturate(1.15) brightness(1.22);
   transform: scale(1.1);
   opacity: 0.62;
@@ -611,8 +612,8 @@
 
 @media (max-width: 760px) {
   .hero {
-    min-height: auto;
-    padding: clamp(88px, 15vh, 140px) 0 clamp(64px, 9vh, 96px);
+    min-height: 100svh;
+    padding: 120px 0 120px;
   }
 
   .specGrid {

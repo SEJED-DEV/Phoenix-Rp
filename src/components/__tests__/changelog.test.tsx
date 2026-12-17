@@ -1,7 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import ChangelogPage from "@/app/changelog/page";
+import { SiteConfigProvider } from "@/components/SiteConfigProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
+
+vi.mock("@/lib/site", () => ({
+  getSiteConfig: async () => DEFAULT_SITE_CONFIG,
+  formatSiteText: (text: string, site: { siteName: string; siteShortName: string }) =>
+    text.replaceAll("{site}", site.siteName).replaceAll("{short}", site.siteShortName),
+}));
 
 vi.mock("next/link", () => ({
   default: ({
@@ -20,10 +28,13 @@ vi.mock("next/link", () => ({
 }));
 
 describe("Changelog page", () => {
-  it("renders the changelog heading and key entries", () => {
+  it("renders the changelog heading and key entries", async () => {
+    const page = await ChangelogPage();
     render(
       <ThemeProvider initialTheme="phoenix">
-        <ChangelogPage />
+        <SiteConfigProvider value={DEFAULT_SITE_CONFIG}>
+          {page}
+        </SiteConfigProvider>
       </ThemeProvider>
     );
 

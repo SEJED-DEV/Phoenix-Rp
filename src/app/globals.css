@@ -135,6 +135,66 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Smooth page and theme transitions */
+.page-transition {
+  min-height: 100%;
+  animation: page-enter 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 420ms ease,
+    color 420ms ease,
+    border-color 420ms ease,
+    fill 420ms ease,
+    stroke 420ms ease,
+    box-shadow 420ms ease,
+    opacity 420ms ease !important;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(root) {
+  animation-name: theme-fade-out;
+}
+
+::view-transition-new(root) {
+  animation-name: theme-fade-in;
+}
+
+@keyframes theme-fade-out {
+  from { opacity: 1; filter: blur(0); }
+  to { opacity: 0.96; filter: blur(2px); }
+}
+
+@keyframes theme-fade-in {
+  from { opacity: 0.92; filter: blur(2px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
 /* subtle grain */
 body::before {
   content: "";
@@ -236,6 +296,10 @@ main[id] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 }
 
@@ -408,6 +472,42 @@ main[id] {
     0 1px 0 rgba(255, 255, 255, 0.07) inset;
 }
 
+.header-desktop-only { display: inline-flex; align-items: center; }
+.header-mobile-login { display: none; }
+
+.login-menu { position: relative; }
+.login-caret { width: 14px; height: 14px; opacity: 0.75; transition: transform .2s ease; }
+.login-menu .header-login-btn[aria-expanded="true"] .login-caret { transform: rotate(180deg); }
+.login-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: 0 28px 60px -22px rgba(0,0,0,.65);
+  z-index: 40;
+  animation: theme-pop .18s ease;
+}
+.login-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  transition: color .15s ease, background-color .15s ease;
+}
+.login-dropdown-item:hover { color: var(--ink); background: var(--bg-soft); }
+.login-dropdown-item svg { color: var(--accent); flex: 0 0 auto; }
+
 .header-inner {
   min-height: 56px;
   display: flex;
@@ -485,7 +585,11 @@ main[id] {
   margin-left: auto;
 }
 
-/* Mobile menu */
+/* Mobile menu / bottom bar */
+.mobile-bottom-bar {
+  display: none;
+}
+
 .nav-mobile {
   display: none;
   position: relative;
@@ -495,11 +599,13 @@ main[id] {
   display: grid;
   place-content: center;
   gap: 5px;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   cursor: pointer;
   list-style: none;
-  border-radius: 8px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
 .nav-mobile > summary::-webkit-details-marker {
@@ -530,9 +636,9 @@ main[id] {
 
 .nav-mobile-panel {
   position: absolute;
-  top: calc(100% + 10px);
-  right: -8px;
-  min-width: min(280px, calc(100vw - 32px));
+  bottom: calc(100% + 10px);
+  right: 0;
+  min-width: min(300px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -542,6 +648,34 @@ main[id] {
   background: var(--bg-elev);
   box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.55);
 }
+
+.mobile-bottom-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 980px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+}
+.mobile-bottom-login svg { flex: 0 0 auto; }
+.mobile-menu-theme {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mobile-menu-theme-label { font-size: 13px; color: var(--ink-muted); }
+.mobile-menu-theme .theme-popover { top: auto; bottom: calc(100% + 10px); right: 0; }
 
 .nav-mobile-panel a:not(.btn) {
   padding: 11px 12px;
@@ -826,12 +960,8 @@ main[id] {
   .header-nav {
     display: none;
   }
-  .nav-mobile {
-    display: block;
-  }
-  .header-actions > .header-join {
-    display: none;
-  }
+  .header-desktop-only { display: none; }
+  .login-menu { display: none; }
   .header-pill {
     gap: 10px;
     padding: 6px 7px 6px 12px;
@@ -842,6 +972,31 @@ main[id] {
   .theme-trigger-label {
     display: none;
   }
+}
+
+@media (max-width: 900px) {
+  .mobile-bottom-bar {
+    position: fixed;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    z-index: 110;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius: 980px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 18px 50px -24px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.07) inset;
+  }
+  .nav-mobile { display: block; }
+  .nav-mobile-panel .btn { width: 100%; }
+  .site-footer { padding-bottom: 100px; }
+  main { padding-bottom: 96px; }
+  section[id], main[id] { scroll-margin-top: 88px; }
 }
 
 @media (max-width: 800px) {
@@ -857,15 +1012,16 @@ main[id] {
   .container {
     width: min(1180px, calc(100% - 40px));
   }
-  .btn {
-    width: 100%;
-  }
-  .nav-mobile-panel .btn {
-    width: 100%;
-  }
   .site-header {
     top: 8px;
   }
+  .mobile-bottom-bar {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .mobile-bottom-login { font-size: 13px; padding: 0 14px; }
+  .nav-mobile > summary { width: 42px; height: 42px; }
 }
 /* ===========================================
    DOCS / LEGAL PAGES

@@ -128,13 +128,39 @@ export function ThemeProvider({
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => {
-    setThemeState(next);
-    applyTheme(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* ignore */
+    const apply = () => {
+      setThemeState(next);
+      applyTheme(next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+
+    if (!prefersReduced && typeof doc.startViewTransition === "function") {
+      document.documentElement.classList.add("theme-switching");
+      const transition = doc.startViewTransition(apply);
+      void transition.finished.finally(() => {
+        document.documentElement.classList.remove("theme-switching");
+      });
+    } else if (!prefersReduced) {
+      document.documentElement.classList.add("theme-switching");
+      apply();
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("theme-switching");
+      }, 380);
+    } else {
+      apply();
     }
+
     // Persist to DB (and cookie) via API. visitorId is sent explicitly so
     // the preference survives device resets / cookie clearing.
     const visitorId = getVisitorId();

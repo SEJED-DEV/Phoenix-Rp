@@ -1,0 +1,51 @@
+-- Adds canonical URL, metadata, shared UI labels and editable page copy to an existing site_settings table.
+alter table public.site_settings
+  add column if not exists site_url text not null default 'https://phoenixrp.online',
+  add column if not exists metadata_title_suffix text not null default 'FiveM Roleplay Community',
+  add column if not exists metadata_description_prefix text not null default '{site} is a FiveM roleplay community.',
+  add column if not exists metadata_keywords jsonb not null default '["FiveM","GTA RP","Tunisia","roleplay"]'::jsonb,
+  add column if not exists ui_labels jsonb not null default '{
+    "home":"Home","about":"About","city":"The city","join":"Join","docs":"Docs",
+    "changelog":"Changelog","privacy":"Privacy","terms":"Terms","discord":"Discord",
+    "connect":"Connect","login":"Login","loginWithDiscord":"Login with Discord",
+    "joinDiscord":"Join Discord","theme":"Theme","quickMenu":"Quick menu",
+    "copyConnectCode":"Copy connect code","connectCodeCopied":"Connect code copied",
+    "backToTop":"Back to top","openMenu":"Open menu","primaryNav":"Primary",
+    "footerNav":"Footer","mobileNav":"Mobile navigation",
+    "serverSpecs":"Server specifications","bannerAlt":"community banner"
+  }'::jsonb,
+  add column if not exists hero_line_one text not null default 'Rise from',
+  add column if not exists hero_line_two text not null default 'the ashes.',
+  add column if not exists hero_lead text not null default 'A serious roleplay community with a custom framework, tuned performance, and stories that stay with you.',
+  add column if not exists about_kicker text not null default 'About the city',
+  add column if not exists about_title text not null default 'More than a server. A community.',
+  add column if not exists about_lead text not null default '{site} is a FiveM roleplay community built on passion, authenticity, and the spirit of Tunisia.',
+  add column if not exists about_text text not null default 'A custom framework keeps the city smooth and the roleplay deep. Whether you''re protecting the city, saving lives, or building an empire, there is a place for you here.',
+  add column if not exists city_kicker text not null default 'Life in the city',
+  add column if not exists city_title text not null default 'Choose your path.',
+  add column if not exists city_subtitle text not null default 'Four ways to write your story. One community behind all of them.',
+  add column if not exists paths jsonb not null default '[
+    {"title":"Law enforcement","description":"Protect the city and uphold the law. Bring order to the streets with discipline and purpose."},
+    {"title":"Emergency services","description":"Answer the call when it matters most. Save lives and keep the city standing."},
+    {"title":"Civilian life","description":"Build a name, a business, and a story of your own. The city is what you make of it."},
+    {"title":"The underground","description":"Take risks, build an empire, and carve out your place in the shadows."}
+  ]'::jsonb,
+  add column if not exists steps_kicker text not null default 'Getting started',
+  add column if not exists steps_title text not null default 'From first click to first story.',
+  add column if not exists steps_subtitle text not null default 'Three steps, one evening. The rest is up to you.',
+  add column if not exists steps jsonb not null default '[
+    {"title":"Join the community","description":"Open Discord, read the rules, and meet the people behind the city."},
+    {"title":"Find your place","description":"Apply for the job that fits your story — serve the city, build a life, or run the underground."},
+    {"title":"Rise from the ashes","description":"Log in, meet your neighbors, and make a mark that outlasts the wipe."}
+  ]'::jsonb,
+  add column if not exists join_kicker text not null default 'Join {short}',
+  add column if not exists join_title text not null default 'Ready to rise?',
+  add column if not exists join_text text not null default 'The city is waiting. Join the Discord, meet the community, and start building your story with {site}.',
+  add column if not exists cta_discord_label text not null default 'Join the Discord',
+  add column if not exists cta_connect_label text not null default 'Connect to server',
+  add column if not exists direct_connect_label text not null default 'Direct connect',
+  add column if not exists fact_status_label text not null default 'Status',
+  add column if not exists fact_host_label text not null default 'Host',
+  add column if not exists bot_title text not null default '',
+  add column if not exists bot_description text not null default '',
+  add column if not exists bot_invite_url text not null default '';

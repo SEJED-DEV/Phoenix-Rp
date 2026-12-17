@@ -4,17 +4,18 @@ Official website for **[Tunisian Phoenix RP](https://phoenixrp.online)**, a Tuni
 
 > Born from fire, built by the community.
 
-This app is a Next.js (App Router) + TypeScript site with Supabase-backed theme persistence. It includes the public landing page and in-site docs/privacy/terms pages.
+This app is a Next.js (App Router) + TypeScript site with Supabase-backed theme persistence and public site settings. It includes the public landing page and in-site docs/privacy/terms/changelog pages.
 
 **Created by [Sejed](https://sejed.dev) (sejed.dev).**  
 Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 
 ## What’s in the site
 
-- **Landing page (`/`)** — full-bleed cinematic hero over the community video (gradient headline, join CTAs, direct-connect code, live stat bar), partner strip, about section with the community banner, four roleplay paths, a three-step onboarding, and a join card.
-- **Docs (`/docs`)** — in-site documentation with a **User guide** / **Developer docs** toggle.
+- **Landing page (`/`)** — full-viewport cinematic hero over the configured community video, join CTAs, direct-connect code, DB-driven server spec strip, about section, four roleplay paths, a three-step onboarding, and a join card.
+- **Docs (`/docs`)** — in-site documentation with a **User guide** / **Developer docs** toggle, covering the DB-backed site settings, login menu, and mobile bottom bar.
 - **Changelog (`/changelog`)** — on-site summary of notable changes.
 - **404 (`not-found`)** — themed interactive desert 404 (vendored from `SShehan716/shake-404`, MIT) that follows the active site theme.
+- **Dynamic site settings** — all public site data lives in the single-row `site_settings` Supabase table: name/short name, canonical URL, tagline, Discord/connect/login URLs, logo/favicon, hero video/poster, banner, server specs, footer year, metadata title/description/keywords, shared UI labels (JSONB), every landing-page heading/caption/CTA, the four city paths and three onboarding steps (JSONB), and optional bot info. Safe fallback defaults keep the site running before Supabase is configured. The favicon is served through `/icon` so it follows the configured logo and canonical URL. Only the legal footer sentence structure is fixed; its year and community name are configurable.
 - **Privacy (`/privacy`)** and **Terms (`/terms`)** — kept up to date with actual behavior.
 - **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
 - **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and a custom right-click context menu on desktop (Home, The city, Docs, Discord, copy connect code, back to top). Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
@@ -55,15 +56,17 @@ src/
     layout.tsx               # Root layout, fonts, metadata, theme boot
     globals.css              # Theme tokens + base styles
     api/theme/route.ts       # Theme preference API (GET/POST)
+    icon.tsx                 # Dynamic favicon from site settings
     docs/page.tsx            # In-site docs (user/dev toggle)
     changelog/page.tsx       # On-site changelog
     not-found.tsx            # Themed desert 404
     privacy/page.tsx         # Privacy policy
     terms/page.tsx           # Terms of service
   components/
-    SiteHeader.tsx           # Fixed floating pill header + nav
+    SiteHeader.tsx           # Fixed floating pill header + desktop login dropdown
+    SiteConfigProvider.tsx   # Client site config context
+    MobileNav.tsx            # Fixed mobile bottom bar + menu
     ThemeSwitcher.tsx        # Theme dropdown (radiogroup popover)
-    MobileNav.tsx            # Mobile disclosure menu
     HeroVideo.tsx            # Hero loop, fades, poster fallback, autoplay retry
     ContextMenu.tsx          # Custom desktop right-click menu
     Reveal.tsx               # Scroll reveal observer
@@ -72,9 +75,12 @@ src/
     Shake404.tsx             # Themed 404 wrapper (desert scene)
   lib/
     theme.ts                 # Theme types/constants
+    site.ts                  # Server-side site settings reader
+    site-config.ts           # Site config types, defaults, placeholders
     supabase/                # Supabase client/server/middleware helpers
 supabase/
-  schema.sql                 # theme_preferences table + RLS
+  schema.sql                 # theme_preferences + site_settings tables + RLS
+  migrations/                # Incremental SQL migrations
 ```
 
 ## Theme persistence
@@ -84,6 +90,16 @@ supabase/
 - `/api/theme` reads/writes the preference; the client also keeps a local copy for fast loading.
 - If Supabase env is missing/placeholder, the site runs normally and theme falls back to browser cookie/local storage.
 - See `/docs` (Developer tab) for details.
+
+## Site settings
+
+- Run `supabase/schema.sql` (or the migrations in `supabase/migrations/`) in your Supabase project, then edit the single `site_settings` row.
+- `site_url` is the canonical URL and the base used to resolve relative favicon/logo paths; `metadata_*` fields control the page title suffix, description prefix and keywords.
+- `ui_labels` is a JSONB object of shared navigation/action labels (Login, Join Discord, Docs, back to top, etc.), so header, footer and menus stay in sync.
+- `paths` and `steps` are JSONB arrays of `{ "title": "...", "description": "..." }`; the app reads them directly, so no code edit is needed to change the copy.
+- Text fields may use `{site}` (full name) and `{short}` (short name) placeholders; changing `site_name` propagates everywhere those placeholders are used.
+- Bot info (`bot_title`, `bot_description`, `bot_invite_url`) is optional. The main public site does not publish bot details, so no bot values are hardcoded; the block appears only when you set them.
+- Admin changes require an update to the database row only — no redeploy.
 
 ## Scripts
 
@@ -147,8 +163,7 @@ Then configure GeoIP/WAF plugins and create a route pointing upstream to the app
 
 ## Community
 
-- Discord: https://discord.gg/XWTehUwsNb
-- Connect: `cfx.re/join/bddk9b4`
+- Discord and connect links are configured in the `site_settings` table (no hardcoded community links in the app).
 - Website: https://phoenixrp.online
 
 ## Tests

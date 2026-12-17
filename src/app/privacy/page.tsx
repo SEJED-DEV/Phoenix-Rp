@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { getSiteConfig } from "@/lib/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "Privacy policy for the Tunisian Phoenix RP website.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteConfig();
+  return {
+    title: "Privacy Policy",
+    description: `Privacy policy for the ${site.siteName} website.`,
+  };
+}
 
-const LAST_UPDATED = "2026-05-15";
+const LAST_UPDATED = "2026-12-16";
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const site = await getSiteConfig();
   return (
     <>
       <SiteHeader />
@@ -19,7 +24,7 @@ export default function PrivacyPage() {
             <p className="section-kicker">Legal</p>
             <h1 className="doc-title">Privacy Policy</h1>
             <p className="doc-lead">
-              How the Tunisian Phoenix RP website handles your information.
+              How the {site.siteName} website handles your information.
             </p>
             <p className="doc-meta">Last updated: {LAST_UPDATED}</p>
           </div>
@@ -30,8 +35,9 @@ export default function PrivacyPage() {
               <p className="docs-text">
                 We keep this simple. This website does not require an account and
                 does not collect personal information like your name, email, or
-                payment details. We only store a small preference (your theme
-                choice) so the site looks the way you picked.
+                payment details. We store a small preference (your theme choice)
+                and read public site settings so the site looks the way you picked
+                and shows the community&apos;s current details.
               </p>
             </section>
 
@@ -58,7 +64,9 @@ export default function PrivacyPage() {
               <p className="docs-text">
                 Theme preferences are stored in a Supabase database managed for
                 this project. A copy is also kept in your browser (local storage
-                and a cookie) to make the site load with your chosen theme.
+                and a cookie) to make the site load with your chosen theme. Public
+                site settings (name, links, logo, media, and copy) are also read
+                from Supabase so operators can change them without editing code.
               </p>
             </section>
 
@@ -67,7 +75,8 @@ export default function PrivacyPage() {
               <p className="docs-text">
                 We use a cookie/local-storage value for your theme and visitor ID.
                 These are functional (they make the site remember your choice), not
-                advertising trackers.
+                advertising trackers. Login buttons point to Discord; this site
+                itself does not run a login or store Discord credentials.
               </p>
             </section>
 
@@ -94,8 +103,8 @@ export default function PrivacyPage() {
               <h2 className="docs-heading">Contact</h2>
               <p className="docs-text">
                 For privacy questions, reach us through our Discord:{" "}
-                <a className="docs-link" href="https://discord.gg/XWTehUwsNb" target="_blank" rel="noopener noreferrer">
-                  discord.gg/XWTehUwsNb
+                <a className="docs-link" href={site.discordUrl} target="_blank" rel="noopener noreferrer">
+                  {site.discordUrl.replace(/^https?:\/\//, "")}
                 </a>
                 .
               </p>

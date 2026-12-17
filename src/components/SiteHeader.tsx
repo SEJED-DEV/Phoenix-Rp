@@ -1,61 +1,120 @@
-﻿import Link from "next/link";
+﻿"use client";
+
+import Link from "next/link";
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { MobileNav } from "./MobileNav";
+import { useSiteConfig } from "./SiteConfigProvider";
 
 export function SiteHeader() {
+  const site = useSiteConfig();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
     <header className="site-header">
       <div className="container">
         <div className="header-pill">
-          <Link className="brand" href="/" aria-label="Tunisian Phoenix RP home">
+          <Link className="brand" href="/" aria-label={`${site.siteName} — ${site.uiLabels.home}`}>
             <span className="brand-mark" aria-hidden="true">
               <Image
-                src="/images/logo.webp"
+                src={site.logoUrl}
                 alt=""
                 width={26}
                 height={26}
                 className="brand-mark-img"
                 priority
+                unoptimized
               />
             </span>
             <span className="brand-name">
-              <span className="brand-name-main">Phoenix RP</span>
+              <span className="brand-name-main">{site.siteShortName}</span>
             </span>
           </Link>
 
-          <nav className="header-nav" aria-label="Primary">
-            <Link className="nav-link" href="/#about">
-              About
-            </Link>
-            <Link className="nav-link" href="/#city">
-              The city
-            </Link>
-            <Link className="nav-link" href="/#join">
-              Join
-            </Link>
-            <Link className="nav-link" href="/docs">
-              Docs
-            </Link>
-            <Link className="nav-link" href="/changelog">
-              Changelog
-            </Link>
+          <nav className="header-nav" aria-label={site.uiLabels.primaryNav}>
+            <Link className="nav-link" href="/#about">{site.uiLabels.about}</Link>
+            <Link className="nav-link" href="/#city">{site.uiLabels.city}</Link>
+            <Link className="nav-link" href="/#join">{site.uiLabels.join}</Link>
+            <Link className="nav-link" href="/docs">{site.uiLabels.docs}</Link>
+            <Link className="nav-link" href="/changelog">{site.uiLabels.changelog}</Link>
           </nav>
 
           <div className="header-actions">
-            <ThemeSwitcher />
-            <a
-              className="btn btn-primary btn-small header-join"
-              href="https://discord.gg/XWTehUwsNb"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Join Discord
-            </a>
-            <MobileNav />
+            <div className="header-desktop-only">
+              <ThemeSwitcher />
+            </div>
+
+            <div className="login-menu" ref={menuRef}>
+              <button
+                type="button"
+                className="btn btn-primary btn-small header-login-btn"
+                aria-haspopup="menu"
+                aria-expanded={open}
+                onClick={() => setOpen((v) => !v)}
+              >
+                {site.uiLabels.login}
+                <svg className="login-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              {open && (
+                <div className="login-dropdown" role="menu" aria-label="Login options">
+                  <a
+                    role="menuitem"
+                    className="login-dropdown-item"
+                    href={site.loginUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                  >
+                    <DiscordIcon />
+                    <span>{site.uiLabels.loginWithDiscord}</span>
+                  </a>
+                  <a
+                    role="menuitem"
+                    className="login-dropdown-item"
+                    href={site.discordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
+                  >
+                    <DiscordIcon />
+                    <span>{site.uiLabels.joinDiscord}</span>
+                  </a>
+                </div>
+              )}
+            </div>
+
           </div>
         </div>
       </div>
+      <MobileNav />
     </header>
+  );
+}
+
+function DiscordIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" width="16" height="16">
+      <path d="M20.32 4.37A19.8 19.8 0 0 0 15.42 2.85a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.27 18.27 0 0 0-5.48 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.9 1.52.07.07 0 0 0-.03.03C.5 9.05-.36 13.58.06 18.05a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-2.01a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13c.13-.1.25-.19.37-.29a.08.08 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.07 0a.08.08 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.88.9a.08.08 0 0 0-.04.11c.36.71.77 1.38 1.22 2.01a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z" />
+    </svg>
   );
 }

@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useSiteConfig } from "./SiteConfigProvider";
+import type { SiteConfig } from "@/lib/site-config";
 
 type DocMode = "user" | "dev";
 
-const LAST_UPDATED = "2026-05-15";
+const LAST_UPDATED = "2026-12-16";
 
 export function DocsContent() {
   const [mode, setMode] = useState<DocMode>("user");
+  const site = useSiteConfig();
 
   return (
     <div className="docs">
@@ -35,19 +38,19 @@ export function DocsContent() {
         <p className="docs-updated">Last updated: {LAST_UPDATED}</p>
       </div>
 
-      {mode === "user" ? <UserDocs /> : <DevDocs />}
+      {mode === "user" ? <UserDocs site={site} /> : <DevDocs site={site} />}
     </div>
   );
 }
 
-function UserDocs() {
+function UserDocs({ site }: { site: SiteConfig }) {
   return (
     <div className="docs-body">
       <section className="docs-section">
         <p className="docs-section-kicker">Welcome</p>
-        <h2 className="docs-heading">What is Tunisian Phoenix RP?</h2>
+        <h2 className="docs-heading">What is {site.siteName}?</h2>
         <p className="docs-text">
-          Tunisian Phoenix RP is a FiveM roleplay community built on passion,
+          {site.siteName} is a FiveM roleplay community built on passion,
           authenticity, and the spirit of Tunisia. It&apos;s a place where you
           can create a character, join a living city, and write your own story
           with other players.
@@ -64,7 +67,8 @@ function UserDocs() {
         <ol className="docs-list">
           <li className="docs-list-item">
             <strong>Join our Discord.</strong> This is where the community lives.
-            Use the &ldquo;Join the Discord&rdquo; button on the home page.
+            Use the &ldquo;Join the Discord&rdquo; button on the home page or the Discord
+            option in the Login menu.
           </li>
           <li className="docs-list-item">
             <strong>Read the rules and get ready.</strong> Take a moment to
@@ -72,7 +76,7 @@ function UserDocs() {
           </li>
           <li className="docs-list-item">
             <strong>Connect to the server.</strong> Open FiveM and connect using{" "}
-            <code className="docs-code">cfx.re/join/bddk9b4</code>.
+            <code className="docs-code">{site.connectCode}</code>.
           </li>
         </ol>
       </section>
@@ -81,34 +85,12 @@ function UserDocs() {
         <p className="docs-section-kicker">Choose your path</p>
         <h2 className="docs-heading">Life in the city</h2>
         <div className="docs-cards">
-          <div className="docs-card">
-            <h3 className="docs-card-title">Law enforcement</h3>
-            <p className="docs-card-text">
-              Protect the city and uphold the law. Bring order to the streets
-              with discipline and purpose.
-            </p>
-          </div>
-          <div className="docs-card">
-            <h3 className="docs-card-title">Emergency services</h3>
-            <p className="docs-card-text">
-              Answer the call when it matters most. Save lives and keep the
-              city standing.
-            </p>
-          </div>
-          <div className="docs-card">
-            <h3 className="docs-card-title">Civilian life</h3>
-            <p className="docs-card-text">
-              Build a name, a business, and a story of your own. The city is
-              what you make of it.
-            </p>
-          </div>
-          <div className="docs-card">
-            <h3 className="docs-card-title">The underground</h3>
-            <p className="docs-card-text">
-              Take risks, build an empire, and carve out your place in the
-              shadows.
-            </p>
-          </div>
+          {site.paths.map((path) => (
+            <div className="docs-card" key={path.title}>
+              <h3 className="docs-card-title">{path.title}</h3>
+              <p className="docs-card-text">{path.description}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -116,12 +98,13 @@ function UserDocs() {
         <p className="docs-section-kicker">Website settings</p>
         <h2 className="docs-heading">Themes</h2>
         <p className="docs-text">
-          You can change how the website looks using the theme switcher at the
-          top of the page. There are four options:
+          You can change how the website looks using the theme switcher. On phones
+          it lives inside the bottom-bar menu; on larger screens it stays in the
+          top bar. There are four options:
         </p>
         <ul className="docs-list docs-list-bullets">
           <li className="docs-list-item">
-            <strong>Phoenix</strong> — the default Phoenix RP look (warm and dark).
+            <strong>Phoenix</strong> — the default branded look (warm and dark).
           </li>
           <li className="docs-list-item">
             <strong>Light</strong> — a bright, clean look.
@@ -134,10 +117,9 @@ function UserDocs() {
           </li>
         </ul>
         <p className="docs-text">
-          Your choice is saved to your account on our site so it stays the same
-          even if you clear cookies or use a different device later (as long as
-          you use the same browser profile). We also save it in your browser for
-          speed.
+          Your choice is saved in a small database record tied to a random browser
+          ID, so it stays the same after cookies are cleared (as long as you use the
+          same browser profile). We also save it in your browser for speed.
         </p>
       </section>
 
@@ -148,11 +130,14 @@ function UserDocs() {
           <li className="docs-list-item">
             <strong>Floating menu bar.</strong> The bar at the top stays visible
             while you scroll (it floats over the page) and doesn&apos;t take extra layout space.
-            On phones it collapses into a menu button.
+            On phones, navigation moves to a fixed bottom bar with a Discord login
+            button and a menu.
           </li>
           <li className="docs-list-item">
-            <strong>Theme dropdown.</strong> Tap the theme button, then pick
-            Phoenix, Light, Dark, or System. The menu closes after you choose.
+            <strong>Login menu.</strong> On larger screens, the Login button opens a
+            dropdown with Discord login and Join Discord items. On phones, the
+            bottom bar has a direct Discord login button and the theme selector is
+            inside the menu.
           </li>
           <li className="docs-list-item">
             <strong>Background video.</strong> The home page plays a short,
@@ -182,8 +167,8 @@ function UserDocs() {
         <h2 className="docs-heading">Contact &amp; community</h2>
         <p className="docs-text">
           The fastest way to get help is through our Discord community:{" "}
-          <a className="docs-link" href="https://discord.gg/XWTehUwsNb" target="_blank" rel="noopener noreferrer">
-            discord.gg/XWTehUwsNb
+          <a className="docs-link" href={site.discordUrl} target="_blank" rel="noopener noreferrer">
+            {site.discordUrl.replace(/^https?:\/\//, "")}
           </a>
           .
         </p>
@@ -192,7 +177,7 @@ function UserDocs() {
   );
 }
 
-function DevDocs() {
+function DevDocs({ site }: { site: SiteConfig }) {
   return (
     <div className="docs-body">
       <section className="docs-section">
@@ -214,8 +199,22 @@ function DevDocs() {
           </li>
           <li className="docs-list-item">
             <strong>Hero video:</strong> <code className="docs-code">HeroVideo</code> plays
-            <code className="docs-code">/videos/hero-loop.mp4</code> muted and inline, fades in/out around the loop
-            boundary, and falls back to <code className="docs-code">/images/hero-poster.jpg</code> plus the gradient.
+            <code className="docs-code">{site.heroVideoUrl}</code> muted and inline, fades in/out around the loop
+            boundary, and falls back to <code className="docs-code">{site.heroPosterUrl}</code> plus the gradient.
+          </li>
+          <li className="docs-list-item">
+            <strong>Dynamic site settings:</strong> <code className="docs-code">getSiteConfig()</code> reads the
+            single <code className="docs-code">site_settings</code> row on the server and passes it through
+            <code className="docs-code">SiteConfigProvider</code>. Site name, canonical URL, links, logo/favicon,
+            hero media, server specs, shared UI labels, and every landing-page heading/CTA/path/step are no longer
+            hardcoded in components.
+            <code className="docs-code">{"{site}"}</code> and <code className="docs-code">{"{short}"}</code>{" "}
+            placeholders keep the community name in sync.
+          </li>
+          <li className="docs-list-item">
+            <strong>Login UI:</strong> Desktop uses a <code className="docs-code">Login</code> disclosure with
+            Discord login and Join Discord items; mobile uses a fixed bottom bar
+            (<code className="docs-code">MobileNav</code>) with a Discord login button and the theme switcher inside the menu.
           </li>
           <li className="docs-list-item">
             <strong>Context menu:</strong> <code className="docs-code">ContextMenu</code> is mounted in the root
@@ -237,7 +236,7 @@ function DevDocs() {
         <h2 className="docs-heading">Project overview</h2>
         <p className="docs-text">
           This repository is the official web app for{" "}
-          <strong>phoenixrp.online</strong> (Tunisian Phoenix RP). It is a
+          <strong>phoenixrp.online</strong> ({site.siteName}). It is a
           Next.js App Router application built with TypeScript and Supabase.
         </p>
         <ul className="docs-list docs-list-bullets">
@@ -267,9 +266,9 @@ npm run dev`}</code></pre>
         <pre className="docs-pre"><code>{`NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key`}</code></pre>
         <p className="docs-text">
-          These enable Supabase-backed theme persistence. If they are missing or
-          still placeholders, the site still runs and theme choice falls back to
-          browser storage/cookies until Supabase is configured.
+          These enable Supabase-backed theme persistence and public site settings.
+          If they are missing or still placeholders, the site still runs with built-in
+          fallback values and theme choice falls back to browser storage/cookies.
           Never commit real keys; use <code className="docs-code">.env.local</code>.
         </p>
       </section>
@@ -280,13 +279,25 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key`}</code></pre>
         <p className="docs-text">
           Theme choice is persisted in Supabase so it survives device resets and
           cookie clears. The source of truth is the <code className="docs-code">theme_preferences</code> table.
+          Public site configuration lives in the single-row
+          <code className="docs-code">site_settings</code> table and is read on the server for
+          metadata, header/footer, hero media, specs, and all landing-page copy.
         </p>
-        <p className="docs-text">Run <code className="docs-code">supabase/schema.sql</code> in the Supabase SQL editor:</p>
+        <p className="docs-text">Run <code className="docs-code">supabase/schema.sql</code> for a fresh project (or the migrations in <code className="docs-code">supabase/migrations/</code>) in the Supabase SQL editor:</p>
         <pre className="docs-pre"><code>{`create table public.theme_preferences (
   visitor_id text primary key,
   theme text not null check (theme in ('phoenix','light','dark','system')),
   updated_at timestamptz not null default now()
 );`}</code></pre>
+        <p className="docs-text">
+          The site settings row also holds <code className="docs-code">site_url</code> (canonical URL and the base
+          used to resolve relative favicon/logo paths), metadata fields, a <code className="docs-code">ui_labels</code>{" "}
+          JSONB object for shared navigation/action labels, <code className="docs-code">paths</code> and{" "}
+          <code className="docs-code">steps</code> JSONB arrays of titles/descriptions, and optional
+          bot fields (<code className="docs-code">bot_title</code>, <code className="docs-code">bot_description</code>,{" "}
+          <code className="docs-code">bot_invite_url</code>) that render only when set. No bot details are
+          hardcoded; the main public site does not publish them.
+        </p>
         <p className="docs-text">
           The app also stores a local <code className="docs-code">visitorId</code> (localStorage + cookie mirror) and sends it
           with theme API requests. The server resolves identity from cookie/header/query/body and
@@ -319,8 +330,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key`}</code></pre>
           <li className="docs-list-item"><strong>Tokens:</strong> CSS custom properties in <code className="docs-code">src/app/globals.css</code> under <code className="docs-code">:root[data-theme=&quot;...&quot;]</code>.</li>
           <li className="docs-list-item"><strong>Themes:</strong> <code className="docs-code">phoenix</code> (default), <code className="docs-code">light</code>, <code className="docs-code">dark</code>, <code className="docs-code">system</code> (follows <code className="docs-code">prefers-color-scheme</code>).</li>
           <li className="docs-list-item"><strong>Server:</strong> <code className="docs-code">layout.tsx</code> reads the theme cookie and sets <code className="docs-code">data-theme</code> on <code className="docs-code">&lt;html&gt;</code> for SSR.</li>
-          <li className="docs-list-item"><strong>Client:</strong> <code className="docs-code">ThemeProvider</code> syncs with DB on mount, applies theme, listens for system changes.</li>
-          <li className="docs-list-item"><strong>UI:</strong> <code className="docs-code">ThemeSwitcher</code> in the header.</li>
+          <li className="docs-list-item"><strong>Client:</strong> <code className="docs-code">ThemeProvider</code> syncs with DB on mount, applies theme, listens for system changes, and uses a view-transition/crossfade when supported (with reduced-motion fallback).</li>
+          <li className="docs-list-item"><strong>UI:</strong> <code className="docs-code">ThemeSwitcher</code> in the desktop header and mobile menu. Route changes use a light page-enter animation via <code className="docs-code">src/app/template.tsx</code>.</li>
         </ul>
       </section>
 
@@ -328,20 +339,24 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key`}</code></pre>
         <p className="docs-section-kicker">Structure</p>
         <h2 className="docs-heading">Key files</h2>
         <pre className="docs-pre"><code>{`src/app/page.tsx                 # Landing page
-src/app/layout.tsx               # Root layout + fonts + metadata
+src/app/layout.tsx               # Root layout + fonts + dynamic metadata
+src/app/icon.tsx                 # Dynamic favicon from site settings
 src/app/globals.css              # Theme tokens + base styles
 src/app/api/theme/route.ts       # Theme GET/POST (Supabase persistence)
 src/components/ThemeProvider.tsx   # Theme state + DB sync
 src/components/ThemeSwitcher.tsx   # Theme dropdown (radiogroup popover)
 src/components/SiteHeader.tsx      # Floating header / nav pill
-src/components/MobileNav.tsx       # Mobile disclosure menu
+src/components/MobileNav.tsx       # Fixed mobile bottom bar + menu
 src/components/HeroVideo.tsx       # Hero loop + fade + poster fallback
 src/components/ContextMenu.tsx     # Custom right-click menu
 src/components/Reveal.tsx          # Scroll reveal observer
 src/components/SiteFooter.tsx      # Footer
+src/lib/site.ts                  # Server-side site settings reader
+src/lib/site-config.ts           # Site config types + fallback defaults
+src/components/SiteConfigProvider.tsx # Client site config context
 src/lib/theme.ts                 # Theme types/constants
 src/lib/supabase/*               # Supabase client helpers
-supabase/schema.sql              # DB schema (theme_preferences)`}</code></pre>
+supabase/schema.sql              # DB schema (theme_preferences + site_settings)`}</code></pre>
       </section>
 
       <section className="docs-section">

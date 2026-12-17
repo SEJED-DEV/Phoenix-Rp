@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
+import { getSiteConfig } from "@/lib/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: "Terms of service for the Tunisian Phoenix RP website.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteConfig();
+  return {
+    title: "Terms of Service",
+    description: `Terms of service for the ${site.siteName} website.`,
+  };
+}
 
-const LAST_UPDATED = "2026-05-15";
+const LAST_UPDATED = "2026-12-16";
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const site = await getSiteConfig();
   return (
     <>
       <SiteHeader />
@@ -19,7 +24,7 @@ export default function TermsPage() {
             <p className="section-kicker">Legal</p>
             <h1 className="doc-title">Terms of Service</h1>
             <p className="doc-lead">
-              The basic rules for using the Tunisian Phoenix RP website.
+              The basic rules for using the {site.siteName} website.
             </p>
             <p className="doc-meta">Last updated: {LAST_UPDATED}</p>
           </div>
@@ -28,9 +33,10 @@ export default function TermsPage() {
             <section className="docs-section">
               <h2 className="docs-heading">About this website</h2>
               <p className="docs-text">
-                This website provides information about the Tunisian Phoenix RP
+                This website provides information about the {site.siteName}
                 FiveM roleplay community and links to our community spaces (such as
-                Discord) and server connection.
+                Discord) and server connection. Site details are read from a public
+                database configuration; they can change without a code deployment.
               </p>
             </section>
 
@@ -46,7 +52,7 @@ export default function TermsPage() {
             <section className="docs-section">
               <h2 className="docs-heading">Community &amp; server rules</h2>
               <p className="docs-text">
-                Joining the Tunisian Phoenix RP community/server is subject to the
+                Joining the {site.siteName} community/server is subject to the
                 community&apos;s rules and staff decisions. The Discord and in-game
                 server may have their own rules that you must follow.
               </p>
@@ -69,7 +75,7 @@ export default function TermsPage() {
                 guarantee that everything will always be complete or error-free.
               </p>
               <p className="docs-text">
-                Tunisian Phoenix RP is not affiliated with, endorsed by, or
+                {site.siteName} is not affiliated with, endorsed by, or
                 connected to Rockstar Games, Take-Two Interactive, or Cfx.re/FiveM.
               </p>
             </section>
@@ -87,8 +93,8 @@ export default function TermsPage() {
               <h2 className="docs-heading">Contact</h2>
               <p className="docs-text">
                 Questions about these terms? Reach us on Discord:{" "}
-                <a className="docs-link" href="https://discord.gg/XWTehUwsNb" target="_blank" rel="noopener noreferrer">
-                  discord.gg/XWTehUwsNb
+                <a className="docs-link" href={site.discordUrl} target="_blank" rel="noopener noreferrer">
+                  {site.discordUrl.replace(/^https?:\/\//, "")}
                 </a>
                 .
               </p>

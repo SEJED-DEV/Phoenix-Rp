@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { getSiteConfig } from "@/lib/site";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
-export const metadata: Metadata = {
-  title: "Changelog",
-  description: "What changed in the Tunisian Phoenix RP website, in plain language.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSiteConfig();
+  return {
+    title: "Changelog",
+    description: `What changed in the ${site.siteName} website, in plain language.`,
+  };
+}
 
 type Entry = {
   version: string;
@@ -14,7 +18,8 @@ type Entry = {
   sections: { title: string; items: string[] }[];
 };
 
-const ENTRIES: Entry[] = [
+function getEntries(siteName: string): Entry[] {
+  return [
   {
     version: "Unreleased",
     date: "2026-12-15",
@@ -26,9 +31,14 @@ const ENTRIES: Entry[] = [
           "A dedicated changelog page so updates are easy to find on the site.",
           "A custom 404 page with an interactive desert scene that follows your selected theme.",
           "A floating pill navbar that stays visible while you scroll and no longer takes layout space.",
-          "A theme dropdown (Phoenix, Light, Dark, System) with keyboard support and saved preference.",
+          "A theme dropdown (Phoenix, Light, Dark, System) with keyboard support and saved preference. On phones it lives inside the bottom-bar menu.",
+          "A desktop Login dropdown with Discord login and Join Discord options, plus a fixed mobile bottom bar with a direct Discord login button.",
+          "DB-backed site settings for the site name, canonical URL, links, logo/favicon, hero media, spec values, metadata, shared UI labels and all landing-page copy — changing them in Supabase updates the site and shared menus.",
+          "Optional, DB-driven bot details that appear only when configured. No bot values are hardcoded because the main site does not publish them.",
+          "A DB-driven about backdrop and favicon, so changing the banner, logo or canonical URL updates the visuals without a rebuild.",
           "A custom desktop right-click menu with quick actions (Discord, copy connect code, back to top).",
           "A themed custom scrollbar that matches the active look.",
+          "Smooth theme-change and page-enter animations (with reduced-motion support).",
         ],
       },
       {
@@ -44,7 +54,7 @@ const ENTRIES: Entry[] = [
   {
     version: "Initial release",
     date: "2026-05-15",
-    note: "The first public version of the Tunisian Phoenix RP website.",
+    note: `The first public version of the ${siteName} website.`,
     sections: [
       {
         title: "Highlights",
@@ -57,9 +67,11 @@ const ENTRIES: Entry[] = [
       },
     ],
   },
-];
+  ];
+}
 
-export default function ChangelogPage() {
+export default async function ChangelogPage() {
+  const site = await getSiteConfig();
   return (
     <>
       <SiteHeader />
@@ -69,12 +81,12 @@ export default function ChangelogPage() {
             <p className="section-kicker">Updates</p>
             <h1 className="doc-title">Changelog</h1>
             <p className="doc-lead">
-              A clear record of what changed on the Tunisian Phoenix RP website.
+              A clear record of what changed on the {site.siteName} website.
             </p>
           </div>
 
           <div className="docs-body">
-            {ENTRIES.map((entry) => (
+            {getEntries(site.siteName).map((entry) => (
               <section className="docs-section" key={entry.version}>
                 <p className="docs-section-kicker">{entry.date}</p>
                 <h2 className="docs-heading">{entry.version}</h2>

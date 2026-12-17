@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextMenu } from "@/components/ContextMenu";
+import { SiteConfigProvider } from "@/components/SiteConfigProvider";
+import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -36,7 +38,11 @@ describe("ContextMenu", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("replaces the native menu on right click and closes on Escape", async () => {
-    render(<ContextMenu />);
+    render(
+      <SiteConfigProvider value={DEFAULT_SITE_CONFIG}>
+        <ContextMenu />
+      </SiteConfigProvider>
+    );
 
     const notCancelled = fireEvent.contextMenu(document, { clientX: 120, clientY: 140 });
     expect(notCancelled).toBe(false);
@@ -45,7 +51,7 @@ describe("ContextMenu", () => {
     expect(menu).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: /join discord/i })).toHaveAttribute(
       "href",
-      "https://discord.gg/XWTehUwsNb"
+      DEFAULT_SITE_CONFIG.discordUrl
     );
 
     fireEvent.keyDown(document, { key: "Escape" });

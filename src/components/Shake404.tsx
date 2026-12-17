@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { App } from "@/lib/shake404/app";
 import { useTheme } from "@/components/ThemeProvider";
+import { useSiteConfig } from "@/components/SiteConfigProvider";
 
 export interface Shake404Props {
   home?: string;
@@ -15,6 +16,7 @@ export interface Shake404Props {
 export function Shake404({ home = "/" }: Shake404Props) {
   const host = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  const site = useSiteConfig();
 
   useEffect(() => {
     const el = host.current;
@@ -56,7 +58,7 @@ export function Shake404({ home = "/" }: Shake404Props) {
       app = new App(el, {
         home,
         scene: "desert",
-        brand: "Phoenix RP",
+        brand: site.siteShortName,
         palette,
         dark: resolved !== "light",
       });
@@ -68,7 +70,7 @@ export function Shake404({ home = "/" }: Shake404Props) {
       app?.destroy();
       [html.style.overflow, document.body.style.overflow] = prev;
     };
-  }, [home, theme]);
+  }, [home, theme, site.siteShortName]);
 
   return (
     <>

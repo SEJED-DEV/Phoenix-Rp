@@ -9,6 +9,7 @@ Thanks for helping improve the Phoenix RP website.
   - `CHANGELOG.md` (what changed)
   - the in-site docs at `/docs` (`src/components/DocsContent.tsx` and/or `src/app/docs/page.tsx`)
   - `src/app/privacy/page.tsx` and `src/app/terms/page.tsx` when data handling or terms change
+- **Keep site content in Supabase.** Public site data (name, canonical URL, metadata, links, media, specs, shared UI labels, headings, CTAs, paths/steps JSONB, and optional bot info) belongs in `site_settings`; don't hardcode it in components. Use `{site}`/`{short}` placeholders for the community name. Update schema/migrations and docs when fields change.
 - **Keep the site content accurate.** The landing page reflects the real community (links, names, copy). Don't invent features or links.
 - **Prefer small, focused changes.** One purpose per PR.
 
