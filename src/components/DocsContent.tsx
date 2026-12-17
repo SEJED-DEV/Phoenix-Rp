@@ -166,10 +166,9 @@ function UserDocs({ site }: { site: SiteConfig }) {
         <p className="docs-section-kicker">Need help?</p>
         <h2 className="docs-heading">Contact &amp; community</h2>
         <p className="docs-text">
-          The fastest way to get help is through our Discord community:{" "}
-          <a className="docs-link" href={site.discordUrl} target="_blank" rel="noopener noreferrer">
-            {site.discordUrl.replace(/^https?:\/\//, "")}
-          </a>
+          The fastest way to get help is to contact Sejed TRABELSSI:{" "}
+          <a className="docs-link" href="https://sejed.dev" target="_blank" rel="noopener noreferrer">
+            sejed.dev          </a>
           .
         </p>
       </section>

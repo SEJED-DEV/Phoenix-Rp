@@ -21,7 +21,7 @@ create table if not exists public.site_settings (
   discord_url text not null default 'https://discord.gg/rapZCCQBv',
   connect_url text not null default 'fivem://connect/phoenixrp.venice-hosting.com',
   connect_code text not null default 'phoenixrp.venice-hosting.com',
-  login_url text not null default 'https://discord.gg/rapZCCQBv',
+  login_url text not null default 'https://discord.com/login',
   logo_url text not null default '/images/logo.webp',
   favicon_url text not null default '/images/logo.webp',
   hero_video_url text not null default '/videos/hero-loop.mp4',
