@@ -39,14 +39,33 @@ export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
       if (perm !== "granted") { setMsg("Notification permission was not granted."); return; }
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
+      // If an old/broken subscription exists, reset it and retry once.
+      if (sub) {
+        try {
+          const existing = sub.toJSON() as { keys?: { p256dh?: string; auth?: string } };
+          if (!existing?.keys?.p256dh || !existing?.keys?.auth) {
+            await sub.unsubscribe().catch(() => {});
+            sub = null;
+          }
+        } catch {}
+      }
       if (!sub) {
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) });
+        try {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) });
+        } catch (e) {
+          // retry once after clearing stale subscription
+          const stale = await reg.pushManager.getSubscription().catch(() => null);
+          if (stale) await stale.unsubscribe().catch(() => {});
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) });
+          void clientLog("push.subscribe.retry_after_reset", { recovered: true });
+          if (!sub) throw e;
+        }
       }
       const res = await fetch("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()) });
       const data = await res.json().catch(() => ({} as { error?: string }));
       if (!res.ok) {
         void clientLog("push.subscribe.failed", { status: res.status, error: data?.error });
-        setMsg(data?.error === "db_not_configured" ? "Server database is not configured for push yet." : `Could not enable push notifications (${data?.error || "server_error"}).`);
+        setMsg(data?.error === "db_not_configured" ? "Server database is not configured for push yet (missing SUPABASE_SERVICE_ROLE_KEY / migration)." : `Could not enable push notifications (${data?.error || "server_error"}).`);
         return;
       }
       setSubscribed(true);
@@ -54,8 +73,11 @@ export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
       void clientLog("push.subscribe.success");
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      void clientLog("push.enable.error", { message });
-      setMsg(`Could not enable push notifications on this device. (${message})`);
+      void clientLog("push.enable.error", { message, name: err instanceof Error ? err.name : undefined });
+      const hint = /push service/i.test(message)
+        ? " This is usually a browser/push-service issue (device/browser push service unavailable, blocked, or VAPID mismatch). Try Chrome/Edge on a supported device, disable VPN/ad-block for push, or reinstall the PWA."
+        : "";
+      setMsg(`Could not enable push notifications on this device. (${message})${hint}`);
     } finally { setBusy(false); }
   }
 

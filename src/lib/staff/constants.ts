@@ -11,3 +11,14 @@ export const PERMISSIONS = {
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 export const ALL_PERMISSIONS: PermissionKey[] = Object.values(PERMISSIONS);
 export const DEFAULT_ROLE_NAMES = ["Owner", "Admin", "User"] as const;
+
+export const PERMISSION_LABELS: Record<PermissionKey, string> = {
+  "panel.access": "Access staff panel",
+  "roles.manage": "Manage roles",
+  "members.manage": "Manage members",
+  "settings.manage": "Manage settings",
+  "notifications.manage": "Manage notifications",
+};
+
+export const ROLE_ICONS = ["crown", "shield", "star", "bolt", "wrench", "user"] as const;
+export type RoleIconName = (typeof ROLE_ICONS)[number];

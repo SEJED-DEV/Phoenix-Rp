@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -11,6 +12,7 @@ export default async function StaffPage() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
   const isStaff = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS);
+  if (!session || !isStaff) notFound();
   const db = createAdminClient();
 
   let membersCount = 0;
@@ -48,21 +50,7 @@ export default async function StaffPage() {
             {session && isStaff ? <span className="cc-pill"><span className="cc-pill-dot" /> Staff access</span> : null}
           </section>
 
-          {!session ? (
-            <section className="card cc-panel">
-              <p className="section-kicker">Sign in</p>
-              <h2 className="card-title" style={{ marginTop: 8 }}>Sign in required</h2>
-              <p className="panel-muted">Log in with Discord to access the staff panel.</p>
-              <div style={{ marginTop: 18 }}><a className="btn btn-primary" href="/api/auth/login">Login with Discord</a></div>
-            </section>
-          ) : !isStaff ? (
-            <section className="card cc-panel">
-              <p className="section-kicker">Access</p>
-              <h2 className="card-title" style={{ marginTop: 8 }}>No access</h2>
-              <p className="panel-muted">Your account ({session.username}) doesn&apos;t have staff panel access.</p>
-              <div style={{ marginTop: 18 }}><Link className="btn btn-ghost" href="/profile">Go to profile</Link></div>
-            </section>
-          ) : (
+          {(
             <>
               <section className="cc-stats">
                 <div className="card cc-stat"><div className="cc-stat-label">Members</div><div className="cc-stat-value">{membersCount}</div></div>

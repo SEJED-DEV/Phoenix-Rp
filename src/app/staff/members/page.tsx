@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { RoleIcon } from "@/components/RoleIcon";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 type MemberRow = { discord_id: string; username: string; avatar: string; last_login_at: string; staff_user_roles: { staff_roles: { name: string; color: string; icon: string | null; locked: boolean } | null }[] };
 
@@ -13,8 +14,9 @@ export default async function StaffMembersPage() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
   const can = !!access?.permissions.includes(PERMISSIONS.MEMBERS_MANAGE);
+  if (!session || !can) notFound();
   const db = createAdminClient();
-  const { data: members } = (can && db)
+  const { data: members } = db
     ? await db.from("profiles").select("discord_id,username,avatar,last_login_at,staff_user_roles(staff_roles(name,color,icon,locked))").order("last_login_at", { ascending: false }).limit(100)
     : { data: [] as MemberRow[] };
 
@@ -31,9 +33,7 @@ export default async function StaffMembersPage() {
             </div>
           </section>
 
-          {!session || !can ? (
-            <section className="card cc-panel"><p className="panel-muted">You don&apos;t have access to manage members.</p></section>
-          ) : (
+          {(
             <section className="card cc-panel">
               <p className="section-kicker">Logged in</p>
               <h2 className="card-title" style={{ marginTop: 8 }}>Members</h2>

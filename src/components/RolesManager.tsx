@@ -1,0 +1,186 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { RoleIcon } from "@/components/RoleIcon";
+import { ALL_PERMISSIONS, PERMISSION_LABELS, ROLE_ICONS } from "@/lib/staff/constants";
+import { clientLog } from "@/lib/client-log";
+
+export type RoleRow = {
+  id: string;
+  name: string;
+  color: string;
+  icon: string | null;
+  description: string;
+  locked: boolean;
+  is_system: boolean;
+  permissions: string[];
+};
+
+const emptyDraft = { name: "", color: "#8aa0b8", icon: "user", description: "", permissions: ["panel.access"] as string[] };
+
+export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
+  const [roles, setRoles] = useState<RoleRow[]>(initialRoles);
+  const [selectedId, setSelectedId] = useState<string>(initialRoles[0]?.id || "");
+  const [draft, setDraft] = useState(() => {
+    const r = initialRoles[0];
+    return r ? { name: r.name, color: r.color, icon: r.icon || "user", description: r.description || "", permissions: r.permissions || [] } : emptyDraft;
+  });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const selected = useMemo(() => roles.find((r) => r.id === selectedId) ?? null, [roles, selectedId]);
+
+  function pick(role: RoleRow) {
+    setSelectedId(role.id);
+    setDraft({ name: role.name, color: role.color, icon: role.icon || "user", description: role.description || "", permissions: role.permissions || [] });
+    setMsg(null);
+  }
+
+  function togglePerm(key: string) {
+    setDraft((d) => ({ ...d, permissions: d.permissions.includes(key) ? d.permissions.filter((p) => p !== key) : [...d.permissions, key] }));
+  }
+
+  async function refresh() {
+    const res = await fetch("/api/staff/roles", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json() as { roles?: RoleRow[] };
+    if (data.roles) {
+      setRoles(data.roles);
+      const next = data.roles.find((r) => r.id === selectedId) ?? data.roles[0] ?? null;
+      if (next) pick(next);
+    }
+  }
+
+  async function createRole() {
+    setBusy(true); setMsg(null);
+    void clientLog("staff.role.create.click", { name: draft.name });
+    try {
+      const res = await fetch("/api/staff/roles", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
+      const data = await res.json().catch(() => ({} as { error?: string }));
+      if (!res.ok) { setMsg(data.error || "Could not create role."); return; }
+      setMsg("Role created.");
+      await refresh();
+    } finally { setBusy(false); }
+  }
+
+  async function saveRole() {
+    if (!selected) return;
+    if (selected.locked || selected.name === "Owner") { setMsg("Owner role is locked."); return; }
+    setBusy(true); setMsg(null);
+    void clientLog("staff.role.save.click", { id: selected.id, name: draft.name });
+    try {
+      const res = await fetch(`/api/staff/roles/${selected.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
+      const data = await res.json().catch(() => ({} as { error?: string }));
+      if (!res.ok) { setMsg(data.error === "owner_locked" ? "Owner role is locked." : (data.error || "Could not save role.")); return; }
+      setMsg("Role saved.");
+      await refresh();
+    } finally { setBusy(false); }
+  }
+
+  async function deleteRole() {
+    if (!selected) return;
+    if (selected.locked || selected.is_system) { setMsg("System/locked roles cannot be deleted."); return; }
+    if (!confirm(`Delete role \"${selected.name}\"? Members will lose this role.`)) return;
+    setBusy(true); setMsg(null);
+    void clientLog("staff.role.delete.click", { id: selected.id, name: selected.name });
+    try {
+      const res = await fetch(`/api/staff/roles/${selected.id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({} as { error?: string }));
+      if (!res.ok) { setMsg(data.error || "Could not delete role."); return; }
+      setMsg("Role deleted.");
+      setSelectedId("");
+      await refresh();
+    } finally { setBusy(false); }
+  }
+
+  const locked = !!selected && (selected.locked || selected.name === "Owner");
+
+  return (
+    <div className="cc-grid">
+      <section className="card cc-panel">
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <div>
+            <p className="section-kicker">Roles</p>
+            <h2 className="card-title" style={{ marginTop: 8 }}>Role list</h2>
+          </div>
+          <button type="button" className="btn btn-ghost btn-small" onClick={() => { setSelectedId(""); setDraft({ ...emptyDraft }); setMsg(null); }}>New role</button>
+        </div>
+        <div className="cc-role-list">
+          {roles.map((r) => (
+            <button type="button" key={r.id} className={`cc-role-row ${selectedId === r.id ? "is-active" : ""}`} onClick={() => pick(r)}>
+              <span className="cc-role-icon" style={{ color: r.color, borderColor: `color-mix(in srgb, ${r.color} 35%, transparent)`, background: `color-mix(in srgb, ${r.color} 12%, transparent)` }}>
+                <RoleIcon name={r.icon || "user"} size={16} />
+              </span>
+              <span className="cc-role-row-main">
+                <span className="cc-role-row-name">{r.name}</span>
+                <span className="cc-role-row-meta">{r.permissions.length} perms{r.locked ? " · locked" : r.is_system ? " · system" : ""}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="card cc-panel">
+        <p className="section-kicker">{selected ? "Edit role" : "Create role"}</p>
+        <h2 className="card-title" style={{ marginTop: 8 }}>{selected ? selected.name : "New role"}</h2>
+        {locked ? <p className="panel-muted" style={{ marginTop: 8 }}>Owner role is locked and cannot be edited or removed.</p> : null}
+
+        <div className="cc-form-grid">
+          <label className="cc-field">
+            <span>Name</span>
+            <input className="cc-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} disabled={locked || busy} maxLength={40} />
+          </label>
+          <label className="cc-field">
+            <span>Color</span>
+            <div className="cc-color-row">
+              <input type="color" className="cc-color" value={draft.color} onChange={(e) => setDraft({ ...draft, color: e.target.value })} disabled={locked || busy} />
+              <input className="cc-input" value={draft.color} onChange={(e) => setDraft({ ...draft, color: e.target.value })} disabled={locked || busy} maxLength={7} />
+            </div>
+          </label>
+        </div>
+
+        <label className="cc-field">
+          <span>Description</span>
+          <input className="cc-input" value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} disabled={locked || busy} maxLength={160} />
+        </label>
+
+        <div className="cc-field">
+          <span>Icon</span>
+          <div className="cc-icon-picks">
+            {ROLE_ICONS.map((icon) => (
+              <button type="button" key={icon} className={`cc-icon-pick ${draft.icon === icon ? "is-active" : ""}`} onClick={() => setDraft({ ...draft, icon })} disabled={locked || busy} aria-label={icon} title={icon}>
+                <RoleIcon name={icon} size={16} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="cc-field">
+          <span>Permissions</span>
+          <div className="cc-perm-list">
+            {ALL_PERMISSIONS.map((p) => (
+              <label key={p} className="cc-perm-item">
+                <input type="checkbox" checked={draft.permissions.includes(p)} onChange={() => togglePerm(p)} disabled={locked || busy} />
+                <span>
+                  <span className="cc-perm-name">{PERMISSION_LABELS[p]}</span>
+                  <span className="cc-perm-key">{p}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
+          {selected ? (
+            <>
+              <button type="button" className="btn btn-primary btn-small" onClick={() => void saveRole()} disabled={busy || locked}>{busy ? "Saving..." : "Save role"}</button>
+              {!selected.is_system && !selected.locked ? <button type="button" className="btn btn-ghost btn-small" onClick={() => void deleteRole()} disabled={busy}>Delete role</button> : null}
+            </>
+          ) : (
+            <button type="button" className="btn btn-primary btn-small" onClick={() => void createRole()} disabled={busy || !draft.name.trim()}>{busy ? "Creating..." : "Create role"}</button>
+          )}
+        </div>
+        {msg ? <p className="panel-muted" style={{ marginTop: 12 }}>{msg}</p> : null}
+      </section>
+    </div>
+  );
+}
