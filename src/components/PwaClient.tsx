@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { clientLog } from "@/lib/client-log";
 
 const DISMISS_KEY = "phoenix_pwa_prompt_dismissed_at";
 const DAY = 24 * 60 * 60 * 1000;
@@ -34,6 +35,7 @@ export function PwaClient() {
       e.preventDefault();
       setDeferred(e as BeforeInstallPromptEvent);
       setShow(true);
+      void clientLog("pwa.install.prompt_shown");
     };
     const onInstalled = () => {
       localStorage.setItem(DISMISS_KEY, String(Date.now() + 3650 * DAY));
@@ -61,9 +63,11 @@ export function PwaClient() {
           type="button"
           className="btn btn-primary btn-small"
           onClick={async () => {
+            void clientLog("pwa.install.accept_click");
             try {
               await deferred.prompt();
-              await deferred.userChoice;
+              const choice = await deferred.userChoice;
+              void clientLog("pwa.install.choice", { outcome: choice.outcome });
             } finally {
               setShow(false);
               setDeferred(null);
@@ -76,6 +80,7 @@ export function PwaClient() {
           type="button"
           className="btn btn-ghost btn-small"
           onClick={() => {
+            void clientLog("pwa.install.dismiss");
             localStorage.setItem(DISMISS_KEY, String(Date.now()));
             setShow(false);
           }}

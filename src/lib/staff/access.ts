@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LOCKED_OWNER_DISCORD_ID, PERMISSIONS, type PermissionKey } from "./constants";
 
-export type StaffRole = { id: string; name: string; color: string; description: string; locked: boolean; is_system: boolean; permissions: PermissionKey[] };
+export type StaffRole = { id: string; name: string; color: string; icon: string; description: string; locked: boolean; is_system: boolean; permissions: PermissionKey[] };
 
 type RoleNameRow = { id: string; name: string };
 type UserRoleJoinRow = {
@@ -10,6 +10,7 @@ type UserRoleJoinRow = {
     id: string;
     name: string;
     color: string;
+    icon: string | null;
     description: string;
     locked: boolean;
     is_system: boolean;
@@ -66,20 +67,26 @@ export async function getUserAccess(discordId: string) {
     // fallback: locked owner env-only bootstrap
     const isOwner = discordId === LOCKED_OWNER_DISCORD_ID;
     return {
-      roles: isOwner ? [{ id: "owner", name: "Owner", color: "#d86a4a", description: "", locked: true, is_system: true, permissions: Object.values(PERMISSIONS) }] : [],
+      roles: isOwner ? [{ id: "owner", name: "Owner", color: "#d86a4a", icon: "crown", description: "", locked: true, is_system: true, permissions: Object.values(PERMISSIONS) }] : [],
       permissions: isOwner ? Object.values(PERMISSIONS) : [],
       isStaff: isOwner,
     };
   }
-  const { data: roleRows } = await db
-    .from("staff_user_roles")
-    .select("role_id, staff_roles(id,name,color,description,locked,is_system,staff_role_permissions(permission_key))")
-    .eq("discord_id", discordId);
+  let roleRows: unknown[] | null = null;
+  const q = "role_id, staff_roles(id,name,color,icon,description,locked,is_system,staff_role_permissions(permission_key))";
+  const qFallback = "role_id, staff_roles(id,name,color,description,locked,is_system,staff_role_permissions(permission_key))";
+  const res = await db.from("staff_user_roles").select(q).eq("discord_id", discordId);
+  if (res.error) {
+    const res2 = await db.from("staff_user_roles").select(qFallback).eq("discord_id", discordId);
+    roleRows = (res2.data ?? null) as unknown[] | null;
+  } else {
+    roleRows = (res.data ?? null) as unknown[] | null;
+  }
 
   const roles: StaffRole[] = ((roleRows ?? []) as unknown as UserRoleJoinRow[]).map((row) => {
     const r = row.staff_roles;
     const perms = (r?.staff_role_permissions ?? []).map((p) => p.permission_key).filter((p): p is PermissionKey => (Object.values(PERMISSIONS) as string[]).includes(p));
-    return { id: r?.id || row.role_id, name: r?.name || "Role", color: r?.color || "#8aa0b8", description: r?.description || "", locked: !!r?.locked, is_system: !!r?.is_system, permissions: perms };
+    return { id: r?.id || row.role_id, name: r?.name || "Role", color: r?.color || "#8aa0b8", icon: r?.icon || (r?.name === 'Owner' ? 'crown' : r?.name === 'Admin' ? 'shield' : 'user'), description: r?.description || "", locked: !!r?.locked, is_system: !!r?.is_system, permissions: perms };
   });
   // locked owner always has all permissions
   const isLockedOwner = discordId === LOCKED_OWNER_DISCORD_ID;
@@ -89,7 +96,7 @@ export async function getUserAccess(discordId: string) {
   const isStaff = finalPerms.includes(PERMISSIONS.PANEL_ACCESS);
   // ensure owner role present in response
   if (isLockedOwner && !roles.some(r => r.name === 'Owner')) {
-    roles.unshift({ id: 'owner-locked', name: 'Owner', color: '#d86a4a', description: 'Locked owner', locked: true, is_system: true, permissions: allPerms });
+    roles.unshift({ id: 'owner-locked', name: 'Owner', color: '#d86a4a', icon: 'crown', description: 'Locked owner', locked: true, is_system: true, permissions: allPerms });
   }
   return { roles, permissions: finalPerms, isStaff };
 }

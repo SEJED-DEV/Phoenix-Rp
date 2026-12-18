@@ -3,6 +3,7 @@ import { createSession, setSessionCookie } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/site-url";
 import { upsertProfile } from "@/lib/staff/access";
 import { encryptString } from "@/lib/crypto";
+import { logEvent } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
   const siteUrl = getSiteUrl(req.nextUrl.origin);
@@ -54,6 +55,7 @@ export async function GET(req: NextRequest) {
 
     // Store profile + roles + welcome notification in DB (best-effort).
     await upsertProfile({ discordId: user.id, username: user.username, avatar });
+    await logEvent({ discordId: user.id, username: user.username, action: "auth.login.success", page: "/api/auth/callback", userAgent: req.headers.get("user-agent") || "" });
 
     const token = await createSession({
       userId: user.id,

@@ -21,9 +21,34 @@ type Entry = {
 function getEntries(siteName: string): Entry[] {
   return [
   {
-    version: "Unreleased",
+    version: "Website update",
+    date: "2026-12-18",
+    note: "Latest website improvements.",
+    sections: [
+      {
+        title: "Added",
+        items: [
+          "Discord login for the preview site, with your Discord avatar and name shown after signing in.",
+          "Profile page with account details, role tags, and device notification settings.",
+          "Staff Control Center (staff-only) with roles, members, and activity logs.",
+          "Notification bell with an empty-state view when there are no notifications.",
+          "PWA install support and push notification support (when configured on the server).",
+        ],
+      },
+      {
+        title: "Improved",
+        items: [
+          "Profile and staff pages redesigned to match the Phoenix site theme.",
+          "Mobile bottom bar now shows the notification bell and account menu.",
+          "Push notification setup now shows clearer error messages.",
+        ],
+      },
+    ],
+  },
+  {
+    version: "Website update",
     date: "2026-12-15",
-    note: "Latest website work, shipping to the live preview.",
+    note: "Earlier website improvements.",
     sections: [
       {
         title: "Added",
@@ -33,7 +58,7 @@ function getEntries(siteName: string): Entry[] {
           "A floating pill navbar that stays visible while you scroll and no longer takes layout space.",
           "A theme dropdown (Phoenix, Light, Dark, System) with keyboard support and saved preference. On phones it lives inside the bottom-bar menu.",
           "A desktop Login dropdown with Discord login and Join Discord options, plus a fixed mobile bottom bar with a direct Discord login button. The login URL is configurable (defaults to the main site's Discord bot login endpoint).",
-          "DB-backed site settings for the site name, canonical URL, links, logo/favicon, hero media, spec values, metadata, shared UI labels and all landing-page copy — changing them in Supabase updates the site and shared menus.",
+          "DB-backed site settings for the site name, canonical URL, links, logo/favicon, hero media, spec values, metadata, shared UI labels and all landing-page copy - changing them in Supabase updates the site and shared menus.",
           "Optional, DB-driven bot details that appear only when configured. No bot values are hardcoded because the main site does not publish them.",
           "A DB-driven about backdrop and favicon, so changing the banner, logo or canonical URL updates the visuals without a rebuild.",
           "A custom desktop right-click menu with quick actions (Discord, copy connect code, back to top).",

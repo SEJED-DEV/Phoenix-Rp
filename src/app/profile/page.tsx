@@ -3,6 +3,7 @@ import { getUserAccess } from "@/lib/staff/access";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PushSettings } from "@/components/PushSettings";
+import { RoleIcon } from "@/components/RoleIcon";
 import Link from "next/link";
 
 export default async function ProfilePage() {
@@ -12,55 +13,70 @@ export default async function ProfilePage() {
   return (
     <>
       <SiteHeader />
-      <main className="doc-page">
-        <div className="container doc-narrow">
-          <div className="doc-hero">
-            <p className="section-kicker">Account</p>
-            <h1 className="doc-title">Profile</h1>
-            <p className="doc-lead">Manage your Discord account, roles, and device notifications.</p>
-          </div>
+      <main className="page-main">
+        <div className="container section-stack">
+          <section className="cc-hero">
+            <div>
+              <p className="eyebrow">Account</p>
+              <h1 className="page-title">Your <span className="text-accent">profile</span></h1>
+              <p className="page-lead">Manage your Discord identity, roles, and device notifications.</p>
+            </div>
+            {session ? (
+              <div className="cc-hero-meta">
+                <span className="cc-pill"><span className="cc-pill-dot" /> Signed in</span>
+              </div>
+            ) : null}
+          </section>
 
           {!session ? (
-            <div className="docs-body">
-              <section className="docs-section">
-                <p className="docs-section-kicker">Sign in</p>
-                <h2 className="docs-heading">Not signed in</h2>
-                <p className="docs-text">Log in with Discord to view your profile.</p>
-                <div style={{ marginTop: 18 }}>
-                  <a className="btn btn-primary" href="/api/auth/login">Login with Discord</a>
-                </div>
-              </section>
-            </div>
+            <section className="card cc-panel">
+              <p className="section-kicker">Sign in</p>
+              <h2 className="card-title" style={{ marginTop: 8 }}>Not signed in</h2>
+              <p className="panel-muted">Log in with Discord to view your profile and manage notifications.</p>
+              <div style={{ marginTop: 18 }}><a className="btn btn-primary" href="/api/auth/login">Login with Discord</a></div>
+            </section>
           ) : (
-            <div className="docs-body">
-              <section className="docs-section">
-                <p className="docs-section-kicker">Discord account</p>
-                <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
+            <div className="cc-grid">
+              <section className="card cc-panel cc-panel-main">
+                <div className="cc-profile">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={session.avatar} alt="" width={64} height={64} style={{ width: 64, height: 64, borderRadius: 16, objectFit: "cover", border: "1px solid var(--line)" }} />
-                  <div>
-                    <h2 className="docs-heading" style={{ marginBottom: 4 }}>{session.username}</h2>
-                    <p className="docs-text" style={{ margin: 0 }}>ID: <code className="docs-code">{session.userId}</code></p>
+                  <img src={session.avatar} alt="" width={72} height={72} className="cc-avatar" />
+                  <div className="cc-profile-body">
+                    <p className="section-kicker">Discord account</p>
+                    <h2 className="cc-name">{session.username}</h2>
+                    <p className="panel-muted cc-id">ID: <code className="docs-code">{session.userId}</code></p>
+                    <div className="perm-chips" style={{ marginTop: 12 }}>
+                      {(access?.roles?.length ? access.roles : [{ name: "User", color: "#8aa0b8", icon: "user", id: "user" }]).map((r) => (
+                        <span className="perm-chip role-chip" key={r.id} style={{ borderColor: `color-mix(in srgb, ${r.color || '#8aa0b8'} 45%, transparent)`, color: "var(--ink)" }}>
+                          <span className="role-chip-icon" style={{ color: r.color || "#8aa0b8" }}><RoleIcon name={r.icon || "user"} size={13} /></span>
+                          {r.name}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-                <p className="docs-text" style={{ marginBottom: 10 }}><strong>Roles</strong></p>
-                <div className="perm-chips" style={{ marginTop: 0 }}>
-                  {(access?.roles?.length ? access.roles : [{ name: "User", color: "#8aa0b8", id: "user" }]).map((r) => (
-                    <span className="perm-chip" key={r.id} style={{ borderColor: `color-mix(in srgb, ${r.color || '#8aa0b8'} 40%, transparent)` }}>{r.name}</span>
-                  ))}
-                </div>
-                <div style={{ marginTop: 20, display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  {access?.isStaff ? <Link className="btn btn-ghost btn-small" href="/staff">Open Staff Panel</Link> : null}
+                <div className="cc-actions">
+                  {access?.isStaff ? <Link className="btn btn-ghost btn-small" href="/staff">Open Control Center</Link> : null}
                   <a className="btn btn-ghost btn-small" href="/api/auth/logout">Logout</a>
                 </div>
               </section>
 
-              <section className="docs-section">
-                <p className="docs-section-kicker">Notifications</p>
-                <h2 className="docs-heading">Push notifications</h2>
-                <p className="docs-text">Enable browser/device notifications for Phoenix RP. Works on supported browsers and installed PWAs.</p>
+              <section className="card cc-panel">
+                <p className="section-kicker">Device</p>
+                <h2 className="card-title" style={{ marginTop: 8 }}>Push notifications</h2>
+                <p className="panel-muted">Enable browser/device notifications for Phoenix RP. Works on supported browsers and installed PWAs.</p>
                 <div style={{ marginTop: 16 }}>
                   <PushSettings vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ""} />
+                </div>
+              </section>
+
+              <section className="card cc-panel">
+                <p className="section-kicker">Quick links</p>
+                <h2 className="card-title" style={{ marginTop: 8 }}>Account actions</h2>
+                <div className="cc-link-list">
+                  <Link className="cc-link-row" href="/docs"><span>Docs</span><span className="cc-link-arrow">→</span></Link>
+                  <Link className="cc-link-row" href="/changelog"><span>Changelog</span><span className="cc-link-arrow">→</span></Link>
+                  {access?.isStaff ? <Link className="cc-link-row" href="/staff"><span>Staff Control Center</span><span className="cc-link-arrow">→</span></Link> : null}
                 </div>
               </section>
             </div>

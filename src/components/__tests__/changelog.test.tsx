@@ -39,7 +39,7 @@ describe("Changelog page", () => {
     );
 
     expect(screen.getByRole("heading", { name: /changelog/i })).toBeInTheDocument();
-    expect(screen.getByText(/Unreleased/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Website update/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/desert/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Docs/i).length).toBeGreaterThan(0);
   });

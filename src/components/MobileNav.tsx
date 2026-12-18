@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSiteConfig } from "./SiteConfigProvider";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import type { AuthUser } from "@/lib/use-auth";
+import { clientLog } from "@/lib/client-log";
 import { NotificationBell } from "./NotificationBell";
 
 export function MobileNav({ user }: { user: AuthUser | null }) {
@@ -32,7 +33,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
             aria-label={`${user.username} account`}
             aria-haspopup="menu"
             aria-expanded={accountOpen}
-            onClick={() => setAccountOpen((v) => !v)}
+            onClick={() => { const next = !accountOpen; void clientLog("mobile.account.toggle", { open: next }); setAccountOpen(next); }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={user.avatar} alt="" className="mobile-account-avatar" width={26} height={26} />
@@ -40,16 +41,16 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
           </button>
           {accountOpen && (
             <div className="mobile-account-menu" role="menu" aria-label="Account">
-              <Link role="menuitem" className="mobile-account-menu-item" href="/profile" onClick={() => setAccountOpen(false)}>Profile</Link>
+              <Link role="menuitem" className="mobile-account-menu-item" href="/profile" onClick={() => { void clientLog("nav.click", { target: "profile", area: "mobile_account" }); setAccountOpen(false); }}>Profile</Link>
               {user.isStaff ? (
-                <Link role="menuitem" className="mobile-account-menu-item" href="/staff" onClick={() => setAccountOpen(false)}>Staff Panel</Link>
+                <Link role="menuitem" className="mobile-account-menu-item" href="/staff" onClick={() => { void clientLog("nav.click", { target: "staff", area: "mobile_account" }); setAccountOpen(false); }}>Staff Panel</Link>
               ) : null}
-              <a role="menuitem" className="mobile-account-menu-item" href="/api/auth/logout" onClick={() => setAccountOpen(false)}>Logout</a>
+              <a role="menuitem" className="mobile-account-menu-item" href="/api/auth/logout" onClick={() => { void clientLog("auth.logout.click", { area: "mobile_account" }); setAccountOpen(false); }}>Logout</a>
             </div>
           )}
         </div>
       ) : (
-        <a className="mobile-bottom-login" href={site.loginUrl} aria-label={site.uiLabels.loginWithDiscord}>
+        <a className="mobile-bottom-login" href={site.loginUrl} aria-label={site.uiLabels.loginWithDiscord} onClick={() => void clientLog("auth.login.click", { area: "mobile_bottom" })}>
           <DiscordIcon />
           <span>{site.uiLabels.loginWithDiscord}</span>
         </a>
@@ -58,7 +59,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
       {user ? <NotificationBell enabled={!!user} tone="mobile" /> : null}
 
       <details className="nav-mobile" ref={ref}>
-        <summary aria-label={site.uiLabels.openMenu}>
+        <summary aria-label={site.uiLabels.openMenu} onClick={() => void clientLog("mobile.menu.toggle", { area: "mobile_bottom" })}>
           <span aria-hidden="true" />
           <span aria-hidden="true" />
           <span aria-hidden="true" />
@@ -73,7 +74,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
           <Link href="/#join" onClick={close}>{site.uiLabels.join}</Link>
           <Link href="/docs" onClick={close}>{site.uiLabels.docs}</Link>
           <Link href="/changelog" onClick={close}>{site.uiLabels.changelog}</Link>
-          <a href={site.discordUrl} target="_blank" rel="noopener noreferrer" onClick={close}>{site.uiLabels.joinDiscord}</a>
+          <a href={site.discordUrl} target="_blank" rel="noopener noreferrer" onClick={() => { void clientLog("nav.click", { target: "discord", area: "mobile_menu" }); close(); }}>{site.uiLabels.joinDiscord}</a>
           <div className="mobile-menu-theme">
             <span className="mobile-menu-theme-label">{site.uiLabels.theme}</span>
             <ThemeSwitcher />

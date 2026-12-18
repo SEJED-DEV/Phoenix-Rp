@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useNotifications } from "@/lib/use-notifications";
+import { clientLog } from "@/lib/client-log";
 
 export function NotificationBell({ enabled, tone = "default" }: { enabled: boolean; tone?: "default" | "mobile" }) {
   const { items, unreadCount, loading, refresh, markRead, markAllRead } = useNotifications(enabled);
@@ -36,7 +37,7 @@ export function NotificationBell({ enabled, tone = "default" }: { enabled: boole
           <div className="notif-head">
             <span className="notif-title">Notifications</span>
             {items.length > 0 && (
-              <button type="button" className="notif-action" onClick={() => void markAllRead()}>Mark all read</button>
+              <button type="button" className="notif-action" onClick={() => { void clientLog("notifications.read_all.click"); void markAllRead(); }}>Mark all read</button>
             )}
           </div>
           <div className="notif-list">
@@ -62,7 +63,7 @@ export function NotificationBell({ enabled, tone = "default" }: { enabled: boole
                     {inner}
                   </Link>
                 ) : (
-                  <button key={n.id} type="button" className={"notif-item notif-item-btn " + (!n.read_at ? "is-unread" : "")} onClick={() => void markRead(n.id)}>
+                  <button key={n.id} type="button" className={"notif-item notif-item-btn " + (!n.read_at ? "is-unread" : "")} onClick={() => { void clientLog("notifications.read.click", { id: n.id }); void markRead(n.id); }}>
                     {inner}
                   </button>
                 );

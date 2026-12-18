@@ -13,6 +13,7 @@ create table if not exists public.staff_roles (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   color text not null default '#d0a86a',
+  icon text not null default 'user',
   description text not null default '',
   is_system boolean not null default false,
   locked boolean not null default false,
@@ -65,11 +66,11 @@ alter table public.push_subscriptions enable row level security;
 
 -- No public policies: server uses service role for staff/notification operations.
 
-insert into public.staff_roles (name, color, description, is_system, locked)
+insert into public.staff_roles (name, color, icon, description, is_system, locked)
 values
-  ('Owner', '#d86a4a', 'Full access. Locked owner account.', true, true),
-  ('Admin', '#d0a86a', 'Administrative access.', true, false),
-  ('User', '#8aa0b8', 'Default community member role.', true, false)
+  ('Owner', '#d86a4a', 'crown', 'Full access. Locked owner account.', true, true),
+  ('Admin', '#d0a86a', 'shield', 'Administrative access.', true, false),
+  ('User', '#8aa0b8', 'user', 'Default community member role.', true, false)
 on conflict (name) do nothing;
 
 -- Owner permissions

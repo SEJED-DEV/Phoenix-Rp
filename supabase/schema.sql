@@ -128,6 +128,7 @@ create table if not exists public.staff_roles (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   color text not null default '#d0a86a',
+  icon text not null default 'user',
   description text not null default '',
   is_system boolean not null default false,
   locked boolean not null default false,
@@ -214,3 +215,19 @@ from public.staff_roles r
 where r.name = 'Owner'
 on conflict do nothing;
 
+
+
+-- Audit logs (server-side). No public policies.
+create table if not exists public.audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  discord_id text null,
+  username text null,
+  action text not null,
+  details jsonb not null default '{}'::jsonb,
+  page text not null default '',
+  user_agent text not null default ''
+);
+create index if not exists audit_logs_created_at_idx on public.audit_logs(created_at desc);
+create index if not exists audit_logs_discord_id_idx on public.audit_logs(discord_id);
+alter table public.audit_logs enable row level security;

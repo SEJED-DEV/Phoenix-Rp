@@ -8,6 +8,7 @@ import { MobileNav } from "./MobileNav";
 import { useSiteConfig } from "./SiteConfigProvider";
 import { useAuth } from "@/lib/use-auth";
 import { NotificationBell } from "./NotificationBell";
+import { clientLog } from "@/lib/client-log";
 
 export function SiteHeader() {
   const site = useSiteConfig();
@@ -61,7 +62,7 @@ export function SiteHeader() {
                 className={user ? "user-chip-btn" : "btn btn-primary btn-small header-login-btn"}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
+                onClick={() => { const next=!open; void clientLog("header.account.toggle", { open: next, authenticated: !!user }); setOpen(next); }}
               >
                 {user ? (
                   <>
@@ -78,24 +79,24 @@ export function SiteHeader() {
                 <div className="login-dropdown" role="menu" aria-label={user ? "Account options" : "Login options"}>
                   {user ? (
                     <>
-                      <Link role="menuitem" className="login-dropdown-item" href="/profile" onClick={() => setOpen(false)}>
+                      <Link role="menuitem" className="login-dropdown-item" href="/profile" onClick={() => { void clientLog("nav.click", { target: "profile", area: "header" }); setOpen(false); }}>
                         <UserIcon /><span>Profile</span>
                       </Link>
                       {user.isStaff ? (
-                        <Link role="menuitem" className="login-dropdown-item" href="/staff" onClick={() => setOpen(false)}>
+                        <Link role="menuitem" className="login-dropdown-item" href="/staff" onClick={() => { void clientLog("nav.click", { target: "staff", area: "header" }); setOpen(false); }}>
                           <ShieldIcon /><span>Staff Panel</span>
                         </Link>
                       ) : null}
-                      <a role="menuitem" className="login-dropdown-item" href="/api/auth/logout" onClick={() => setOpen(false)}>
+                      <a role="menuitem" className="login-dropdown-item" href="/api/auth/logout" onClick={() => { void clientLog("auth.logout.click", { area: "header" }); setOpen(false); }}>
                         <LogoutIcon /><span>Logout</span>
                       </a>
                     </>
                   ) : (
-                    <a role="menuitem" className="login-dropdown-item" href={site.loginUrl} onClick={() => setOpen(false)}>
+                    <a role="menuitem" className="login-dropdown-item" href={site.loginUrl} onClick={() => { void clientLog("auth.login.click", { area: "header" }); setOpen(false); }}>
                       <DiscordIcon /><span>{site.uiLabels.loginWithDiscord}</span>
                     </a>
                   )}
-                  <a role="menuitem" className="login-dropdown-item" href={site.discordUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
+                  <a role="menuitem" className="login-dropdown-item" href={site.discordUrl} target="_blank" rel="noopener noreferrer" onClick={() => { void clientLog("nav.click", { target: "discord", area: "header" }); setOpen(false); }}>
                     <DiscordIcon /><span>{site.uiLabels.joinDiscord}</span>
                   </a>
                 </div>

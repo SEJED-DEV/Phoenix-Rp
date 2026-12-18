@@ -4,15 +4,16 @@
 
 - Added Discord bot login flow for `next.phoenixrp.online` (`/api/auth/login`, callback, logout, session) using the same bot credentials pattern as the main site.
 - Replaced login button with Discord avatar + username after authentication (desktop + mobile), with logout menu.
-- Added staff Control Center foundation (`/staff`) with DB-managed roles/permissions, locked Owner bootstrap for `sejed.dev` (985444871722631199), and staff-only access checks.
-- Added `/staff/roles` and `/staff/members` pages (role visibility and member list) backed by Supabase tables.
+- Added staff Control Center (`/staff`) with DB-managed roles/permissions, locked Owner bootstrap for `sejed.dev` (985444871722631199), and staff-only access checks.
+- Added `/staff/roles` and `/staff/members` pages with role icons/colors and member role tags.
 - Added profile page (`/profile`) with account/role info and device push-notification controls.
 - Added in-header notification bell + dropdown (mark read / mark all read) with empty-state UI.
 - Added welcome notification on first successful Discord login.
 - Added PWA support (manifest, service worker, install prompt with 24h dismiss cooldown; no prompt after install).
 - Added web-push subscription/test endpoints and service worker push handling (VAPID-configured).
 - Added app-level AES-GCM encryption helper for sensitive stored values (Discord access token / push subscription keys).
-- Updated docs page layout/styling to match site theme and refreshed content structure.
+- Added audit logging for auth/push/UI actions and a staff activity log panel (DB-backed when configured).
+- Restyled profile/staff pages to match the site control-center theme and restored original docs content.
 - Deployed to `next.phoenixrp.online` (port 3010) only; `phoenixrp.online` and PM2 `site/bot/tunnel` untouched.
 
 ## 2026-12-16

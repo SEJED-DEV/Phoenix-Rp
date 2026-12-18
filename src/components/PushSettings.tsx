@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { clientLog } from "@/lib/client-log";
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -28,11 +29,13 @@ export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
   }, [supported]);
 
   async function enable() {
+    void clientLog("push.enable.click", { supported, hasVapid: !!vapidPublicKey });
     if (!vapidPublicKey) { setMsg("Push is not configured on the server yet (missing VAPID key)."); return; }
     setBusy(true); setMsg(null);
     try {
       const perm = await Notification.requestPermission();
       setPermission(perm);
+      void clientLog("push.permission.result", { permission: perm });
       if (perm !== "granted") { setMsg("Notification permission was not granted."); return; }
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
@@ -40,15 +43,24 @@ export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
         sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) });
       }
       const res = await fetch("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sub.toJSON()) });
-      if (!res.ok) throw new Error("save_failed");
+      const data = await res.json().catch(() => ({} as { error?: string }));
+      if (!res.ok) {
+        void clientLog("push.subscribe.failed", { status: res.status, error: data?.error });
+        setMsg(data?.error === "db_not_configured" ? "Server database is not configured for push yet." : `Could not enable push notifications (${data?.error || "server_error"}).`);
+        return;
+      }
       setSubscribed(true);
       setMsg("Push notifications enabled on this device.");
-    } catch {
-      setMsg("Could not enable push notifications on this device.");
+      void clientLog("push.subscribe.success");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      void clientLog("push.enable.error", { message });
+      setMsg(`Could not enable push notifications on this device. (${message})`);
     } finally { setBusy(false); }
   }
 
   async function disable() {
+    void clientLog("push.disable.click");
     setBusy(true); setMsg(null);
     try {
       const reg = await navigator.serviceWorker.ready;
@@ -59,17 +71,26 @@ export function PushSettings({ vapidPublicKey }: { vapidPublicKey: string }) {
       }
       setSubscribed(false);
       setMsg("Push notifications disabled on this device.");
-    } catch {
-      setMsg("Could not disable push notifications.");
+      void clientLog("push.disable.success");
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      void clientLog("push.disable.error", { message });
+      setMsg(`Could not disable push notifications. (${message})`);
     } finally { setBusy(false); }
   }
 
   async function testPush() {
+    void clientLog("push.test.click");
     setBusy(true); setMsg(null);
     try {
       const res = await fetch("/api/push/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "Phoenix RP", body: "Test notification from your profile.", url: "/profile" }) });
       const data = await res.json().catch(() => ({} as { error?: string; sent?: number }));
-      if (!res.ok) { setMsg(data?.error === "push_not_configured" ? "Push is not configured on the server yet." : "Could not send test notification."); return; }
+      if (!res.ok) {
+        void clientLog("push.test.failed", { status: res.status, error: data?.error });
+        setMsg(data?.error === "push_not_configured" ? "Push is not configured on the server yet." : data?.error === "db_not_configured" ? "Server database is not configured for push yet." : "Could not send test notification.");
+        return;
+      }
+      void clientLog("push.test.result", { sent: data?.sent ?? 0 });
       setMsg(data?.sent ? "Test notification sent." : "No subscribed device found for this account.");
     } finally { setBusy(false); }
   }
