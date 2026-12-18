@@ -33,88 +33,94 @@ export default async function StaffPage() {
   return (
     <>
       <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
-          <section className="page-hero">
-            <p className="eyebrow">Staff</p>
-            <h1 className="page-title">Control <span className="text-accent">Center</span></h1>
-            <p className="page-lead">Manage the community site, roles, members, and notifications from one place.</p>
-          </section>
+      <main className="doc-page">
+        <div className="container doc-narrow">
+          <div className="doc-hero">
+            <p className="section-kicker">Staff</p>
+            <h1 className="doc-title">Control Center</h1>
+            <p className="doc-lead">Manage roles, members, and staff tools for Phoenix RP.</p>
+          </div>
 
           {!session ? (
-            <div className="card panel-card">
-              <h2 className="card-title">Sign in required</h2>
-              <p className="panel-muted">Log in with Discord to access the staff panel.</p>
-              <div style={{ marginTop: 16 }}><a className="btn btn-primary" href="/api/auth/login">Login with Discord</a></div>
+            <div className="docs-body">
+              <section className="docs-section">
+                <p className="docs-section-kicker">Sign in</p>
+                <h2 className="docs-heading">Sign in required</h2>
+                <p className="docs-text">Log in with Discord to access the staff panel.</p>
+                <div style={{ marginTop: 18 }}><a className="btn btn-primary" href="/api/auth/login">Login with Discord</a></div>
+              </section>
             </div>
           ) : !isStaff ? (
-            <div className="card panel-card">
-              <h2 className="card-title">No access</h2>
-              <p className="panel-muted">Your account ({session.username}) doesn&apos;t have staff panel access.</p>
-              <div style={{ marginTop: 16 }}><Link className="btn btn-ghost" href="/profile">Go to profile</Link></div>
+            <div className="docs-body">
+              <section className="docs-section">
+                <p className="docs-section-kicker">Access</p>
+                <h2 className="docs-heading">No access</h2>
+                <p className="docs-text">Your account ({session.username}) doesn&apos;t have staff panel access.</p>
+                <div style={{ marginTop: 18 }}><Link className="btn btn-ghost" href="/profile">Go to profile</Link></div>
+              </section>
             </div>
           ) : (
-            <>
-              <section className="panel-grid">
-                <div className="card panel-card">
-                  <p className="panel-kicker">Signed in</p>
-                  <div className="panel-user">
+            <div className="docs-body">
+              <section className="docs-section">
+                <p className="docs-section-kicker">Signed in</p>
+                <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={session.avatar} alt="" className="panel-user-avatar" />
+                    <img src={session.avatar} alt="" width={52} height={52} style={{ width: 52, height: 52, borderRadius: 14, objectFit: "cover", border: "1px solid var(--line)" }} />
                     <div>
-                      <div className="panel-user-name">{session.username}</div>
-                      <div className="panel-muted">{access?.roles.map(r => r.name).join(", ") || "No roles"}</div>
+                      <h2 className="docs-heading" style={{ marginBottom: 4 }}>{session.username}</h2>
+                      <p className="docs-text" style={{ margin: 0 }}>{access?.roles.map(r => r.name).join(", ") || "No roles"}</p>
                     </div>
                   </div>
-                </div>
-                <div className="card panel-card">
-                  <p className="panel-kicker">Overview</p>
-                  <div className="panel-stats">
-                    <div className="panel-stat"><span className="panel-stat-value">{membersCount}</span><span className="panel-stat-label">Members</span></div>
-                    <div className="panel-stat"><span className="panel-stat-value">{rolesCount}</span><span className="panel-stat-label">Roles</span></div>
-                    <div className="panel-stat"><span className="panel-stat-value">{unreadCount}</span><span className="panel-stat-label">Unread</span></div>
+                  <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+                    <div><div style={{ fontSize: 24, fontWeight: 700, color: "var(--ink)" }}>{membersCount}</div><div className="docs-text" style={{ margin: 0 }}>Members</div></div>
+                    <div><div style={{ fontSize: 24, fontWeight: 700, color: "var(--ink)" }}>{rolesCount}</div><div className="docs-text" style={{ margin: 0 }}>Roles</div></div>
+                    <div><div style={{ fontSize: 24, fontWeight: 700, color: "var(--ink)" }}>{unreadCount}</div><div className="docs-text" style={{ margin: 0 }}>Unread</div></div>
                   </div>
                 </div>
               </section>
 
-              <section className="panel-grid panel-grid-links">
-                <Link className="card panel-card panel-link-card" href="/staff/roles">
-                  <p className="panel-kicker">Access</p>
-                  <h2 className="card-title">Roles & permissions</h2>
-                  <p className="panel-muted">Create roles and control what staff can manage.</p>
-                </Link>
-                <Link className="card panel-card panel-link-card" href="/staff/members">
-                  <p className="panel-kicker">People</p>
-                  <h2 className="card-title">Members</h2>
-                  <p className="panel-muted">View logged-in members and assign roles.</p>
-                </Link>
-                <Link className="card panel-card panel-link-card" href="/profile">
-                  <p className="panel-kicker">You</p>
-                  <h2 className="card-title">Your profile</h2>
-                  <p className="panel-muted">Notification and device push settings.</p>
-                </Link>
+              <section className="docs-section">
+                <p className="docs-section-kicker">Manage</p>
+                <h2 className="docs-heading">Staff tools</h2>
+                <div className="docs-cards">
+                  <Link className="docs-card" href="/staff/roles" style={{ textDecoration: "none", color: "inherit" }}>
+                    <h3 className="docs-card-title">Roles &amp; permissions</h3>
+                    <p className="docs-card-text">View roles and permission assignments.</p>
+                  </Link>
+                  <Link className="docs-card" href="/staff/members" style={{ textDecoration: "none", color: "inherit" }}>
+                    <h3 className="docs-card-title">Members</h3>
+                    <p className="docs-card-text">View members who logged in and their roles.</p>
+                  </Link>
+                  <Link className="docs-card" href="/profile" style={{ textDecoration: "none", color: "inherit" }}>
+                    <h3 className="docs-card-title">Your profile</h3>
+                    <p className="docs-card-text">Notification and device push settings.</p>
+                  </Link>
+                </div>
               </section>
 
-              <section className="card panel-card">
-                <p className="panel-kicker">Recent logins</p>
-                <h2 className="card-title" style={{ marginBottom: 12 }}>Recent members</h2>
-                <div className="panel-list">
-                  {recent.length === 0 ? <p className="panel-muted">No members yet.</p> : recent.map((m) => (
-                    <div className="panel-list-row" key={m.discord_id}>
-                      <div className="panel-list-main">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={m.avatar || "/images/logo.webp"} alt="" className="panel-list-avatar" />
-                        <div>
-                          <div className="panel-list-title">{m.username}</div>
-                          <div className="panel-muted">{m.discord_id}</div>
+              <section className="docs-section">
+                <p className="docs-section-kicker">Activity</p>
+                <h2 className="docs-heading">Recent members</h2>
+                {recent.length === 0 ? <p className="docs-text">No members yet.</p> : (
+                  <div style={{ display: "flex", flexDirection: "column" }}>
+                    {recent.map((m) => (
+                      <div key={m.discord_id} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "12px 0", borderBottom: "1px solid var(--line)", alignItems: "center", flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={m.avatar || "/images/logo.webp"} alt="" width={36} height={36} style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", border: "1px solid var(--line)" }} />
+                          <div>
+                            <div style={{ color: "var(--ink)", fontWeight: 600, fontSize: 14 }}>{m.username}</div>
+                            <div className="docs-text" style={{ margin: 0, fontSize: 12 }}>{m.discord_id}</div>
+                          </div>
                         </div>
+                        <div className="docs-text" style={{ margin: 0, fontSize: 12 }}>{m.last_login_at ? new Date(m.last_login_at).toLocaleString() : ""}</div>
                       </div>
-                      <div className="panel-muted">{m.last_login_at ? new Date(m.last_login_at).toLocaleString() : ""}</div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </section>
-            </>
+            </div>
           )}
         </div>
       </main>

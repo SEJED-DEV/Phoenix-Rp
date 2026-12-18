@@ -20,40 +20,47 @@ export default async function StaffMembersPage() {
   return (
     <>
       <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
-          <section className="page-hero">
-            <p className="eyebrow"><Link href="/staff" className="link-muted">Staff</Link> / Members</p>
-            <h1 className="page-title">Community <span className="text-accent">members</span></h1>
-            <p className="page-lead">Members appear here after they log in with Discord. Owner account is locked.</p>
-          </section>
+      <main className="doc-page">
+        <div className="container doc-narrow">
+          <div className="doc-hero">
+            <p className="section-kicker"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff</Link></p>
+            <h1 className="doc-title">Members</h1>
+            <p className="doc-lead">Members appear here after they log in with Discord. Owner account is locked.</p>
+          </div>
           {!session || !can ? (
-            <div className="card panel-card"><p className="panel-muted">You don&apos;t have access to manage members.</p></div>
+            <div className="docs-body"><section className="docs-section"><p className="docs-text">You don&apos;t have access to manage members.</p></section></div>
           ) : (
-            <div className="card panel-card">
-              <div className="panel-list">
-                {((members ?? []) as MemberRow[]).map((m) => {
-                  const roles = (m.staff_user_roles ?? []).map((x) => x.staff_roles).filter((r): r is { name: string; color: string; locked: boolean } => !!r);
-                  const locked = m.discord_id === LOCKED_OWNER_DISCORD_ID;
-                  return (
-                    <div className="panel-list-row" key={m.discord_id}>
-                      <div className="panel-list-main">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={m.avatar || "/images/logo.webp"} alt="" className="panel-list-avatar" />
-                        <div>
-                          <div className="panel-list-title">{m.username} {locked ? <span className="panel-badge">Locked Owner</span> : null}</div>
-                          <div className="panel-muted">{m.discord_id}</div>
-                          <div className="perm-chips" style={{ marginTop: 8 }}>
-                            {roles.map((r) => <span className="perm-chip" key={r.name} style={{ borderColor: `color-mix(in srgb, ${r.color} 40%, transparent)` }}>{r.name}</span>)}
+            <div className="docs-body">
+              <section className="docs-section">
+                <p className="docs-section-kicker">Community</p>
+                <h2 className="docs-heading">Logged-in members</h2>
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  {((members ?? []) as MemberRow[]).map((m) => {
+                    const roles = (m.staff_user_roles ?? []).map((x) => x.staff_roles).filter((r): r is { name: string; color: string; locked: boolean } => !!r);
+                    const locked = m.discord_id === LOCKED_OWNER_DISCORD_ID;
+                    return (
+                      <div key={m.discord_id} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "14px 0", borderBottom: "1px solid var(--line)", alignItems: "flex-start", flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={m.avatar || "/images/logo.webp"} alt="" width={40} height={40} style={{ width: 40, height: 40, borderRadius: 12, objectFit: "cover", border: "1px solid var(--line)" }} />
+                          <div>
+                            <div style={{ color: "var(--ink)", fontWeight: 600, fontSize: 14, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                              {m.username}
+                              {locked ? <span className="perm-chip">Locked Owner</span> : null}
+                            </div>
+                            <div className="docs-text" style={{ margin: "4px 0 0", fontSize: 12 }}>{m.discord_id}</div>
+                            <div className="perm-chips" style={{ marginTop: 8 }}>
+                              {roles.map((r) => <span className="perm-chip" key={r.name} style={{ borderColor: `color-mix(in srgb, ${r.color} 40%, transparent)` }}>{r.name}</span>)}
+                            </div>
                           </div>
                         </div>
+                        <div className="docs-text" style={{ margin: 0, fontSize: 12 }}>{m.last_login_at ? new Date(m.last_login_at).toLocaleString() : ""}</div>
                       </div>
-                      <div className="panel-muted">{m.last_login_at ? new Date(m.last_login_at).toLocaleString() : ""}</div>
-                    </div>
-                  );
-                })}
-                {(members ?? []).length === 0 ? <p className="panel-muted">No members have logged in yet.</p> : null}
-              </div>
+                    );
+                  })}
+                  {(members ?? []).length === 0 ? <p className="docs-text">No members have logged in yet.</p> : null}
+                </div>
+              </section>
             </div>
           )}
         </div>

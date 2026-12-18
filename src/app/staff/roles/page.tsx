@@ -20,35 +20,41 @@ export default async function StaffRolesPage() {
   return (
     <>
       <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
-          <section className="page-hero">
-            <p className="eyebrow"><Link href="/staff" className="link-muted">Staff</Link> / Roles</p>
-            <h1 className="page-title">Roles & <span className="text-accent">permissions</span></h1>
-            <p className="page-lead">Default roles are seeded. Owner (sejed.dev) is locked.</p>
-          </section>
+      <main className="doc-page">
+        <div className="container doc-narrow">
+          <div className="doc-hero">
+            <p className="section-kicker"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff</Link></p>
+            <h1 className="doc-title">Roles &amp; permissions</h1>
+            <p className="doc-lead">Default roles are seeded. Owner (sejed.dev) is locked.</p>
+          </div>
           {!session || !can ? (
-            <div className="card panel-card"><p className="panel-muted">You don&apos;t have access to manage roles.</p></div>
+            <div className="docs-body"><section className="docs-section"><p className="docs-text">You don&apos;t have access to manage roles.</p></section></div>
           ) : (
-            <div className="panel-list">
+            <div className="docs-body">
               {((roles ?? []) as RoleRow[]).map((r) => (
-                <div className="card panel-card" key={r.id}>
-                  <div className="panel-list-row">
+                <section className="docs-section" key={r.id}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
                     <div>
-                      <div className="panel-list-title"><span className="role-dot" style={{ background: r.color }} />{r.name} {r.locked ? <span className="panel-badge">Locked</span> : null}</div>
-                      <p className="panel-muted">{r.description || "No description"}</p>
+                      <p className="docs-section-kicker" style={{ marginBottom: 8 }}>{r.is_system ? "System role" : "Role"}</p>
+                      <h2 className="docs-heading" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ width: 10, height: 10, borderRadius: 999, background: r.color, display: "inline-block" }} />
+                        {r.name}
+                        {r.locked ? <span className="perm-chip" style={{ marginLeft: 4 }}>Locked</span> : null}
+                      </h2>
+                      <p className="docs-text">{r.description || "No description"}</p>
                     </div>
-                    <div className="panel-muted">{(r.staff_role_permissions ?? []).length} perms</div>
+                    <div className="docs-text" style={{ margin: 0 }}>{(r.staff_role_permissions ?? []).length} permissions</div>
                   </div>
                   <div className="perm-chips">
                     {(r.staff_role_permissions ?? []).map((p) => <span className="perm-chip" key={p.permission_key}>{p.permission_key}</span>)}
-                    {(r.staff_role_permissions ?? []).length === 0 ? <span className="panel-muted">No permissions</span> : null}
+                    {(r.staff_role_permissions ?? []).length === 0 ? <span className="docs-text" style={{ margin: 0 }}>No permissions</span> : null}
                   </div>
-                </div>
+                </section>
               ))}
-              <div className="card panel-card">
-                <p className="panel-muted">Role editing UI (create/edit/assign permissions) is backed by DB and permissions; this first pass ships the Control Center, role visibility, member listing, notifications, profile, and PWA/push foundations. Management actions can be added next without schema changes.</p>
-              </div>
+              <section className="docs-section">
+                <p className="docs-section-kicker">Note</p>
+                <p className="docs-text" style={{ marginBottom: 0 }}>Role create/edit/assignment UI can be added next. The DB, permissions, and locked-owner protection are already in place.</p>
+              </section>
             </div>
           )}
         </div>
