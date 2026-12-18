@@ -126,6 +126,10 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       botTitle: pickString(row.bot_title, DEFAULT_SITE_CONFIG.botTitle),
       botDescription: pickString(row.bot_description, DEFAULT_SITE_CONFIG.botDescription),
       botInviteUrl: pickString(row.bot_invite_url, DEFAULT_SITE_CONFIG.botInviteUrl),
+      tourKicker: pickString(row.tour_kicker, DEFAULT_SITE_CONFIG.tourKicker),
+      tourTitle: pickString(row.tour_title, DEFAULT_SITE_CONFIG.tourTitle),
+      tourSubtitle: pickString(row.tour_subtitle, DEFAULT_SITE_CONFIG.tourSubtitle),
+      tourItems: parseItems(row.tour_items, DEFAULT_SITE_CONFIG.tourItems),
     };
   } catch {
     return DEFAULT_SITE_CONFIG;

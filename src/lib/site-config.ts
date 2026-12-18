@@ -114,6 +114,10 @@ export type SiteConfig = {
   botTitle: string;
   botDescription: string;
   botInviteUrl: string;
+  tourKicker: string;
+  tourTitle: string;
+  tourSubtitle: string;
+  tourItems: SiteContentItem[];
 };
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
@@ -212,6 +216,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   botTitle: "",
   botDescription: "",
   botInviteUrl: "",
+  tourKicker: "Take the tour",
+  tourTitle: "See the city before you fly in.",
+  tourSubtitle: "A quick look at the vibe, the paths, and what makes Phoenix RP worth your next story.",
+  tourItems: [
+    { title: "Cinematic streets", description: "A serious RP city built around atmosphere, story, and memorable scenes." },
+    { title: "Real opportunities", description: "Legal jobs, businesses, and criminal paths that all leave room for real roleplay." },
+    { title: "Built for community", description: "Active staff, clear rules, and a city that keeps improving with player feedback." },
+  ],
 };
 
 export function formatSiteText(

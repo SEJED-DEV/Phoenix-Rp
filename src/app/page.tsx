@@ -86,6 +86,28 @@ export default async function Home() {
           </div>
         </section>
 
+        <section id="tour" className={`${styles.section} ${styles.tour}`} aria-labelledby="tour-heading">
+          <div className="container">
+            <header className={styles.head} data-reveal>
+              <p className={styles.kicker}>{site.tourKicker}</p>
+              <h2 id="tour-heading" className={styles.title}>
+                {site.tourTitle}
+              </h2>
+              <p className={styles.sub}>{site.tourSubtitle}</p>
+            </header>
+
+            <div className={styles.tourGrid}>
+              {site.tourItems.map((item, index) => (
+                <article className={styles.tourCard} key={item.title} data-reveal>
+                  <span className={styles.tourIndex} aria-hidden="true">0{index + 1}</span>
+                  <h3 className={styles.cardName}>{item.title}</h3>
+                  <p className={styles.cardDesc}>{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className={styles.specs} aria-label={site.uiLabels.serverSpecs}>
           <div className="container">
             <dl className={styles.specGrid}>

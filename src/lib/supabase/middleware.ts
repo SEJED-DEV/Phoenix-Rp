@@ -32,7 +32,11 @@ export async function updateSession(request: NextRequest) {
 
   // Refresh the auth session. This is important for Server Components.
   // Avoid writing logic between createServerClient and getUser().
-  await supabase.auth.getUser();
+  try {
+    await supabase.auth.getUser();
+  } catch {
+    // Local/self-hosted Supabase may not expose Auth; app uses Discord cookie auth.
+  }
 
   return supabaseResponse;
 }
