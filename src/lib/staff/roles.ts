@@ -54,6 +54,42 @@ export function mapRoleRows(roles: RoleDbRow[], permissions: PermissionDbRow[]):
   }));
 }
 
+export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
+  if (roles.length) return roles;
+  return [
+    {
+      id: "owner-default",
+      name: "Owner",
+      color: "#d86a4a",
+      icon: "crown",
+      description: "Locked owner",
+      locked: true,
+      is_system: true,
+      permissions: ["panel.access", "roles.manage"],
+    },
+    {
+      id: "admin-default",
+      name: "Admin",
+      color: "#8aa0b8",
+      icon: "shield",
+      description: "",
+      locked: false,
+      is_system: true,
+      permissions: ["panel.access"],
+    },
+    {
+      id: "user-default",
+      name: "User",
+      color: "#8aa0b8",
+      icon: "user",
+      description: "",
+      locked: false,
+      is_system: true,
+      permissions: [],
+    },
+  ];
+}
+
 export async function listStaffRoles(db: DbClient): Promise<StaffRoleRow[]> {
   const rolesRes = await db
     .from("staff_roles")

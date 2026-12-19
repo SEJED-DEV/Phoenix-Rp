@@ -1,0 +1,55 @@
+import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
+import { logEvent } from "@/lib/audit";
+import { mapDiscordRoles } from "@/lib/discord-roles";
+import { getUserAccess, isOwner } from "@/lib/staff/access";
+import { PERMISSIONS, isProtectedRoleName } from "@/lib/staff/constants";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export async function POST(request: Request) {
+  const session = await getSession();
+  const access = session ? await getUserAccess(session.userId) : null;
+  if (!session || !isOwner(session.userId) || !access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)) {
+    return NextResponse.json({ error: "not_found" }, { status: 404 });
+  }
+
+  const db = createAdminClient();
+  if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
+
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const roles = mapDiscordRoles(body.roles).filter((role) => !isProtectedRoleName(role.name));
+  if (!roles.length) return NextResponse.json({ error: "no_roles_selected" }, { status: 400 });
+
+  const { data: existing, error: lookupError } = await db.from("staff_roles").select("name");
+  if (lookupError) return NextResponse.json({ error: lookupError.message }, { status: 400 });
+  const existingNames = new Set(
+    ((existing ?? []) as { name: string }[]).map((row) => row.name.toLowerCase())
+  );
+
+  const toInsert = roles
+    .filter((role) => !existingNames.has(role.name.toLowerCase()))
+    .map((role) => ({
+      name: role.name,
+      color: role.color,
+      icon: "user",
+      description: `Imported from Discord role ${role.id}`,
+      is_system: false,
+      locked: false,
+    }));
+
+  if (toInsert.length) {
+    const { error } = await db.from("staff_roles").insert(toInsert);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  await logEvent({
+    discordId: session.userId,
+    username: session.username,
+    action: "staff.role.import-discord",
+    details: { imported: toInsert.length, skipped: roles.length - toInsert.length },
+    page: "/staff/settings",
+    userAgent: request.headers.get("user-agent") || "",
+  });
+
+  return NextResponse.json({ ok: true, imported: toInsert.length, skipped: roles.length - toInsert.length });
+}

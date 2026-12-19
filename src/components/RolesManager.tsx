@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { RoleIcon } from "@/components/RoleIcon";
-import { ALL_PERMISSIONS, PERMISSION_LABELS, ROLE_ICONS } from "@/lib/staff/constants";
+import type { DiscordRole } from "@/lib/discord-roles";
+import { ALL_PERMISSIONS, PERMISSION_LABELS, ROLE_ICONS, isProtectedRoleName } from "@/lib/staff/constants";
 import { clientLog } from "@/lib/client-log";
 
 export type RoleRow = {
@@ -18,7 +19,13 @@ export type RoleRow = {
 
 const emptyDraft = { name: "", color: "#8aa0b8", icon: "user", description: "", permissions: ["panel.access"] as string[] };
 
-export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
+export function RolesManager({
+  initialRoles,
+  discordRoles = [],
+}: {
+  initialRoles: RoleRow[];
+  discordRoles?: DiscordRole[];
+}) {
   const [roles, setRoles] = useState<RoleRow[]>(initialRoles);
   const [selectedId, setSelectedId] = useState<string>(initialRoles[0]?.id || "");
   const [draft, setDraft] = useState(() => {
@@ -27,6 +34,9 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
   });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [selectedDiscordIds, setSelectedDiscordIds] = useState<string[]>([]);
+  const [importing, setImporting] = useState(false);
   const selected = useMemo(() => roles.find((r) => r.id === selectedId) ?? null, [roles, selectedId]);
 
   function pick(role: RoleRow) {
@@ -47,6 +57,32 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
       setRoles(data.roles);
       const next = data.roles.find((r) => r.id === selectedId) ?? data.roles[0] ?? null;
       if (next) pick(next);
+    }
+  }
+
+  async function importDiscordRoles() {
+    const chosen = discordRoles.filter((role) => selectedDiscordIds.includes(role.id));
+    if (!chosen.length) return;
+    setImporting(true);
+    setMsg(null);
+    void clientLog("staff.role.import-discord.click", { count: chosen.length });
+    try {
+      const res = await fetch("/api/staff/roles/import-discord", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roles: chosen }),
+      });
+      const data = await res.json().catch(() => ({} as { error?: string; imported?: number; skipped?: number }));
+      if (!res.ok) {
+        setMsg(data.error || "Could not import Discord roles.");
+        return;
+      }
+      setMsg(`Imported ${data.imported ?? 0} role(s), skipped ${data.skipped ?? 0}.`);
+      setImportOpen(false);
+      setSelectedDiscordIds([]);
+      await refresh();
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -115,7 +151,18 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
             <p className="section-kicker">Roles</p>
             <h2 className="card-title" style={{ marginTop: 8 }}>Role list</h2>
           </div>
-          <button type="button" className="btn btn-ghost btn-small" onClick={() => { setSelectedId(""); setDraft({ ...emptyDraft }); setMsg(null); }}>New role</button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => { setSelectedId(""); setDraft({ ...emptyDraft }); setMsg(null); }}>New role</button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={() => setImportOpen((open) => !open)}
+              disabled={!discordRoles.length}
+              aria-expanded={importOpen}
+            >
+              Bring Discord roles
+            </button>
+          </div>
         </div>
         <div className="cc-role-list">
           {roles.map((r) => (
@@ -130,6 +177,39 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
             </button>
           ))}
         </div>
+
+        {importOpen ? (
+          <div style={{ marginTop: 16 }}>
+            <p className="panel-muted">Select Discord roles to bring into the staff panel. Existing names are skipped.</p>
+            <div className="cc-perm-list" style={{ marginTop: 10 }}>
+              {discordRoles.map((role) => (
+                <label key={role.id} className="cc-perm-item">
+                  <input
+                    type="checkbox"
+                    checked={selectedDiscordIds.includes(role.id)}
+                    onChange={() => setSelectedDiscordIds((ids) =>
+                      ids.includes(role.id) ? ids.filter((id) => id !== role.id) : [...ids, role.id]
+                    )}
+                    disabled={importing || isProtectedRoleName(role.name)}
+                  />
+                  <span>
+                    <span className="cc-perm-name">{role.name}</span>
+                    <span className="cc-perm-key">Discord role · {role.color}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary btn-small"
+              style={{ marginTop: 12 }}
+              onClick={() => void importDiscordRoles()}
+              disabled={importing || !selectedDiscordIds.length}
+            >
+              {importing ? "Importing..." : "Import selected roles"}
+            </button>
+          </div>
+        ) : null}
       </section>
 
       <section className="card cc-panel">
