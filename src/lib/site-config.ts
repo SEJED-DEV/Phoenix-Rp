@@ -58,6 +58,16 @@ export const DEFAULT_UI_LABELS: SiteUiLabels = {
   bannerAlt: "community banner",
 };
 
+export type NavLinkItem = { label: string; href: string; external?: boolean };
+
+export type ContextMenuItem = {
+  id: string;
+  label: string;
+  href?: string;
+  action?: "copy_connect" | "refresh" | "back" | "scroll_top";
+  external?: boolean;
+};
+
 export type SiteConfig = {
   siteName: string;
   siteShortName: string;
@@ -118,6 +128,12 @@ export type SiteConfig = {
   tourTitle: string;
   tourSubtitle: string;
   tourItems: SiteContentItem[];
+  maintenanceEnabled: boolean;
+  maintenanceTitle: string;
+  maintenanceMessage: string;
+  maintenanceEta: string;
+  navLinks: NavLinkItem[];
+  contextMenuItems: ContextMenuItem[];
 };
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
@@ -223,6 +239,24 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     { title: "Cinematic streets", description: "A serious RP city built around atmosphere, story, and memorable scenes." },
     { title: "Real opportunities", description: "Legal jobs, businesses, and criminal paths that all leave room for real roleplay." },
     { title: "Built for community", description: "Active staff, clear rules, and a city that keeps improving with player feedback." },
+  ],
+  maintenanceEnabled: false,
+  maintenanceTitle: "We'll be right back.",
+  maintenanceMessage: "Phoenix RP is getting an update. Join Discord for live status and we'll be back online soon.",
+  maintenanceEta: "",
+  navLinks: [
+    { label: "About", href: "/#about" },
+    { label: "The city", href: "/#city" },
+    { label: "Join", href: "/#join" },
+    { label: "Docs", href: "/docs" },
+  ],
+  contextMenuItems: [
+    { id: "home", label: "Home", href: "/" },
+    { id: "join", label: "Join", href: "/#join" },
+    { id: "docs", label: "Docs", href: "/docs" },
+    { id: "discord", label: "Discord", href: "https://discord.gg/rapZCCQBv", external: true },
+    { id: "copy", label: "Copy connect code", action: "copy_connect" },
+    { id: "top", label: "Back to top", action: "scroll_top" },
   ],
 };
 
