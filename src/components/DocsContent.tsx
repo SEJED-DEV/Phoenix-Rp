@@ -6,7 +6,7 @@ import type { SiteConfig } from "@/lib/site-config";
 
 type DocMode = "user" | "dev";
 
-const LAST_UPDATED = "2026-12-16";
+const LAST_UPDATED = "2026-12-19";
 
 export function DocsContent() {
   const [mode, setMode] = useState<DocMode>("user");
@@ -151,7 +151,11 @@ function UserDocs({ site }: { site: SiteConfig }) {
           </li>
           <li className="docs-list-item">
             <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord stats and logs.
-            The owner-only gear opens settings for roles and permissions.
+            The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
+          </li>
+          <li className="docs-list-item">
+            <strong>Tour &amp; maintenance.</strong> The “Take the tour” section is a split-screen preview with Discord and connect buttons.
+            If the owner turns maintenance on, visitors see a coming-back-soon screen with custom copy; the owner and settings managers can still browse.
           </li>
           <li className="docs-list-item">
             <strong>Changelog &amp; missing pages.</strong> See{" "}
@@ -160,9 +164,9 @@ function UserDocs({ site }: { site: SiteConfig }) {
           </li>
           <li className="docs-list-item">
             <strong>Right-click menu.</strong> On a computer, right-click anywhere
-            for shortcuts: Home, The city, Docs, Discord, copy the connect code, or
-            jump back to the top. Right-clicking inside a text field keeps the
-            normal browser menu so copy and paste still work.
+            for the site&apos;s configured quick shortcuts. The owner can change these
+            in Site Customise. Right-clicking inside a text field keeps the normal
+            browser menu so copy and paste still work.
           </li>
           <li className="docs-list-item">
             <strong>Scrollbar.</strong> The scrollbar picks up the colors of your
@@ -214,8 +218,9 @@ function DevDocs({ site }: { site: SiteConfig }) {
             <strong>Dynamic site settings:</strong> <code className="docs-code">getSiteConfig()</code> reads the
             single <code className="docs-code">site_settings</code> row on the server and passes it through
             <code className="docs-code">SiteConfigProvider</code>. Site name, canonical URL, links, logo/favicon,
-            hero media, server specs, shared UI labels, and every landing-page heading/CTA/path/step are no longer
-            hardcoded in components.
+            hero media, server specs, shared UI labels, tour itinerary, taskbar links, quick-menu items, maintenance copy,
+            and every landing-page heading/CTA/path/step are no longer hardcoded in components.
+            <code className="docs-code">normalizeSiteCustomization()</code> validates configured destinations before render/persist.
             <code className="docs-code">{"{site}"}</code> and <code className="docs-code">{"{short}"}</code>{" "}
             placeholders keep the community name in sync.
           </li>
@@ -232,9 +237,20 @@ function DevDocs({ site }: { site: SiteConfig }) {
             and <code className="docs-code">[data-native-menu]</code> keep the native menu.
           </li>
           <li className="docs-list-item">
+            <strong>Tour layout:</strong> <code className="docs-code">src/app/page.tsx</code> renders a split-screen itinerary
+            from <code className="docs-code">tour_items</code>, with the banner image, status chip, and connect code on the right.
+            CTAs reuse <code className="docs-code">cta_discord_label</code> / <code className="docs-code">cta_connect_label</code>.
+          </li>
+          <li className="docs-list-item">
+            <strong>Maintenance &amp; staff guard:</strong> <code className="docs-code">SiteChrome</code> uses
+            <code className="docs-code">resolveMaintenanceEnabled()</code> / <code className="docs-code">canBypassMaintenance()</code>;
+            <code className="docs-code">src/proxy.ts</code> returns a real <code className="docs-code">404</code> for unauthenticated
+            staff pages. Owner-only settings APIs re-check session and permission server-side.
+          </li>
+          <li className="docs-list-item">
             <strong>Scroll reveals:</strong> <code className="docs-code">RevealObserver</code> adds
             <code className="docs-code">is-visible</code> via IntersectionObserver; the scrollbar is themed in
-            <code className="docs-code">globals.css</code> (WebKit + Firefox).
+            <code className="docs-code">globals.css</code> (WebKit + Firefox). Reduced-motion users get static content.
           </li>
         </ul>
       </section>
@@ -272,12 +288,16 @@ npm run dev`}</code></pre>
         <p className="docs-section-kicker">Environment</p>
         <h2 className="docs-heading">Environment variables</h2>
         <pre className="docs-pre"><code>{`NEXT_PUBLIC_SUPABASE_URL=your-supabase-project-url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key`}</code></pre>
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+DISCORD_BOT_TOKEN=server-only-bot-token
+DISCORD_GUILD_ID=server-only-guild-id
+SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code></pre>
         <p className="docs-text">
           These enable Supabase-backed theme persistence and public site settings.
           If they are missing or still placeholders, the site still runs with built-in
           fallback values and theme choice falls back to browser storage/cookies.
-          Never commit real keys; use <code className="docs-code">.env.local</code>.
+          Discord credentials are server-only: the UI receives connection status and role names,
+          never token/guild values. Never commit real keys; use <code className="docs-code">.env.local</code>.
         </p>
       </section>
 
@@ -301,7 +321,10 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key`}</code></pre>
           The site settings row also holds <code className="docs-code">site_url</code> (canonical URL and the base
           used to resolve relative favicon/logo paths), metadata fields, a <code className="docs-code">ui_labels</code>{" "}
           JSONB object for shared navigation/action labels, <code className="docs-code">paths</code> and{" "}
-          <code className="docs-code">steps</code> JSONB arrays of titles/descriptions, and optional
+          <code className="docs-code">steps</code> and <code className="docs-code">tour_items</code> JSONB arrays of titles/descriptions,
+          <code className="docs-code">nav_links</code> / <code className="docs-code">context_menu</code> JSONB arrays for the taskbar and quick menu,
+          maintenance fields (<code className="docs-code">maintenance_enabled</code>, <code className="docs-code">maintenance_title</code>,{" "}
+          <code className="docs-code">maintenance_message</code>, <code className="docs-code">maintenance_eta</code>), and optional
           bot fields (<code className="docs-code">bot_title</code>, <code className="docs-code">bot_description</code>,{" "}
           <code className="docs-code">bot_invite_url</code>) that render only when set. No bot details are
           hardcoded; the main public site does not publish them.
@@ -356,11 +379,19 @@ src/components/ThemeSwitcher.tsx   # Theme dropdown (radiogroup popover)
 src/components/SiteHeader.tsx      # Floating header / nav pill
 src/components/MobileNav.tsx       # Fixed mobile bottom bar + menu
 src/components/HeroVideo.tsx       # Hero loop + fade + poster fallback
-src/components/ContextMenu.tsx     # Custom right-click menu
+src/components/ContextMenu.tsx     # Configurable right-click quick menu
+src/components/SiteChrome.tsx      # Maintenance gate for public site
+src/components/SiteCustomiseManager.tsx # Owner settings form
+src/components/DiscordSettingsManager.tsx # Owner Discord status panel
+src/components/RolesManager.tsx    # Owner role editor + Discord import
 src/components/Reveal.tsx          # Scroll reveal observer
 src/components/SiteFooter.tsx      # Footer
+src/proxy.ts                      # Session refresh + staff 404 guard
 src/lib/site.ts                  # Server-side site settings reader
 src/lib/site-config.ts           # Site config types + fallback defaults
+src/lib/site-customization.ts    # Safe nav/context/maintenance normalization
+src/lib/site-maintenance.ts      # Maintenance env/DB resolution + bypass
+src/lib/discord-roles.ts          # Server-only Discord status/role mapping
 src/components/SiteConfigProvider.tsx # Client site config context
 src/lib/theme.ts                 # Theme types/constants
 src/lib/supabase/*               # Supabase client helpers
@@ -372,7 +403,8 @@ supabase/schema.sql              # DB schema (theme_preferences + site_settings)
         <h2 className="docs-heading">Tests</h2>
         <p className="docs-text">
           Run <code className="docs-code">npm run test</code> (Vitest + Testing Library). Tests cover theme/env
-          logic and core landing-page rendering. Run <code className="docs-code">npm run lint</code> and{" "}
+          logic, session tokens, staff proxy, maintenance/customization helpers, Discord mapping, owner managers,
+          and core landing-page rendering. Run <code className="docs-code">npm run lint</code> and{" "}
           <code className="docs-code">npx tsc --noEmit</code> before pushing.
         </p>
       </section>

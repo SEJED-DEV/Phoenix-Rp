@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-19
+
+- Added owner-controlled maintenance mode with custom title/message/ETA, safe defaults, and a `SITE_MAINTENANCE=1|0` server override. Locked owner and settings managers can still browse while maintenance is on.
+- Added **Site Customise** to `/staff/settings` for taskbar links, custom desktop quick-menu items, maintenance copy, and landing/tour copy safety validation; nav/context hrefs reject unsafe protocols.
+- Added owner-only Discord connection status and Discord role import into the staff role manager; bot token and guild ID stay server-only and are never rendered in UI/API responses.
+- Made the desktop/mobile taskbar and right-click quick menu DB-driven from `site_settings`, with safe fallbacks and configurable labels/links.
+- Redesigned the “Take the tour” section as a cinematic split-screen with a numbered itinerary, banner visual, status/connect chips, and Discord/connect CTAs; reduced-motion behavior is unchanged.
+- Hardened staff-page protection with a real `404` for unauthenticated/non-staff requests and shared signed session-token verification; added role fallback defaults so Owner/Admin/User remain visible.
+- Updated schema, README, CONTRIBUTING, in-site docs, privacy, and terms for the new settings, Discord status checks, and maintenance behavior.
+
 ## 2026-12-18
 
 - Added a DB-driven homepage **Tour** section (first section after hero) with safe defaults and a Supabase migration.

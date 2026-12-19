@@ -44,3 +44,6 @@ next-env.d.ts
 # supabase local temp
 supabase/.temp/
 
+# local agent state
+.superpowers/
+

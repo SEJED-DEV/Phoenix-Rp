@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const LAST_UPDATED = "2026-12-18";
+const LAST_UPDATED = "2026-12-19";
 
 export default async function PrivacyPage() {
   const site = await getSiteConfig();
@@ -68,7 +68,14 @@ export default async function PrivacyPage() {
                 </li>
                 <li className="docs-list-item">
                   <strong>Audit logs:</strong> action logs (for example login, role
-                  changes, and UI actions) for security and staff operations.
+                  changes, site-customization saves, Discord role imports, and UI
+                  actions) for security and staff operations.
+                </li>
+                <li className="docs-list-item">
+                  <strong>Owner settings &amp; Discord status:</strong> when the owner
+                  opens the settings panel, the server checks Discord bot credentials
+                  to report connection status and guild/role names. Bot tokens and guild
+                  IDs are never returned to the browser or written to the audit log.
                 </li>
               </ul>
             </section>

@@ -107,6 +107,34 @@ create table if not exists public.site_settings (
   bot_title text not null default '',
   bot_description text not null default '',
   bot_invite_url text not null default '',
+  tour_kicker text not null default 'Take the tour',
+  tour_title text not null default 'See the city before you fly in.',
+  tour_subtitle text not null default 'A quick look at the vibe, the paths, and what makes Phoenix RP worth your next story.',
+  tour_items jsonb not null default '[
+    {"title":"Cinematic streets","description":"A serious RP city built around atmosphere, story, and memorable scenes."},
+    {"title":"Real opportunities","description":"Legal jobs, businesses, and criminal paths that all leave room for real roleplay."},
+    {"title":"Built for community","description":"Active staff, clear rules, and a city that keeps improving with player feedback."}
+  ]'::jsonb,
+  maintenance_enabled boolean not null default false,
+  maintenance_title text not null default 'We''ll be right back.',
+  maintenance_message text not null default 'Phoenix RP is getting an update. Join Discord for live status and we''ll be back online soon.',
+  maintenance_eta text not null default '',
+  nav_links jsonb not null default '[
+    {"label":"About","href":"/#about"},
+    {"label":"The city","href":"/#city"},
+    {"label":"Join","href":"/#join"},
+    {"label":"Docs","href":"/docs"},
+    {"label":"Changelog","href":"/changelog"},
+    {"label":"Join Discord","href":"https://discord.gg/rapZCCQBv","external":true}
+  ]'::jsonb,
+  context_menu jsonb not null default '[
+    {"id":"home","label":"Home","href":"/"},
+    {"id":"join","label":"Join","href":"/#join"},
+    {"id":"docs","label":"Docs","href":"/docs"},
+    {"id":"discord","label":"Join Discord","href":"https://discord.gg/rapZCCQBv","external":true},
+    {"id":"copy","label":"Copy connect code","action":"copy_connect"},
+    {"id":"top","label":"Back to top","action":"scroll_top"}
+  ]'::jsonb,
   updated_at timestamptz not null default now()
 );
 insert into public.site_settings (id) values (true) on conflict (id) do nothing;

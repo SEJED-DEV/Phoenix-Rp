@@ -4,21 +4,22 @@ Official website for **[Tunisian Phoenix RP](https://phoenixrp.online)**, a Tuni
 
 > Born from fire, built by the community.
 
-This app is a Next.js (App Router) + TypeScript site with Supabase-backed theme persistence and public site settings. It includes the public landing page and in-site docs/privacy/terms/changelog pages.
+This app is a Next.js (App Router) + TypeScript site with Supabase-backed theme persistence and public site settings. It includes the public landing page, Discord login, staff control center, owner-only settings, in-site docs/privacy/terms/changelog pages, and an owner-controlled maintenance screen.
 
 **Created by [Sejed](https://sejed.dev) (sejed.dev).**  
 Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 
 ## What’s in the site
 
-- **Landing page (`/`)** — full-viewport cinematic hero over the configured community video, join CTAs, direct-connect code, DB-driven server spec strip, about section, four roleplay paths, a three-step onboarding, and a join card.
+- **Landing page (`/`)** — full-viewport cinematic hero over the configured community video, a cinematic split-screen tour with numbered itinerary and join/connect CTAs, DB-driven server spec strip, about section, four roleplay paths, a three-step onboarding, and a join card.
 - **Docs (`/docs`)** — in-site documentation with a **User guide** / **Developer docs** toggle, covering the DB-backed site settings, login menu, and mobile bottom bar.
 - **Changelog (`/changelog`)** — on-site summary of notable changes.
 - **404 (`not-found`)** — themed interactive desert 404 (vendored from `SShehan716/shake-404`, MIT) that follows the active site theme.
-- **Dynamic site settings** — all public site data lives in the single-row `site_settings` Supabase table: name/short name, canonical URL, tagline, Discord/connect/login URLs, logo/favicon, hero video/poster, banner, server specs, footer year, metadata title/description/keywords, shared UI labels (JSONB), every landing-page heading/caption/CTA, the four city paths and three onboarding steps (JSONB), and optional bot info. Safe fallback defaults keep the site running before Supabase is configured. The favicon is served through `/icon` so it follows the configured logo and canonical URL. Only the legal footer sentence structure is fixed; its year and community name are configurable.
+- **Dynamic site settings** — all public site data lives in the single-row `site_settings` Supabase table: name/short name, canonical URL, tagline, Discord/connect/login URLs, logo/favicon, hero video/poster, banner, server specs, footer year, metadata title/description/keywords, shared UI labels (JSONB), every landing-page heading/caption/CTA, the four city paths, three onboarding steps and tour itinerary (JSONB), taskbar links and quick-menu items (JSONB), maintenance copy, and optional bot info. Safe fallback defaults keep the site running before Supabase is configured. The favicon is served through `/icon` so it follows the configured logo and canonical URL. Only the legal footer sentence structure is fixed; its year and community name are configurable.
 - **Privacy (`/privacy`)** and **Terms (`/terms`)** — kept up to date with actual behavior.
 - **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
-- **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and a custom right-click context menu on desktop (Home, The city, Docs, Discord, copy connect code, back to top). Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
+- **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and an owner-configured right-click quick menu on desktop. Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
+- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, and `/staff/settings` for the locked owner to edit Site Customise copy, taskbar links, quick-menu items, roles, and Discord role imports. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
 
 ## Tech stack
 
@@ -99,7 +100,10 @@ supabase/
 - `paths` and `steps` are JSONB arrays of `{ "title": "...", "description": "..." }`; the app reads them directly, so no code edit is needed to change the copy.
 - Text fields may use `{site}` (full name) and `{short}` (short name) placeholders; changing `site_name` propagates everywhere those placeholders are used.
 - Bot info (`bot_title`, `bot_description`, `bot_invite_url`) is optional. The main public site does not publish bot details, so no bot values are hardcoded; the block appears only when you set them.
-- Admin changes require an update to the database row only — no redeploy.
+- `nav_links` and `context_menu` are JSONB arrays for the taskbar and desktop quick menu; both are validated and only allow safe internal/HTTPS-style destinations.
+- `tour_kicker`, `tour_title`, `tour_subtitle`, and `tour_items` drive the split-screen tour section; `maintenance_enabled`, `maintenance_title`, `maintenance_message`, and `maintenance_eta` drive the coming-back-soon screen. Locked owner/settings managers can still browse while maintenance is on. `SITE_MAINTENANCE=1|0` on the server overrides the DB flag in either direction.
+- The owner edits these through `/staff/settings` → **Site Customise**. Discord bot connection details come from server-only `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID`; the UI shows only connection status and role names, never token/guild values.
+- Admin changes require an update to the database row or the owner settings UI — no redeploy.
 
 ## Scripts
 
@@ -143,6 +147,7 @@ Notes:
 - Never stop or reconfigure unrelated services to free a port — pick another port (`APP_PORT=3011`).
 - This build enables **Cache Components**; cookie-reading routes declare `export const instant = false` (see `src/app/layout.tsx`). The Supabase session refresh lives in `src/proxy.ts` (the `middleware.ts` convention is deprecated in Next 16).
 - Supabase is optional at runtime; without env values the theme falls back to cookie/localStorage.
+- Before deploying, apply new migrations (for example `20261219000000_site_customization_and_maintenance.sql`) to the local Supabase instance. `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, and the optional `SITE_MAINTENANCE` override belong only in server-side `.env.local`.
 
 ## APISIX (security gateway / reverse proxy)
 

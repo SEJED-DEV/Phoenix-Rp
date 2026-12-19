@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const LAST_UPDATED = "2026-12-18";
+const LAST_UPDATED = "2026-12-19";
 
 export default async function TermsPage() {
   const site = await getSiteConfig();
@@ -38,7 +38,11 @@ export default async function TermsPage() {
                 Discord) and server connection. Site details are read from a public
                 database configuration; they can change without a code deployment.
                 The next-site may also offer Discord login for account, notification,
-                and staff features.
+                and staff features. Staff pages and staff APIs are restricted; unauthenticated
+                or non-staff requests receive a not-found response. From the locked owner settings,
+                the owner may change public copy, navigation shortcuts, maintenance state, roles, and
+                Discord role imports. Public access may be paused by a maintenance screen while the
+                owner and authorized settings managers continue to work.
               </p>
             </section>
 
