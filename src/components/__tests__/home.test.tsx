@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -57,6 +57,19 @@ describe("Home page", () => {
     expect(screen.getByText("Emergency services")).toBeInTheDocument();
     expect(screen.getByText("Civilian life")).toBeInTheDocument();
     expect(screen.getByText("The underground")).toBeInTheDocument();
+  });
+
+  it("offers Discord and connect calls to action inside the tour section", async () => {
+    await renderHome();
+
+    const tour = screen.getByRole("region", { name: /see the city before you fly in/i });
+    expect(
+      within(tour).getByRole("link", { name: /join the discord/i })
+    ).toHaveAttribute("href", DEFAULT_SITE_CONFIG.discordUrl);
+    expect(
+      within(tour).getByRole("link", { name: /connect to server/i })
+    ).toHaveAttribute("href", DEFAULT_SITE_CONFIG.connectUrl);
+    expect(within(tour).getByText(DEFAULT_SITE_CONFIG.connectCode)).toBeInTheDocument();
   });
 
   it("opens the theme dropdown with 4 options", async () => {

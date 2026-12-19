@@ -96,14 +96,63 @@ export default async function Home() {
               <p className={styles.sub}>{site.tourSubtitle}</p>
             </header>
 
-            <div className={styles.tourGrid}>
-              {site.tourItems.map((item, index) => (
-                <article className={styles.tourCard} key={item.title} data-reveal>
-                  <span className={styles.tourIndex} aria-hidden="true">0{index + 1}</span>
-                  <h3 className={styles.cardName}>{item.title}</h3>
-                  <p className={styles.cardDesc}>{item.description}</p>
-                </article>
-              ))}
+            <div className={styles.tourLayout}>
+              <div className={styles.tourCopy}>
+                <ol className={styles.tourItinerary}>
+                  {site.tourItems.map((item, index) => (
+                    <li className={styles.tourStop} key={item.title} data-reveal>
+                      <span className={styles.tourIndex} aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className={styles.tourStopBody}>
+                        <h3 className={styles.cardName}>{item.title}</h3>
+                        <p className={styles.cardDesc}>{item.description}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+
+                <div className={styles.tourActions} data-reveal>
+                  <a
+                    className="btn btn-primary btn-lg"
+                    href={site.discordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {site.ctaDiscordLabel}
+                  </a>
+                  <a
+                    className="btn btn-secondary btn-lg"
+                    href={site.connectUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {site.ctaConnectLabel}
+                  </a>
+                </div>
+              </div>
+
+              <div className={styles.tourVisual} data-reveal>
+                <Image
+                  src={site.bannerUrl}
+                  alt=""
+                  fill
+                  sizes="(max-width: 980px) 100vw, 620px"
+                  className={styles.tourVisualImage}
+                  unoptimized
+                />
+                <span className={styles.tourVisualGlow} aria-hidden="true" />
+                <div className={styles.tourVisualOverlay}>
+                  <span className={styles.tourStatus}>
+                    <span className={styles.tourStatusDot} aria-hidden="true" />
+                    {site.serverStatusLabel}
+                  </span>
+                  <div className={styles.tourConnect}>
+                    <span className={styles.tourConnectLabel}>{site.directConnectLabel}</span>
+                    <span className={styles.code}>{site.connectCode}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
