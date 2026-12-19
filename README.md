@@ -186,21 +186,23 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Please keep `README.md`, `CHANGELOG.md
 
 ## Staff panel / auth / notifications (next.phoenixrp.online)
 
-- Discord login routes: /api/auth/login, /api/auth/callback, /api/auth/logout, /api/auth/me
-- Staff Control Center: /staff (requires panel.access)
-- Roles: /staff/roles (DB-managed roles/permissions)
-- Members: /staff/members
-- Profile: /profile (push notification device settings)
-- Notifications: header bell + /api/notifications*
-- Push: /api/push/subscribe, /api/push/test (requires VAPID keys)
-- PWA: /manifest.webmanifest + public/sw.js + install prompt
+- Discord login routes: `/api/auth/login`, `/api/auth/callback`, `/api/auth/logout`, `/api/auth/me`
+- Staff Control Center: `/staff` (requires `panel.access`; non-staff/non-logged-in users get 404)
+- Owner settings: `/staff/settings` (owner-only gear on `/staff`; manages DB roles/permissions)
+- Roles API/UI: `/api/staff/roles` + `/staff/settings` (Owner locked, User default/non-deletable, at least one admin role required)
+- Activity logs: `/staff/logs` (search/filter/sort/export audit logs)
+- Profile: `/profile` (push notification device settings; not shown inside staff panel)
+- Notifications: header bell + `/api/notifications*`
+- Push: `/api/push/subscribe`, `/api/push/test` (requires VAPID keys)
+- PWA: `/manifest.webmanifest` + `public/sw.js` + install prompt
 
 ### Required env (server)
-- DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, DISCORD_REDIRECT_URI
-- SESSION_SECRET
-- SUPABASE_SERVICE_ROLE_KEY (for staff/notifications DB writes)
-- ENCRYPTION_KEY (AES-GCM for sensitive stored values)
-- NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (for push)
+- `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`
+- `SESSION_SECRET`
+- `SUPABASE_SERVICE_ROLE_KEY` (for staff/notifications DB writes)
+- `ENCRYPTION_KEY` (AES-GCM for sensitive stored values)
+- `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (for push)
+- `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` (optional; live Discord server stats on `/staff`)
 
 ### DB migrations
-Apply migrations in supabase/migrations/ (including 20261217000000_staff_panel.sql) to the Supabase project before using staff/notifications features.
+Apply migrations in `supabase/migrations/` (including staff panel, role icons/audit logs, and tour section migrations) to the local/self-hosted Supabase DB before using staff features.

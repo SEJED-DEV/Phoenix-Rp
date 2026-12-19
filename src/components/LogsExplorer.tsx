@@ -1,0 +1,211 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { clientLog } from "@/lib/client-log";
+import { categoryForAction, filterLogRows, type LogFilters, type LogRow } from "@/lib/logs";
+
+export { categoryForAction, filterLogRows };
+export type { LogFilters, LogRow };
+
+const defaultFilters: LogFilters = {
+  q: "",
+  category: "all",
+  action: "all",
+  user: "all",
+  from: "",
+  to: "",
+  sort: "newest",
+};
+
+type Props = {
+  initialRows: LogRow[];
+  initialActions: string[];
+  initialCategories: string[];
+  initialCounts: { actions: Record<string, number>; categories: Record<string, number> };
+  isOwner: boolean;
+};
+
+function csvValue(value: unknown) {
+  const text = value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+export function LogsExplorer({ initialRows, initialActions, initialCategories, initialCounts, isOwner }: Props) {
+  const [rows, setRows] = useState<LogRow[]>(initialRows);
+  const [actions, setActions] = useState<string[]>(initialActions);
+  const [categories, setCategories] = useState<string[]>(initialCategories);
+  const [counts, setCounts] = useState(initialCounts);
+  const [filters, setFilters] = useState<LogFilters>(defaultFilters);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const users = useMemo(() => Array.from(new Set(rows.map((row) => row.discord_id).filter(Boolean))) as string[], [rows]);
+  const visible = useMemo(() => filterLogRows(rows, filters), [rows, filters]);
+
+  function update<K extends keyof LogFilters>(key: K, value: LogFilters[K]) {
+    setFilters((current) => ({ ...current, [key]: value }));
+  }
+
+  async function refresh() {
+    setBusy(true); setMsg(null);
+    void clientLog("staff.logs.refresh", {});
+    try {
+      const params = new URLSearchParams({ limit: "2000" });
+      const res = await fetch(`/api/staff/logs?${params}`, { cache: "no-store" });
+      const data = await res.json().catch(() => ({} as Partial<Props & { error?: string }>));
+      if (!res.ok) { setMsg(data.error || "Could not refresh logs."); return; }
+      if (data.logs) setRows(data.logs);
+      if (data.actions) setActions(data.actions);
+      if (data.categories) setCategories(data.categories);
+      if (data.counts) setCounts(data.counts);
+      setMsg(`Refreshed ${data.logs?.length ?? 0} log entries.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function download(format: "csv" | "json") {
+    void clientLog("staff.logs.export", { format, count: visible.length });
+    const blob = format === "json"
+      ? new Blob([JSON.stringify(visible, null, 2)], { type: "application/json" })
+      : new Blob([
+        ["id", "created_at", "category", "action", "user", "discord_id", "page", "user_agent", "details"].join(",") + "\n" +
+        visible.map((row) => [
+          csvValue(row.id), csvValue(row.created_at), csvValue(categoryForAction(row.action)), csvValue(row.action),
+          csvValue(row.username), csvValue(row.discord_id), csvValue(row.page), csvValue(row.user_agent), csvValue(row.details),
+        ].join(",")).join("\n"),
+      ], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `phoenix-logs-${new Date().toISOString().slice(0, 10)}.${format}`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const total = rows.length;
+  const topActions = Object.entries(counts.actions).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+  return (
+    <div className="logs-explorer">
+      <section className="card cc-panel">
+        <div className="logs-toolbar">
+          <div>
+            <p className="section-kicker">Audit</p>
+            <h2 className="card-title" style={{ marginTop: 8 }}>All activity logs</h2>
+            <p className="panel-muted">{visible.length} shown of {total} loaded · {Object.keys(counts.categories).length} categories · {Object.keys(counts.actions).length} log types</p>
+          </div>
+          <div className="logs-toolbar-actions">
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => void refresh()} disabled={busy}>{busy ? "Refreshing..." : "Refresh"}</button>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => download("csv")} disabled={!visible.length}>CSV</button>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => download("json")} disabled={!visible.length}>JSON</button>
+          </div>
+        </div>
+
+        <div className="logs-summary">
+          {topActions.map(([action, count]) => (
+            <button type="button" key={action} className="logs-summary-chip" onClick={() => { update("action", action); void clientLog("staff.logs.filter.action", { action }); }}>
+              <span>{action}</span><strong>{count}</strong>
+            </button>
+          ))}
+        </div>
+
+        <div className="logs-filters">
+          <label className="cc-field">
+            <span>Search everything</span>
+            <input className="cc-input" value={filters.q} onChange={(e) => update("q", e.target.value)} placeholder="Action, user, page, details..." />
+          </label>
+          <label className="cc-field">
+            <span>Category</span>
+            <select className="cc-input" value={filters.category} onChange={(e) => update("category", e.target.value)}>
+              <option value="all">All categories</option>
+              {categories.map((category) => <option key={category} value={category}>{category} ({counts.categories[category] ?? 0})</option>)}
+            </select>
+          </label>
+          <label className="cc-field">
+            <span>Log type</span>
+            <select className="cc-input" value={filters.action} onChange={(e) => update("action", e.target.value)}>
+              <option value="all">All log types</option>
+              {actions.map((action) => <option key={action} value={action}>{action}</option>)}
+            </select>
+          </label>
+          <label className="cc-field">
+            <span>User</span>
+            <select className="cc-input" value={filters.user} onChange={(e) => update("user", e.target.value)}>
+              <option value="all">All users</option>
+              {users.map((user) => <option key={user} value={user}>{user}</option>)}
+            </select>
+          </label>
+          <label className="cc-field">
+            <span>From</span>
+            <input className="cc-input" type="datetime-local" value={filters.from} onChange={(e) => update("from", e.target.value)} />
+          </label>
+          <label className="cc-field">
+            <span>To</span>
+            <input className="cc-input" type="datetime-local" value={filters.to} onChange={(e) => update("to", e.target.value)} />
+          </label>
+          <label className="cc-field">
+            <span>Sort</span>
+            <select className="cc-input" value={filters.sort} onChange={(e) => update("sort", e.target.value as "newest" | "oldest")}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </label>
+          <button type="button" className="btn btn-ghost btn-small logs-clear" onClick={() => { setFilters(defaultFilters); void clientLog("staff.logs.filter.clear", {}); }}>Clear filters</button>
+        </div>
+        {msg ? <p className="panel-muted" style={{ marginTop: 12 }}>{msg}</p> : null}
+      </section>
+
+      <section className="card cc-panel">
+        <div className="logs-table-wrap">
+          <table className="logs-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Log type</th>
+                <th>Category</th>
+                <th>User</th>
+                <th>Page</th>
+                <th aria-label="Details" />
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((row) => (
+                <FragmentRow key={row.id} row={row} expanded={expanded === row.id} onToggle={() => { const next = expanded === row.id ? null : row.id; setExpanded(next); void clientLog("staff.logs.row.expand", { id: row.id, open: !!next }); }} />
+              ))}
+              {!visible.length ? <tr><td colSpan={6} className="logs-empty">No logs match these filters.</td></tr> : null}
+            </tbody>
+          </table>
+        </div>
+        {isOwner ? <p className="panel-muted" style={{ marginTop: 12 }}>Owner view: all audit events and export tools are available.</p> : null}
+      </section>
+    </div>
+  );
+}
+
+function FragmentRow({ row, expanded, onToggle }: { row: LogRow; expanded: boolean; onToggle: () => void }) {
+  return (
+    <>
+      <tr className="logs-row">
+        <td>{new Date(row.created_at).toLocaleString()}</td>
+        <td><span className="logs-action">{row.action}</span></td>
+        <td><span className="logs-category">{categoryForAction(row.action)}</span></td>
+        <td>{row.username || row.discord_id || "System"}</td>
+        <td>{row.page || "—"}</td>
+        <td><button type="button" className="btn btn-ghost btn-small" onClick={onToggle} aria-expanded={expanded}>{expanded ? "Hide" : "Details"}</button></td>
+      </tr>
+      {expanded ? (
+        <tr className="logs-detail-row">
+          <td colSpan={6}>
+            <div className="logs-detail">
+              <div><span>Discord ID</span><code>{row.discord_id || "—"}</code></div>
+              <div><span>User agent</span><code>{row.user_agent || "—"}</code></div>
+              <div><span>Details</span><pre>{JSON.stringify(row.details ?? {}, null, 2)}</pre></div>
+            </div>
+          </td>
+        </tr>
+      ) : null}
+    </>
+  );
+}

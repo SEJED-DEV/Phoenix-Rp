@@ -145,6 +145,15 @@ function UserDocs({ site }: { site: SiteConfig }) {
             after your first interaction and a still image shows instead.
           </li>
           <li className="docs-list-item">
+            <strong>Account &amp; notifications.</strong> After Discord sign-in, your profile photo opens a menu
+            (Profile, Staff Panel for staff, Logout). The bell shows notifications. Push notification settings live on{" "}
+            <a className="docs-link" href="/profile">/profile</a>.
+          </li>
+          <li className="docs-list-item">
+            <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord stats and logs.
+            The owner-only gear opens settings for roles and permissions.
+          </li>
+          <li className="docs-list-item">
             <strong>Changelog &amp; missing pages.</strong> See{" "}
             <a className="docs-link" href="/changelog">/changelog</a> for updates.
             If you open a bad link, a themed desert 404 page helps you get back home.

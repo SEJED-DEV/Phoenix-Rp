@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const LAST_UPDATED = "2026-12-16";
+const LAST_UPDATED = "2026-12-18";
 
 export default async function TermsPage() {
   const site = await getSiteConfig();
@@ -37,6 +37,8 @@ export default async function TermsPage() {
                 FiveM roleplay community and links to our community spaces (such as
                 Discord) and server connection. Site details are read from a public
                 database configuration; they can change without a code deployment.
+                The next-site may also offer Discord login for account, notification,
+                and staff features.
               </p>
             </section>
 

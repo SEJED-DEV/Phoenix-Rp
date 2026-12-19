@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const LAST_UPDATED = "2026-12-16";
+const LAST_UPDATED = "2026-12-18";
 
 export default async function PrivacyPage() {
   const site = await getSiteConfig();
@@ -56,6 +56,20 @@ export default async function PrivacyPage() {
                   and in our database so your choice persists across devices and
                   browser resets when the same browser profile is used.
                 </li>
+                <li className="docs-list-item">
+                  <strong>Discord account (when you log in):</strong> Discord ID,
+                  username, and avatar returned by Discord OAuth so we can show your
+                  account, manage staff access, and send notifications.
+                </li>
+                <li className="docs-list-item">
+                  <strong>Notifications and push subscription data:</strong> notification
+                  records and (if you enable push) your browser push endpoint/keys.
+                  Push subscription keys are stored encrypted.
+                </li>
+                <li className="docs-list-item">
+                  <strong>Audit logs:</strong> action logs (for example login, role
+                  changes, and UI actions) for security and staff operations.
+                </li>
               </ul>
             </section>
 
@@ -75,8 +89,9 @@ export default async function PrivacyPage() {
               <p className="docs-text">
                 We use a cookie/local-storage value for your theme and visitor ID.
                 These are functional (they make the site remember your choice), not
-                advertising trackers. Login buttons point to Discord; this site
-                itself does not run a login or store Discord credentials.
+                advertising trackers. If you use Discord login on next.phoenixrp.online,
+                we store a secure session cookie and keep Discord account/profile data
+                needed for staff access and notifications.
               </p>
             </section>
 

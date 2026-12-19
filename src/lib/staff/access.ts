@@ -107,3 +107,12 @@ export async function requireStaffPermission(discordId: string | undefined, perm
   if (!access.permissions.includes(permission)) return { ok: false as const, status: 403 as const, access };
   return { ok: true as const, access };
 }
+
+export function isOwner(discordId: string | undefined | null) {
+  return discordId === LOCKED_OWNER_DISCORD_ID;
+}
+
+export function canSeeOwnerSettings(discordId: string | undefined | null, permissions: string[]) {
+  return isOwner(discordId) && permissions.includes(PERMISSIONS.ROLES_MANAGE);
+}
+

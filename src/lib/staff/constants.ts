@@ -12,6 +12,10 @@ export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 export const ALL_PERMISSIONS: PermissionKey[] = Object.values(PERMISSIONS);
 export const DEFAULT_ROLE_NAMES = ["Owner", "Admin", "User"] as const;
 
+export function isProtectedRoleName(name: string) {
+  return name === 'Owner' || name === 'User';
+}
+
 export const PERMISSION_LABELS: Record<PermissionKey, string> = {
   "panel.access": "Access staff panel",
   "roles.manage": "Manage roles",

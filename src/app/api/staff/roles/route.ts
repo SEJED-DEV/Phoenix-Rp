@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { getUserAccess } from "@/lib/staff/access";
+import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ALL_PERMISSIONS, PERMISSIONS, ROLE_ICONS } from "@/lib/staff/constants";
+import { listStaffRoles } from "@/lib/staff/roles";
 import { logEvent } from "@/lib/audit";
 
 function cleanName(v: unknown) { return typeof v === "string" ? v.trim().slice(0, 40) : ""; }
@@ -14,25 +15,17 @@ function cleanPerms(v: unknown) { return Array.isArray(v) ? v.filter((p): p is s
 export async function GET() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
-  if (!session || !access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!session || !isOwner(session.userId) || !access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
-  const q1 = "id,name,color,icon,description,locked,is_system,staff_role_permissions(permission_key)";
-  const q2 = "id,name,color,description,locked,is_system,staff_role_permissions(permission_key)";
-  const r = await db.from("staff_roles").select(q1).order("name");
-  const data = r.error ? (await db.from("staff_roles").select(q2).order("name")).data : r.data;
-  type Row = { id: string; name: string; color: string; icon?: string | null; description?: string | null; locked: boolean; is_system: boolean; staff_role_permissions?: { permission_key: string }[] | null };
-  const roles = ((data ?? []) as unknown as Row[]).map((x) => ({
-    id: x.id, name: x.name, color: x.color, icon: x.icon ?? (x.name === "Owner" ? "crown" : x.name === "Admin" ? "shield" : "user"), description: x.description || "", locked: !!x.locked, is_system: !!x.is_system,
-    permissions: (x.staff_role_permissions ?? []).map((p) => p.permission_key),
-  }));
+  const roles = await listStaffRoles(db);
   return NextResponse.json({ roles });
 }
 
 export async function POST(req: Request) {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
-  if (!session || !access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!session || !isOwner(session.userId) || !access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
@@ -47,6 +40,6 @@ export async function POST(req: Request) {
   if (permissions.length) {
     await db.from("staff_role_permissions").insert(permissions.map((permission_key) => ({ role_id: data.id, permission_key })));
   }
-  await logEvent({ discordId: session.userId, username: session.username, action: "staff.role.create", details: { roleId: data.id, name }, page: "/staff/roles", userAgent: req.headers.get("user-agent") || "" });
+  await logEvent({ discordId: session.userId, username: session.username, action: "staff.role.create", details: { roleId: data.id, name }, page: "/staff/settings", userAgent: req.headers.get("user-agent") || "" });
   return NextResponse.json({ ok: true, id: data.id });
 }

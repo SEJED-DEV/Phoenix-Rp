@@ -70,7 +70,15 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
     try {
       const res = await fetch(`/api/staff/roles/${selected.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
       const data = await res.json().catch(() => ({} as { error?: string }));
-      if (!res.ok) { setMsg(data.error === "owner_locked" ? "Owner role is locked." : (data.error || "Could not save role.")); return; }
+      if (!res.ok) {
+        const messages: Record<string, string> = {
+          owner_locked: "Owner role is locked.",
+          role_locked: "This default role cannot be renamed.",
+          must_keep_one_admin_role: "At least one role must keep panel access and role management.",
+        };
+        setMsg(messages[data.error || ""] || data.error || "Could not save role.");
+        return;
+      }
       setMsg("Role saved.");
       await refresh();
     } finally { setBusy(false); }
@@ -78,14 +86,19 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
 
   async function deleteRole() {
     if (!selected) return;
-    if (selected.locked || selected.is_system) { setMsg("System/locked roles cannot be deleted."); return; }
+    if (selected.locked || selected.is_system || selected.name === "User" || selected.name === "Owner") { setMsg("This role cannot be deleted."); return; }
     if (!confirm(`Delete role \"${selected.name}\"? Members will lose this role.`)) return;
     setBusy(true); setMsg(null);
     void clientLog("staff.role.delete.click", { id: selected.id, name: selected.name });
     try {
       const res = await fetch(`/api/staff/roles/${selected.id}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({} as { error?: string }));
-      if (!res.ok) { setMsg(data.error || "Could not delete role."); return; }
+      if (!res.ok) {
+        setMsg(data.error === "must_keep_one_admin_role"
+          ? "At least one role must keep panel access and role management."
+          : (data.error || "Could not delete role."));
+        return;
+      }
       setMsg("Role deleted.");
       setSelectedId("");
       await refresh();
@@ -123,11 +136,12 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
         <p className="section-kicker">{selected ? "Edit role" : "Create role"}</p>
         <h2 className="card-title" style={{ marginTop: 8 }}>{selected ? selected.name : "New role"}</h2>
         {locked ? <p className="panel-muted" style={{ marginTop: 8 }}>Owner role is locked and cannot be edited or removed.</p> : null}
+        {selected?.name === "User" ? <p className="panel-muted" style={{ marginTop: 8 }}>User is the default role. It can be restyled but cannot be renamed or deleted. Keep at least one role with admin/staff permissions.</p> : null}
 
         <div className="cc-form-grid">
           <label className="cc-field">
             <span>Name</span>
-            <input className="cc-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} disabled={locked || busy} maxLength={40} />
+            <input className="cc-input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} disabled={locked || selected?.name === "User" || busy} maxLength={40} />
           </label>
           <label className="cc-field">
             <span>Color</span>
@@ -173,7 +187,7 @@ export function RolesManager({ initialRoles }: { initialRoles: RoleRow[] }) {
           {selected ? (
             <>
               <button type="button" className="btn btn-primary btn-small" onClick={() => void saveRole()} disabled={busy || locked}>{busy ? "Saving..." : "Save role"}</button>
-              {!selected.is_system && !selected.locked ? <button type="button" className="btn btn-ghost btn-small" onClick={() => void deleteRole()} disabled={busy}>Delete role</button> : null}
+              {!selected.locked && selected.name !== "Owner" && selected.name !== "User" ? <button type="button" className="btn btn-ghost btn-small" onClick={() => void deleteRole()} disabled={busy}>Delete role</button> : null}
             </>
           ) : (
             <button type="button" className="btn btn-primary btn-small" onClick={() => void createRole()} disabled={busy || !draft.name.trim()}>{busy ? "Creating..." : "Create role"}</button>

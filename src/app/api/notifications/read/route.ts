@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logEvent } from "@/lib/audit";
 
 export async function POST(req: Request) {
   const session = await getSession();
@@ -11,5 +12,6 @@ export async function POST(req: Request) {
   const db = createAdminClient();
   if (!db) return NextResponse.json({ ok: false, db: false });
   await db.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id).eq("discord_id", session.userId);
+  await logEvent({ discordId: session.userId, username: session.username, action: "notification.read", details: { id }, page: "/api/notifications/read", userAgent: req.headers.get("user-agent") || "" });
   return NextResponse.json({ ok: true });
 }

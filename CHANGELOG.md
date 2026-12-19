@@ -3,9 +3,11 @@
 ## 2026-12-18
 
 - Added a DB-driven homepage **Tour** section (first section after hero) with safe defaults and a Supabase migration.
-- Added staff role editing in `/staff/roles` (create/edit/delete, icon/color/description/permissions) with locked Owner protection.
+- Added staff role editing with locked Owner protection and protected default User role (Owner-only settings area).
 - Hardened staff access: `/staff/*` pages and staff APIs return 404 for non-staff or not-logged-in users.
-- Improved push enable flow with stale-subscription reset/retry and clearer push-service error messaging.
+- Replaced `/staff/members` with `/staff/logs`: searchable/filterable/sortable audit log explorer with details and CSV/JSON export.
+- Staff Control Center now shows live Discord server stats (when bot token + guild ID are configured) and owner-only settings gear.
+- Improved push enable flow with stale-subscription reset/retry and clearer push-service error messaging (push settings remain on `/profile`).
 - Set up local self-hosted Supabase on the next-site VPS (Docker, localhost-only ports) and configured the next app to use it; applied site/staff migrations locally.
 - Deployed to `next.phoenixrp.online` (port 3010) only; `phoenixrp.online` and PM2 `site/bot/tunnel` untouched.
 
