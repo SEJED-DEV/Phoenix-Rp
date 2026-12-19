@@ -58,6 +58,32 @@ describe("ContextMenu", () => {
     expect(screen.queryByRole("menu", { name: /quick menu/i })).not.toBeInTheDocument();
   });
 
+  it("renders owner-configured quick menu items", async () => {
+    const site = {
+      ...DEFAULT_SITE_CONFIG,
+      contextMenuItems: [
+        { id: "status", label: "Server status", href: "/status" },
+        { id: "copy", label: "Copy the connect code", action: "copy_connect" as const },
+      ],
+    };
+    render(
+      <SiteConfigProvider value={site}>
+        <ContextMenu />
+      </SiteConfigProvider>
+    );
+
+    fireEvent.contextMenu(document, { clientX: 120, clientY: 140 });
+    const menu = await screen.findByRole("menu", { name: /quick menu/i });
+    expect(menu).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Server status" })).toHaveAttribute(
+      "href",
+      "/status"
+    );
+    expect(
+      screen.getByRole("menuitem", { name: "Copy the connect code" })
+    ).toBeInTheDocument();
+  });
+
   it("keeps the native menu for text inputs", async () => {
     render(
       <>

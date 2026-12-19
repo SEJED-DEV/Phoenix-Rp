@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSiteConfig } from "./SiteConfigProvider";
+import type { ContextMenuItem } from "@/lib/site-config";
 
 const MENU_WIDTH = 228;
-const MENU_HEIGHT = 322;
+const ITEM_HEIGHT = 38;
 
 type Point = { x: number; y: number };
 
 /**
- * Replaces the browser context menu on fine pointers with a compact
- * site menu (portal-free, positioned fixed). Text inputs keep the native
+ * Replaces the browser context menu on fine pointers with owner-configured
+ * site actions (portal-free, positioned fixed). Text inputs keep the native
  * menu so copy/paste still works.
  */
 export function ContextMenu() {
@@ -25,6 +26,9 @@ export function ContextMenu() {
     setOpen(false);
     setCopied(false);
   }, []);
+
+  const items = site.contextMenuItems;
+  const menuHeight = 90 + items.length * ITEM_HEIGHT;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -43,8 +47,8 @@ export function ContextMenu() {
 
       const x = Math.min(event.clientX, window.innerWidth - MENU_WIDTH - 8);
       const y =
-        event.clientY + MENU_HEIGHT > window.innerHeight
-          ? Math.max(8, window.innerHeight - MENU_HEIGHT - 8)
+        event.clientY + menuHeight > window.innerHeight
+          ? Math.max(8, window.innerHeight - menuHeight - 8)
           : event.clientY;
 
       setPoint({ x: Math.max(8, x), y: Math.max(8, y) });
@@ -73,7 +77,7 @@ export function ContextMenu() {
       window.removeEventListener("scroll", close);
       window.removeEventListener("resize", close);
     };
-  }, [close]);
+  }, [close, menuHeight]);
 
   useEffect(() => {
     if (!open) return;
@@ -83,16 +87,16 @@ export function ContextMenu() {
 
   const onMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    const items = Array.from(
+    const elements = Array.from(
       menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
     );
-    if (items.length === 0) return;
+    if (elements.length === 0) return;
     event.preventDefault();
-    const index = items.indexOf(document.activeElement as HTMLElement);
+    const index = elements.indexOf(document.activeElement as HTMLElement);
     const next =
       event.key === "ArrowDown"
-        ? items[(index + 1) % items.length]
-        : items[(index - 1 + items.length) % items.length];
+        ? elements[(index + 1) % elements.length]
+        : elements[(index - 1 + elements.length) % elements.length];
     next.focus();
   };
 
@@ -103,6 +107,14 @@ export function ContextMenu() {
     } catch {
       setCopied(false);
     }
+  };
+
+  const runAction = (action: ContextMenuItem["action"]) => {
+    close();
+    if (action === "copy_connect") void copyConnect();
+    if (action === "refresh") window.location.reload();
+    if (action === "back") window.history.back();
+    if (action === "scroll_top") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   if (!open) return null;
@@ -119,67 +131,100 @@ export function ContextMenu() {
     >
       <p className="context-menu-head">{site.siteShortName}</p>
 
-      <Link className="context-menu-item" role="menuitem" href="/" onClick={close}>
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-          <path d="M2.5 8 8 3l5.5 5M4 7v6h8V7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {site.uiLabels.home}
-      </Link>
+      {items.map((item) => (
+        <ContextMenuRow
+          key={item.id}
+          item={item}
+          copied={copied}
+          copiedLabel={site.uiLabels.connectCodeCopied}
+          onLinkClick={close}
+          onAction={runAction}
+        />
+      ))}
+    </div>
+  );
+}
 
-      <Link className="context-menu-item" role="menuitem" href="/#city" onClick={close}>
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-          <path d="M3 13V6l5-3 5 3v7M6.5 13V9h3v4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {site.uiLabels.city}
-      </Link>
+function ContextMenuRow({
+  item,
+  copied,
+  copiedLabel,
+  onLinkClick,
+  onAction,
+}: {
+  item: ContextMenuItem;
+  copied: boolean;
+  copiedLabel: string;
+  onLinkClick: () => void;
+  onAction: (action: ContextMenuItem["action"]) => void;
+}) {
+  const label = item.action === "copy_connect" && copied ? copiedLabel : item.label;
 
-      <Link className="context-menu-item" role="menuitem" href="/docs" onClick={close}>
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-          <path d="M4 2.5h5l3 3v8H4zM9 2.5v3h3" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {site.uiLabels.docs}
-      </Link>
+  if (item.action) {
+    return (
+      <button className="context-menu-item" type="button" role="menuitem" onClick={() => onAction(item.action)}>
+        <MenuItemIcon action={item.action} />
+        {label}
+      </button>
+    );
+  }
 
-      <div className="context-menu-sep" role="separator" />
+  if (!item.href) return null;
 
+  const content = <><MenuItemIcon /><>{label}</></>;
+
+  if (item.external) {
+    return (
       <a
         className="context-menu-item"
         role="menuitem"
-        href={site.discordUrl}
+        href={item.href}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={close}
+        onClick={onLinkClick}
       >
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-          <path d="M13 3.6A11 11 0 0 0 10.5 3l-.4.8a9 9 0 0 0-4.2 0L5.5 3A11 11 0 0 0 3 3.6C1.6 5.8 1.2 8 1.4 10.2A11 11 0 0 0 4.7 12l.7-1a7 7 0 0 1-1.2-.6l.3-.2a8 8 0 0 0 7 0l.3.2a7 7 0 0 1-1.2.6l.7 1a11 11 0 0 0 3.3-1.8c.3-2.6-.4-4.8-1.6-6.6ZM6 9c-.5 0-.9-.5-.9-1s.4-1 .9-1 .9.5.9 1-.4 1-.9 1Zm4 0c-.5 0-.9-.5-.9-1s.4-1 .9-1 .9.5.9 1-.4 1-.9 1Z" fill="currentColor" />
-        </svg>
-        {site.uiLabels.joinDiscord}
+        {content}
       </a>
+    );
+  }
 
-      <button className="context-menu-item" type="button" role="menuitem" onClick={copyConnect}>
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-          <rect x="5.5" y="2.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
-          <path d="M10.5 10.5v1.6c0 .9-.7 1.6-1.6 1.6H4.6c-.9 0-1.6-.7-1.6-1.6V7.8c0-.9.7-1.6 1.6-1.6h1.2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-        </svg>
-        {copied ? site.uiLabels.connectCodeCopied : site.uiLabels.copyConnectCode}
-      </button>
+  return (
+    <Link className="context-menu-item" role="menuitem" href={item.href} onClick={onLinkClick}>
+      {content}
+    </Link>
+  );
+}
 
-      <div className="context-menu-sep" role="separator" />
+function MenuItemIcon({ action }: { action?: ContextMenuItem["action"] }) {
+  if (action === "copy_connect") {
+    return (
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <rect x="5.5" y="2.5" width="8" height="8" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.3" />
+        <path d="M10.5 10.5v1.6c0 .9-.7 1.6-1.6 1.6H4.6c-.9 0-1.6-.7-1.6-1.6V7.8c0-.9.7-1.6 1.6-1.6h1.2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    );
+  }
 
-      <button
-        className="context-menu-item"
-        type="button"
-        role="menuitem"
-        onClick={() => {
-          close();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-      >
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-          <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        {site.uiLabels.backToTop}
-      </button>
-    </div>
+  if (action === "scroll_top" || action === "back") {
+    return (
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <path d={action === "scroll_top" ? "M8 12.5v-9M4.5 7 8 3.5 11.5 7" : "M8 3.5v9M4.5 9 8 12.5 11.5 9"} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  if (action === "refresh") {
+    return (
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <path d="M12.5 6A5 5 0 1 0 13 10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M12.5 3v3H9.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+      <path d="M2.5 8 8 3l5.5 5M4 7v6h8V7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

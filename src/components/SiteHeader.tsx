@@ -44,11 +44,27 @@ export function SiteHeader() {
           </Link>
 
           <nav className="header-nav" aria-label={site.uiLabels.primaryNav}>
-            <Link className="nav-link" href="/#about">{site.uiLabels.about}</Link>
-            <Link className="nav-link" href="/#city">{site.uiLabels.city}</Link>
-            <Link className="nav-link" href="/#join">{site.uiLabels.join}</Link>
-            <Link className="nav-link" href="/docs">{site.uiLabels.docs}</Link>
-            <Link className="nav-link" href="/changelog">{site.uiLabels.changelog}</Link>
+            {site.navLinks.map((item) => item.external ? (
+              <a
+                key={`${item.label}-${item.href}`}
+                className="nav-link"
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => void clientLog("nav.click", { target: item.href, area: "header" })}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={`${item.label}-${item.href}`}
+                className="nav-link"
+                href={item.href}
+                onClick={() => void clientLog("nav.click", { target: item.href, area: "header" })}
+              >
+                {item.label}
+              </Link>
+            ))}
             {user?.isStaff ? <Link className="nav-link" href="/staff">Staff</Link> : null}
           </nav>
 

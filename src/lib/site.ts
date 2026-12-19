@@ -6,6 +6,8 @@ import {
   type SiteContentItem,
   type SiteUiLabels,
 } from "@/lib/site-config";
+import { normalizeSiteCustomization } from "@/lib/site-customization";
+import { resolveMaintenanceEnabled } from "@/lib/site-maintenance";
 
 export type { SiteConfig, SiteContentItem, SiteUiLabels } from "@/lib/site-config";
 export {
@@ -61,6 +63,17 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       .maybeSingle();
     if (error || !data) return DEFAULT_SITE_CONFIG;
     const row = data as Record<string, unknown>;
+    const customization = normalizeSiteCustomization(
+      {
+        maintenanceEnabled: row.maintenance_enabled,
+        maintenanceTitle: row.maintenance_title,
+        maintenanceMessage: row.maintenance_message,
+        maintenanceEta: row.maintenance_eta,
+        navLinks: row.nav_links,
+        contextMenu: row.context_menu,
+      },
+      DEFAULT_SITE_CONFIG
+    );
     return {
       siteName: pickString(row.site_name, DEFAULT_SITE_CONFIG.siteName),
       siteShortName: pickString(row.site_short_name, DEFAULT_SITE_CONFIG.siteShortName),
@@ -130,6 +143,8 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       tourTitle: pickString(row.tour_title, DEFAULT_SITE_CONFIG.tourTitle),
       tourSubtitle: pickString(row.tour_subtitle, DEFAULT_SITE_CONFIG.tourSubtitle),
       tourItems: parseItems(row.tour_items, DEFAULT_SITE_CONFIG.tourItems),
+      ...customization,
+      maintenanceEnabled: resolveMaintenanceEnabled(row.maintenance_enabled),
     };
   } catch {
     return DEFAULT_SITE_CONFIG;

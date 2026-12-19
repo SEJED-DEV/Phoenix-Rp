@@ -69,12 +69,11 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
           if (target.closest(".theme-menu")) return;
           close();
         }}>
-          <Link href="/#about" onClick={close}>{site.uiLabels.about}</Link>
-          <Link href="/#city" onClick={close}>{site.uiLabels.city}</Link>
-          <Link href="/#join" onClick={close}>{site.uiLabels.join}</Link>
-          <Link href="/docs" onClick={close}>{site.uiLabels.docs}</Link>
-          <Link href="/changelog" onClick={close}>{site.uiLabels.changelog}</Link>
-          <a href={site.discordUrl} target="_blank" rel="noopener noreferrer" onClick={() => { void clientLog("nav.click", { target: "discord", area: "mobile_menu" }); close(); }}>{site.uiLabels.joinDiscord}</a>
+          {site.navLinks.map((item) => item.external ? (
+            <a key={`${item.label}-${item.href}`} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => { void clientLog("nav.click", { target: item.href, area: "mobile_menu" }); close(); }}>{item.label}</a>
+          ) : (
+            <Link key={`${item.label}-${item.href}`} href={item.href} onClick={() => { void clientLog("nav.click", { target: item.href, area: "mobile_menu" }); close(); }}>{item.label}</Link>
+          ))}
           <div className="mobile-menu-theme">
             <span className="mobile-menu-theme-label">{site.uiLabels.theme}</span>
             <ThemeSwitcher />
