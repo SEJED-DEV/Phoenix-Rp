@@ -81,7 +81,9 @@ export function mapDiscordRoles(value: unknown): DiscordRole[] {
       const role = entry as RawDiscordRole;
       const id = typeof role.id === "string" ? role.id.trim() : "";
       const name = typeof role.name === "string" ? role.name.trim() : "";
-      if (!id || !name || name === "@everyone" || role.managed === true || role.tags) {
+      const tags = role.tags && typeof role.tags === "object" ? (role.tags as Record<string, unknown>) : null;
+      const isManaged = role.managed === true || !!tags?.bot_id || !!tags?.integration_id || !!tags?.premium_subscriber;
+      if (!id || !name || name === "@everyone" || isManaged) {
         return null;
       }
       const position = typeof role.position === "number" ? role.position : 0;

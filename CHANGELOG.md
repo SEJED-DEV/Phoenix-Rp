@@ -8,6 +8,7 @@
 - Made the desktop/mobile taskbar and right-click quick menu DB-driven from `site_settings`, with safe fallbacks and configurable labels/links.
 - Redesigned the “Take the tour” section as a cinematic split-screen with a numbered itinerary, banner visual, status/connect chips, and Discord/connect CTAs; reduced-motion behavior is unchanged.
 - Hardened staff-page protection with a real `404` for unauthenticated/non-staff requests and shared signed session-token verification; added role fallback defaults so Owner/Admin/User remain visible.
+- Split owner settings into a hub with subpages (`/staff/settings/site-customise`, `/staff/settings/roles`), locked the maintenance toggle to server env control, and fixed Discord role import by resolving selected role IDs server-side with clearer errors.
 - Updated schema, README, CONTRIBUTING, in-site docs, privacy, and terms for the new settings, Discord status checks, and maintenance behavior.
 
 ## 2026-12-18
