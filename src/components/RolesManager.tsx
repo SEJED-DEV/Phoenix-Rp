@@ -61,20 +61,26 @@ export function RolesManager({
   }
 
   async function importDiscordRoles() {
-    const chosen = discordRoles.filter((role) => selectedDiscordIds.includes(role.id));
-    if (!chosen.length) return;
+    const ids = selectedDiscordIds.filter(Boolean);
+    if (!ids.length) return;
     setImporting(true);
     setMsg(null);
-    void clientLog("staff.role.import-discord.click", { count: chosen.length });
+    void clientLog("staff.role.import-discord.click", { count: ids.length });
     try {
       const res = await fetch("/api/staff/roles/import-discord", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roles: chosen }),
+        body: JSON.stringify({ roleIds: ids }),
       });
       const data = await res.json().catch(() => ({} as { error?: string; imported?: number; skipped?: number }));
       if (!res.ok) {
-        setMsg(data.error || "Could not import Discord roles.");
+        const errors: Record<string, string> = {
+          no_roles_selected: "Select at least one Discord role to import.",
+          selected_roles_not_found: "Selected Discord roles were not found. Refresh and try again.",
+          discord_not_configured: "Discord bot is not configured on the server.",
+          discord_request_failed: "Discord role fetch failed. Check bot/guild connection.",
+        };
+        setMsg(errors[data.error || ""] || data.error || "Could not import Discord roles.");
         return;
       }
       setMsg(`Imported ${data.imported ?? 0} role(s), skipped ${data.skipped ?? 0}.`);

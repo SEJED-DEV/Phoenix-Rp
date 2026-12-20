@@ -64,6 +64,10 @@ type RawDiscordRole = {
 };
 
 function toHexColor(value: unknown) {
+  if (typeof value === "string") {
+    const v = value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) return v.toLowerCase();
+  }
   const color = typeof value === "number" ? value : 0;
   if (!color) return "#5865f2";
   return `#${color.toString(16).padStart(6, "0").slice(0, 6)}`;

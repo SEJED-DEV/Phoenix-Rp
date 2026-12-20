@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { logEvent } from "@/lib/audit";
-import { mapDiscordRoles } from "@/lib/discord-roles";
+import { fetchDiscordRoles, mapDiscordRoles } from "@/lib/discord-roles";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS, isProtectedRoleName } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -17,8 +17,28 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const roles = mapDiscordRoles(body.roles).filter((role) => !isProtectedRoleName(role.name));
-  if (!roles.length) return NextResponse.json({ error: "no_roles_selected" }, { status: 400 });
+  const requestedIds = Array.isArray(body.roleIds)
+    ? body.roleIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+    : [];
+
+  let roles = mapDiscordRoles(body.roles).filter((role) => !isProtectedRoleName(role.name));
+
+  // Preferred path: client sends selected IDs; server resolves them from Discord.
+  if (requestedIds.length) {
+    const discord = await fetchDiscordRoles();
+    if (!discord.ok) {
+      return NextResponse.json({ error: discord.error || "discord_request_failed" }, { status: 400 });
+    }
+    const selected = new Set(requestedIds);
+    roles = discord.roles.filter((role) => selected.has(role.id) && !isProtectedRoleName(role.name));
+  }
+
+  if (!roles.length) {
+    return NextResponse.json(
+      { error: requestedIds.length ? "selected_roles_not_found" : "no_roles_selected" },
+      { status: 400 }
+    );
+  }
 
   const { data: existing, error: lookupError } = await db.from("staff_roles").select("name");
   if (lookupError) return NextResponse.json({ error: lookupError.message }, { status: 400 });

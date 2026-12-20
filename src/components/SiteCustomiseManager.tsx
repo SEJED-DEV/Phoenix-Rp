@@ -150,8 +150,16 @@ function ContentList({
   );
 }
 
-export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
-  const [maintenanceEnabled, setMaintenanceEnabled] = useState(site.maintenanceEnabled);
+type SiteCustomiseSection = "all" | "maintenance" | "nav" | "context" | "landing" | "tour";
+
+export function SiteCustomiseManager({
+  site,
+  section = "all",
+}: {
+  site: SiteConfig;
+  section?: SiteCustomiseSection;
+}) {
+  const maintenanceEnabled = site.maintenanceEnabled;
   const [maintenanceTitle, setMaintenanceTitle] = useState(site.maintenanceTitle);
   const [maintenanceMessage, setMaintenanceMessage] = useState(site.maintenanceMessage);
   const [maintenanceEta, setMaintenanceEta] = useState(site.maintenanceEta);
@@ -231,8 +239,15 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
     }
   }
 
+  const showMaintenance = section === "all" || section === "maintenance";
+  const showNav = section === "all" || section === "nav";
+  const showContext = section === "all" || section === "context";
+  const showLanding = section === "all" || section === "landing";
+  const showTour = section === "all" || section === "tour";
+
   return (
     <div className="cc-grid">
+      {showMaintenance ? (
       <section className="card cc-panel">
         <p className="section-kicker">Maintenance</p>
         <h2 className="card-title" style={{ marginTop: 8 }}>Coming back soon</h2>
@@ -272,19 +287,23 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
           />
         </label>
 
-        <label className="cc-perm-item" style={{ marginTop: 14 }}>
+        <label className="cc-perm-item" style={{ marginTop: 14, opacity: 0.75 }}>
           <input
             type="checkbox"
             checked={maintenanceEnabled}
-            onChange={(event) => setMaintenanceEnabled(event.target.checked)}
+            readOnly
+            disabled
+            aria-describedby="maintenance-dev-note"
           />
           <span>
-            <span className="cc-perm-name">Show coming-back-soon screen</span>
-            <span className="cc-perm-key">SITE_MAINTENANCE=1 can force this on</span>
+            <span className="cc-perm-name">Show coming-back-soon screen <span style={{ fontSize: 11, opacity: 0.8 }}>(locked)</span></span>
+            <span className="cc-perm-key" id="maintenance-dev-note">Dev/server-only: set SITE_MAINTENANCE=1 or 0 in server env.</span>
           </span>
         </label>
       </section>
+      ) : null}
 
+      {showNav ? (
       <section className="card cc-panel">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
           <div>
@@ -331,7 +350,9 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
           </div>
         ))}
       </section>
+      ) : null}
 
+      {showContext ? (
       <section className="card cc-panel">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
           <div>
@@ -395,7 +416,9 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
           </div>
         ))}
       </section>
+      ) : null}
 
+      {showLanding ? (
       <section className="card cc-panel">
         <p className="section-kicker">Landing page</p>
         <h2 className="card-title" style={{ marginTop: 8 }}>Headings &amp; buttons</h2>
@@ -429,7 +452,9 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
         <h3 className="card-title" style={{ marginTop: 20, fontSize: 16 }}>Getting-started steps</h3>
         <ContentList label="Step" items={steps} max={8} onChange={setSteps} />
       </section>
+      ) : null}
 
+      {showTour ? (
       <section className="card cc-panel">
         <p className="section-kicker">Tour</p>
         <h2 className="card-title" style={{ marginTop: 8 }}>Split-screen preview</h2>
@@ -458,6 +483,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
         <h3 className="card-title" style={{ marginTop: 20, fontSize: 16 }}>Tour stops</h3>
         <ContentList label="Tour stop" items={tourItems} max={8} onChange={setTourItems} />
       </section>
+      ) : null}
 
       <section className="card cc-panel">
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
