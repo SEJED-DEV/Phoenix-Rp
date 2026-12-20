@@ -3,7 +3,6 @@ import {
   DEFAULT_SITE_CONFIG,
   DEFAULT_UI_LABELS,
   type SiteConfig,
-  type SiteContentItem,
   type SiteUiLabels,
 } from "@/lib/site-config";
 import { normalizeSiteCustomization } from "@/lib/site-customization";
@@ -18,20 +17,6 @@ export {
 
 function pickString(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() ? value.trim() : fallback;
-}
-
-function parseItems(value: unknown, fallback: SiteContentItem[]): SiteContentItem[] {
-  if (!Array.isArray(value)) return fallback;
-  const items = value
-    .map((entry): SiteContentItem | null => {
-      if (!entry || typeof entry !== "object") return null;
-      const row = entry as Record<string, unknown>;
-      const title = pickString(row.title, "");
-      const description = pickString(row.description, "");
-      return title && description ? { title, description } : null;
-    })
-    .filter((entry): entry is SiteContentItem => entry !== null);
-  return items.length ? items : fallback;
 }
 
 function parseStringList(value: unknown, fallback: string[]): string[] {
@@ -71,6 +56,33 @@ export async function getSiteConfig(): Promise<SiteConfig> {
         maintenanceEta: row.maintenance_eta,
         navLinks: row.nav_links,
         contextMenu: row.context_menu,
+        heroLineOne: row.hero_line_one,
+        heroLineTwo: row.hero_line_two,
+        heroLead: row.hero_lead,
+        aboutKicker: row.about_kicker,
+        aboutTitle: row.about_title,
+        aboutLead: row.about_lead,
+        aboutText: row.about_text,
+        cityKicker: row.city_kicker,
+        cityTitle: row.city_title,
+        citySubtitle: row.city_subtitle,
+        paths: row.paths,
+        stepsKicker: row.steps_kicker,
+        stepsTitle: row.steps_title,
+        stepsSubtitle: row.steps_subtitle,
+        steps: row.steps,
+        joinKicker: row.join_kicker,
+        joinTitle: row.join_title,
+        joinText: row.join_text,
+        ctaDiscordLabel: row.cta_discord_label,
+        ctaConnectLabel: row.cta_connect_label,
+        directConnectLabel: row.direct_connect_label,
+        factStatusLabel: row.fact_status_label,
+        factHostLabel: row.fact_host_label,
+        tourKicker: row.tour_kicker,
+        tourTitle: row.tour_title,
+        tourSubtitle: row.tour_subtitle,
+        tourItems: row.tour_items,
       },
       DEFAULT_SITE_CONFIG
     );
@@ -113,36 +125,9 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       statFrameworkLabel: pickString(row.stat_framework_label, DEFAULT_SITE_CONFIG.statFrameworkLabel),
       statFrameworkValue: pickString(row.stat_framework_value, pickString(row.stat_framework, DEFAULT_SITE_CONFIG.statFrameworkValue)),
       footerYear: pickString(row.footer_year, DEFAULT_SITE_CONFIG.footerYear),
-      heroLineOne: pickString(row.hero_line_one, DEFAULT_SITE_CONFIG.heroLineOne),
-      heroLineTwo: pickString(row.hero_line_two, DEFAULT_SITE_CONFIG.heroLineTwo),
-      heroLead: pickString(row.hero_lead, DEFAULT_SITE_CONFIG.heroLead),
-      aboutKicker: pickString(row.about_kicker, DEFAULT_SITE_CONFIG.aboutKicker),
-      aboutTitle: pickString(row.about_title, DEFAULT_SITE_CONFIG.aboutTitle),
-      aboutLead: pickString(row.about_lead, DEFAULT_SITE_CONFIG.aboutLead),
-      aboutText: pickString(row.about_text, DEFAULT_SITE_CONFIG.aboutText),
-      cityKicker: pickString(row.city_kicker, DEFAULT_SITE_CONFIG.cityKicker),
-      cityTitle: pickString(row.city_title, DEFAULT_SITE_CONFIG.cityTitle),
-      citySubtitle: pickString(row.city_subtitle, DEFAULT_SITE_CONFIG.citySubtitle),
-      paths: parseItems(row.paths, DEFAULT_SITE_CONFIG.paths),
-      stepsKicker: pickString(row.steps_kicker, DEFAULT_SITE_CONFIG.stepsKicker),
-      stepsTitle: pickString(row.steps_title, DEFAULT_SITE_CONFIG.stepsTitle),
-      stepsSubtitle: pickString(row.steps_subtitle, DEFAULT_SITE_CONFIG.stepsSubtitle),
-      steps: parseItems(row.steps, DEFAULT_SITE_CONFIG.steps),
-      joinKicker: pickString(row.join_kicker, DEFAULT_SITE_CONFIG.joinKicker),
-      joinTitle: pickString(row.join_title, DEFAULT_SITE_CONFIG.joinTitle),
-      joinText: pickString(row.join_text, DEFAULT_SITE_CONFIG.joinText),
-      ctaDiscordLabel: pickString(row.cta_discord_label, DEFAULT_SITE_CONFIG.ctaDiscordLabel),
-      ctaConnectLabel: pickString(row.cta_connect_label, DEFAULT_SITE_CONFIG.ctaConnectLabel),
-      directConnectLabel: pickString(row.direct_connect_label, DEFAULT_SITE_CONFIG.directConnectLabel),
-      factStatusLabel: pickString(row.fact_status_label, DEFAULT_SITE_CONFIG.factStatusLabel),
-      factHostLabel: pickString(row.fact_host_label, DEFAULT_SITE_CONFIG.factHostLabel),
       botTitle: pickString(row.bot_title, DEFAULT_SITE_CONFIG.botTitle),
       botDescription: pickString(row.bot_description, DEFAULT_SITE_CONFIG.botDescription),
       botInviteUrl: pickString(row.bot_invite_url, DEFAULT_SITE_CONFIG.botInviteUrl),
-      tourKicker: pickString(row.tour_kicker, DEFAULT_SITE_CONFIG.tourKicker),
-      tourTitle: pickString(row.tour_title, DEFAULT_SITE_CONFIG.tourTitle),
-      tourSubtitle: pickString(row.tour_subtitle, DEFAULT_SITE_CONFIG.tourSubtitle),
-      tourItems: parseItems(row.tour_items, DEFAULT_SITE_CONFIG.tourItems),
       ...customization,
       maintenanceEnabled: resolveMaintenanceEnabled(row.maintenance_enabled),
     };

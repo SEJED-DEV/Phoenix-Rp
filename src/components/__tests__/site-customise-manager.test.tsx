@@ -18,6 +18,15 @@ describe("SiteCustomiseManager", () => {
     fireEvent.change(screen.getByLabelText("Maintenance title"), {
       target: { value: "Back at 6" },
     });
+    fireEvent.change(screen.getByLabelText("Hero first line"), {
+      target: { value: "Rise again" },
+    });
+    fireEvent.change(screen.getByLabelText("Tour title"), {
+      target: { value: "City first" },
+    });
+    fireEvent.change(screen.getByLabelText("Tour stop 1 title"), {
+      target: { value: "Golden hour" },
+    });
     fireEvent.click(
       screen.getByRole("button", { name: /save site settings/i })
     );
@@ -34,5 +43,8 @@ describe("SiteCustomiseManager", () => {
     expect(saveCall).toBeDefined();
     const body = JSON.parse(saveCall![1].body);
     expect(body.maintenanceTitle).toBe("Back at 6");
+    expect(body.heroLineOne).toBe("Rise again");
+    expect(body.tourTitle).toBe("City first");
+    expect(body.tourItems[0].title).toBe("Golden hour");
   });
 });
