@@ -19,7 +19,7 @@ Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 - **Privacy (`/privacy`)** and **Terms (`/terms`)** — kept up to date with actual behavior.
 - **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
 - **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and an owner-configured right-click quick menu on desktop. Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
-- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, and `/staff/settings` for the locked owner to edit Site Customise copy, taskbar links, quick-menu items, roles, and Discord role imports. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
+- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
 
 ## Tech stack
 
