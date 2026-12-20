@@ -18,40 +18,49 @@ export async function PATCH(request: Request) {
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const { data: current } = await db
+    .from("site_settings")
+    .select("maintenance_enabled,maintenance_title,maintenance_message,maintenance_eta,nav_links,context_menu,hero_line_one,hero_line_two,hero_lead,about_kicker,about_title,about_lead,about_text,city_kicker,city_title,city_subtitle,paths,steps_kicker,steps_title,steps_subtitle,steps,join_kicker,join_title,join_text,cta_discord_label,cta_connect_label,direct_connect_label,fact_status_label,fact_host_label,tour_kicker,tour_title,tour_subtitle,tour_items")
+    .eq("id", true)
+    .maybeSingle();
+
+  const row = (current ?? {}) as Record<string, unknown>;
+  const pick = (v: unknown, fb: string) => typeof v === "string" && v.trim() ? v : fb;
+  const pickBool = (v: unknown, fb: boolean) => typeof v === "boolean" ? v : fb;
   const values = normalizeSiteCustomization(body, {
-    maintenanceEnabled: DEFAULT_SITE_CONFIG.maintenanceEnabled,
-    maintenanceTitle: DEFAULT_SITE_CONFIG.maintenanceTitle,
-    maintenanceMessage: DEFAULT_SITE_CONFIG.maintenanceMessage,
-    maintenanceEta: DEFAULT_SITE_CONFIG.maintenanceEta,
-    navLinks: DEFAULT_SITE_CONFIG.navLinks,
-    contextMenuItems: DEFAULT_SITE_CONFIG.contextMenuItems,
-    heroLineOne: DEFAULT_SITE_CONFIG.heroLineOne,
-    heroLineTwo: DEFAULT_SITE_CONFIG.heroLineTwo,
-    heroLead: DEFAULT_SITE_CONFIG.heroLead,
-    aboutKicker: DEFAULT_SITE_CONFIG.aboutKicker,
-    aboutTitle: DEFAULT_SITE_CONFIG.aboutTitle,
-    aboutLead: DEFAULT_SITE_CONFIG.aboutLead,
-    aboutText: DEFAULT_SITE_CONFIG.aboutText,
-    cityKicker: DEFAULT_SITE_CONFIG.cityKicker,
-    cityTitle: DEFAULT_SITE_CONFIG.cityTitle,
-    citySubtitle: DEFAULT_SITE_CONFIG.citySubtitle,
-    paths: DEFAULT_SITE_CONFIG.paths,
-    stepsKicker: DEFAULT_SITE_CONFIG.stepsKicker,
-    stepsTitle: DEFAULT_SITE_CONFIG.stepsTitle,
-    stepsSubtitle: DEFAULT_SITE_CONFIG.stepsSubtitle,
-    steps: DEFAULT_SITE_CONFIG.steps,
-    joinKicker: DEFAULT_SITE_CONFIG.joinKicker,
-    joinTitle: DEFAULT_SITE_CONFIG.joinTitle,
-    joinText: DEFAULT_SITE_CONFIG.joinText,
-    ctaDiscordLabel: DEFAULT_SITE_CONFIG.ctaDiscordLabel,
-    ctaConnectLabel: DEFAULT_SITE_CONFIG.ctaConnectLabel,
-    directConnectLabel: DEFAULT_SITE_CONFIG.directConnectLabel,
-    factStatusLabel: DEFAULT_SITE_CONFIG.factStatusLabel,
-    factHostLabel: DEFAULT_SITE_CONFIG.factHostLabel,
-    tourKicker: DEFAULT_SITE_CONFIG.tourKicker,
-    tourTitle: DEFAULT_SITE_CONFIG.tourTitle,
-    tourSubtitle: DEFAULT_SITE_CONFIG.tourSubtitle,
-    tourItems: DEFAULT_SITE_CONFIG.tourItems,
+    maintenanceEnabled: pickBool(row.maintenance_enabled, DEFAULT_SITE_CONFIG.maintenanceEnabled),
+    maintenanceTitle: pick(row.maintenance_title, DEFAULT_SITE_CONFIG.maintenanceTitle),
+    maintenanceMessage: pick(row.maintenance_message, DEFAULT_SITE_CONFIG.maintenanceMessage),
+    maintenanceEta: pick(row.maintenance_eta, DEFAULT_SITE_CONFIG.maintenanceEta),
+    navLinks: Array.isArray(row.nav_links) ? (row.nav_links as unknown as import('@/lib/site-config').NavLinkItem[]) : DEFAULT_SITE_CONFIG.navLinks,
+    contextMenuItems: Array.isArray(row.context_menu) ? (row.context_menu as unknown as import('@/lib/site-config').ContextMenuItem[]) : DEFAULT_SITE_CONFIG.contextMenuItems,
+    heroLineOne: pick(row.hero_line_one, DEFAULT_SITE_CONFIG.heroLineOne),
+    heroLineTwo: pick(row.hero_line_two, DEFAULT_SITE_CONFIG.heroLineTwo),
+    heroLead: pick(row.hero_lead, DEFAULT_SITE_CONFIG.heroLead),
+    aboutKicker: pick(row.about_kicker, DEFAULT_SITE_CONFIG.aboutKicker),
+    aboutTitle: pick(row.about_title, DEFAULT_SITE_CONFIG.aboutTitle),
+    aboutLead: pick(row.about_lead, DEFAULT_SITE_CONFIG.aboutLead),
+    aboutText: pick(row.about_text, DEFAULT_SITE_CONFIG.aboutText),
+    cityKicker: pick(row.city_kicker, DEFAULT_SITE_CONFIG.cityKicker),
+    cityTitle: pick(row.city_title, DEFAULT_SITE_CONFIG.cityTitle),
+    citySubtitle: pick(row.city_subtitle, DEFAULT_SITE_CONFIG.citySubtitle),
+    paths: Array.isArray(row.paths) ? (row.paths as unknown as import('@/lib/site-config').SiteContentItem[]) : DEFAULT_SITE_CONFIG.paths,
+    stepsKicker: pick(row.steps_kicker, DEFAULT_SITE_CONFIG.stepsKicker),
+    stepsTitle: pick(row.steps_title, DEFAULT_SITE_CONFIG.stepsTitle),
+    stepsSubtitle: pick(row.steps_subtitle, DEFAULT_SITE_CONFIG.stepsSubtitle),
+    steps: Array.isArray(row.steps) ? (row.steps as unknown as import('@/lib/site-config').SiteContentItem[]) : DEFAULT_SITE_CONFIG.steps,
+    joinKicker: pick(row.join_kicker, DEFAULT_SITE_CONFIG.joinKicker),
+    joinTitle: pick(row.join_title, DEFAULT_SITE_CONFIG.joinTitle),
+    joinText: pick(row.join_text, DEFAULT_SITE_CONFIG.joinText),
+    ctaDiscordLabel: pick(row.cta_discord_label, DEFAULT_SITE_CONFIG.ctaDiscordLabel),
+    ctaConnectLabel: pick(row.cta_connect_label, DEFAULT_SITE_CONFIG.ctaConnectLabel),
+    directConnectLabel: pick(row.direct_connect_label, DEFAULT_SITE_CONFIG.directConnectLabel),
+    factStatusLabel: pick(row.fact_status_label, DEFAULT_SITE_CONFIG.factStatusLabel),
+    factHostLabel: pick(row.fact_host_label, DEFAULT_SITE_CONFIG.factHostLabel),
+    tourKicker: pick(row.tour_kicker, DEFAULT_SITE_CONFIG.tourKicker),
+    tourTitle: pick(row.tour_title, DEFAULT_SITE_CONFIG.tourTitle),
+    tourSubtitle: pick(row.tour_subtitle, DEFAULT_SITE_CONFIG.tourSubtitle),
+    tourItems: Array.isArray(row.tour_items) ? (row.tour_items as unknown as import('@/lib/site-config').SiteContentItem[]) : DEFAULT_SITE_CONFIG.tourItems,
   });
 
   const { error } = await db

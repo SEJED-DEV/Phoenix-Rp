@@ -13,10 +13,10 @@ export async function logEvent(input: LogInput) {
   try {
     const db = createAdminClient();
     if (!db) {
-      console.log("[audit]", JSON.stringify(input));
+      console.warn("[audit] db_not_configured", JSON.stringify({ action: input.action }));
       return;
     }
-    await db.from("audit_logs").insert({
+    const { error } = await db.from("audit_logs").insert({
       discord_id: input.discordId ?? null,
       username: input.username ?? null,
       action: input.action,
@@ -24,6 +24,9 @@ export async function logEvent(input: LogInput) {
       page: input.page ?? "",
       user_agent: input.userAgent ?? "",
     });
+    if (error) {
+      console.error("[audit] insert_failed", error.message, JSON.stringify({ action: input.action }));
+    }
   } catch (err) {
     console.error("[audit] failed", err);
   }

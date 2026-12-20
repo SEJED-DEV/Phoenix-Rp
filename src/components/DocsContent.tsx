@@ -150,8 +150,8 @@ function UserDocs({ site }: { site: SiteConfig }) {
             <a className="docs-link" href="/profile">/profile</a>.
           </li>
           <li className="docs-list-item">
-            <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord stats and logs.
-            The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
+            <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord server stats and activity logs.
+            Logs can be filtered by user/action/category and exported. The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
           </li>
           <li className="docs-list-item">
             <strong>Tour &amp; maintenance.</strong> The “Take the tour” section is a split-screen preview with Discord and connect buttons.

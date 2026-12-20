@@ -17,8 +17,9 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-  const requestedIds = Array.isArray(body.roleIds)
-    ? body.roleIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
+  const rawIds = [body.roleIds, body.ids, body.selectedIds].find(Array.isArray);
+  const requestedIds = Array.isArray(rawIds)
+    ? rawIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
     : [];
 
   let roles = mapDiscordRoles(body.roles).filter((role) => !isProtectedRoleName(role.name));
@@ -31,13 +32,14 @@ export async function POST(request: Request) {
     }
     const selected = new Set(requestedIds);
     roles = discord.roles.filter((role) => selected.has(role.id) && !isProtectedRoleName(role.name));
-  }
-
-  if (!roles.length) {
-    return NextResponse.json(
-      { error: requestedIds.length ? "selected_roles_not_found" : "no_roles_selected" },
-      { status: 400 }
-    );
+    if (!roles.length) {
+      return NextResponse.json(
+        { error: "selected_roles_not_found", requested: requestedIds.length, available: discord.roles.length },
+        { status: 400 }
+      );
+    }
+  } else if (!roles.length) {
+    return NextResponse.json({ error: "no_roles_selected" }, { status: 400 });
   }
 
   const { data: existing, error: lookupError } = await db.from("staff_roles").select("name");

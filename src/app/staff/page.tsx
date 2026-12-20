@@ -58,26 +58,36 @@ export default async function StaffPage() {
             </div>
           </section>
 
-          <section className="cc-stats">
-            <div className="card cc-stat">
-              <div className="cc-stat-label">Discord members</div>
-              <div className="cc-stat-value">{discord.available ? discord.members.toLocaleString() : "—"}</div>
-              <div className="cc-stat-note">{discord.name}</div>
+          <section className="card cc-panel">
+            <div className="cc-panel-head">
+              <div>
+                <p className="section-kicker">Discord</p>
+                <h2 className="card-title" style={{ marginTop: 8 }}>Server overview</h2>
+                <p className="panel-muted" style={{ marginTop: 6 }}>{discord.available ? `${discord.name} live stats` : "Discord stats unavailable. Add bot token and guild ID on the server."}</p>
+              </div>
+              <span className={`cc-status-pill ${discord.available ? "is-ok" : ""}`}>{discord.available ? "Connected" : "Unavailable"}</span>
             </div>
-            <div className="card cc-stat">
-              <div className="cc-stat-label">Online now</div>
-              <div className="cc-stat-value">{discord.available ? discord.online.toLocaleString() : "—"}</div>
-              <div className="cc-stat-note">Live presence</div>
-            </div>
-            <div className="card cc-stat">
-              <div className="cc-stat-label">Discord roles</div>
-              <div className="cc-stat-value">{discord.available ? discord.roles.toLocaleString() : "—"}</div>
-              <div className="cc-stat-note">Server roles</div>
-            </div>
-            <div className="card cc-stat">
-              <div className="cc-stat-label">Boosts</div>
-              <div className="cc-stat-value">{discord.available ? discord.boosts.toLocaleString() : "—"}</div>
-              <div className="cc-stat-note">Tier {discord.boostTier}</div>
+            <div className="cc-stats cc-stats-boxed">
+              <div className="cc-stat cc-stat-box">
+                <div className="cc-stat-label">Discord members</div>
+                <div className="cc-stat-value">{discord.available ? discord.members.toLocaleString() : "-"}</div>
+                <div className="cc-stat-note">{discord.name}</div>
+              </div>
+              <div className="cc-stat cc-stat-box">
+                <div className="cc-stat-label">Online now</div>
+                <div className="cc-stat-value">{discord.available ? discord.online.toLocaleString() : "-"}</div>
+                <div className="cc-stat-note">Live presence</div>
+              </div>
+              <div className="cc-stat cc-stat-box">
+                <div className="cc-stat-label">Discord roles</div>
+                <div className="cc-stat-value">{discord.available ? discord.roles.toLocaleString() : "-"}</div>
+                <div className="cc-stat-note">Server roles</div>
+              </div>
+              <div className="cc-stat cc-stat-box">
+                <div className="cc-stat-label">Boosts</div>
+                <div className="cc-stat-value">{discord.available ? discord.boosts.toLocaleString() : "-"}</div>
+                <div className="cc-stat-note">Tier {discord.boostTier}</div>
+              </div>
             </div>
           </section>
 
@@ -86,14 +96,14 @@ export default async function StaffPage() {
               <p className="section-kicker">Manage</p>
               <h2 className="card-title" style={{ marginTop: 8 }}>Control modules</h2>
               <div className="cc-module-grid">
-                <Link className="cc-module" href="/staff/logs">
+                <Link className="cc-module cc-stat-box" href="/staff/logs">
                   <div className="cc-module-icon"><RoleIcon name="bolt" size={18} /></div>
                   <div>
                     <div className="cc-module-title">Activity logs</div>
                     <div className="panel-muted">Search and filter every recorded action. {logCount ? `${logCount.toLocaleString()} total.` : "No logs yet."}</div>
                   </div>
                 </Link>
-                <div className="cc-module cc-module-static">
+                <div className="cc-module cc-module-static cc-stat-box">
                   <div className="cc-module-icon"><RoleIcon name="shield" size={18} /></div>
                   <div>
                     <div className="cc-module-title">Discord status</div>
@@ -106,7 +116,7 @@ export default async function StaffPage() {
             <section className="card cc-panel">
               <p className="section-kicker">Identity</p>
               <h2 className="card-title" style={{ marginTop: 8 }}>Your roles</h2>
-              <div className="perm-chips" style={{ marginTop: 12 }}>
+              <div className="perm-chips cc-stat-box" style={{ marginTop: 12, padding: 14 }}>
                 {(access?.roles ?? []).map((r) => (
                   <span className="perm-chip role-chip" key={r.id} style={{ borderColor: `color-mix(in srgb, ${r.color || '#8aa0b8'} 45%, transparent)`, color: "var(--ink)" }}>
                     <span className="role-chip-icon" style={{ color: r.color || "#8aa0b8" }}><RoleIcon name={r.icon || "user"} size={13} /></span>

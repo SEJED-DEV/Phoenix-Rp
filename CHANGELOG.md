@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20
+
+- Fixed audit logging on the server by granting `service_role` access to `audit_logs`/`push_subscriptions` (migration added) and by surfacing insert/config errors in the audit logger. New actions now record again.
+- Improved staff logs with per-user filters/chips and clearer export/refresh flow; logs remain stored per event with Discord user identity where available.
+- Refreshed staff panel/settings UI: Discord stats shown as their own boxed overview, settings hub/subpages polished, and Site Customise sections now use dropdowns with previews and per-section save buttons.
+- Hardened Discord role import request handling (accepts selected role IDs, clearer errors) and kept role import owner-only.
+
 ## 2026-12-19
 
 - Added owner-controlled maintenance mode with custom title/message/ETA, safe defaults, and a `SITE_MAINTENANCE=1|0` server override. Locked owner and settings managers can still browse while maintenance is on.

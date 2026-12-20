@@ -39,9 +39,23 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
   const [expanded, setExpanded] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [selectedUser, setSelectedUser] = useState<string>("all");
 
   const users = useMemo(() => Array.from(new Set(rows.map((row) => row.discord_id).filter(Boolean))) as string[], [rows]);
   const visible = useMemo(() => filterLogRows(rows, filters), [rows, filters]);
+  const perUser = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; count: number; last: string }>();
+    for (const row of rows) {
+      const id = row.discord_id || "system";
+      const cur = map.get(id) ?? { id, name: row.username || (row.discord_id ? row.discord_id : "System / anonymous"), count: 0, last: row.created_at };
+      cur.count += 1;
+      if (!cur.name && row.username) cur.name = row.username;
+      if (row.created_at > cur.last) cur.last = row.created_at;
+      map.set(id, cur);
+    }
+    return Array.from(map.values()).sort((a, b) => b.count - a.count);
+  }, [rows]);
+  const userVisible = useMemo(() => selectedUser === "all" ? visible : visible.filter((r) => (r.discord_id || "system") === selectedUser), [visible, selectedUser]);
 
   function update<K extends keyof LogFilters>(key: K, value: LogFilters[K]) {
     setFilters((current) => ({ ...current, [key]: value }));
@@ -66,12 +80,12 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
   }
 
   function download(format: "csv" | "json") {
-    void clientLog("staff.logs.export", { format, count: visible.length });
+    void clientLog("staff.logs.export", { format, count: userVisible.length });
     const blob = format === "json"
-      ? new Blob([JSON.stringify(visible, null, 2)], { type: "application/json" })
+      ? new Blob([JSON.stringify(userVisible, null, 2)], { type: "application/json" })
       : new Blob([
         ["id", "created_at", "category", "action", "user", "discord_id", "page", "user_agent", "details"].join(",") + "\n" +
-        visible.map((row) => [
+        userVisible.map((row) => [
           csvValue(row.id), csvValue(row.created_at), csvValue(categoryForAction(row.action)), csvValue(row.action),
           csvValue(row.username), csvValue(row.discord_id), csvValue(row.page), csvValue(row.user_agent), csvValue(row.details),
         ].join(",")).join("\n"),
@@ -94,12 +108,12 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
           <div>
             <p className="section-kicker">Audit</p>
             <h2 className="card-title" style={{ marginTop: 8 }}>All activity logs</h2>
-            <p className="panel-muted">{visible.length} shown of {total} loaded · {Object.keys(counts.categories).length} categories · {Object.keys(counts.actions).length} log types</p>
+            <p className="panel-muted">{userVisible.length} shown of {total} loaded · {Object.keys(counts.categories).length} categories · {Object.keys(counts.actions).length} log types</p>
           </div>
           <div className="logs-toolbar-actions">
             <button type="button" className="btn btn-ghost btn-small" onClick={() => void refresh()} disabled={busy}>{busy ? "Refreshing..." : "Refresh"}</button>
-            <button type="button" className="btn btn-ghost btn-small" onClick={() => download("csv")} disabled={!visible.length}>CSV</button>
-            <button type="button" className="btn btn-ghost btn-small" onClick={() => download("json")} disabled={!visible.length}>JSON</button>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => download("csv")} disabled={!userVisible.length}>CSV</button>
+            <button type="button" className="btn btn-ghost btn-small" onClick={() => download("json")} disabled={!userVisible.length}>JSON</button>
           </div>
         </div>
 
@@ -109,6 +123,22 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
               <span>{action}</span><strong>{count}</strong>
             </button>
           ))}
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          <p className="section-kicker">Per user</p>
+          <div className="logs-user-grid" style={{ marginTop: 10 }}>
+            <button type="button" className={`logs-user-chip ${selectedUser === "all" ? "is-active" : ""}`} onClick={() => setSelectedUser("all")}>
+              <span>All users</span><strong>{rows.length}</strong>
+            </button>
+            {perUser.slice(0, 12).map((u) => (
+              <button type="button" key={u.id} className={`logs-user-chip ${selectedUser === u.id ? "is-active" : ""}`} onClick={() => { setSelectedUser(u.id); update("user", u.id === "system" ? "all" : u.id); }}>
+                <span className="logs-user-name">{u.name}</span>
+                <span className="logs-user-meta">{u.id === "system" ? "no discord id" : u.id}</span>
+                <strong>{u.count}</strong>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="logs-filters">
@@ -171,10 +201,10 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
               </tr>
             </thead>
             <tbody>
-              {visible.map((row) => (
+              {userVisible.map((row) => (
                 <FragmentRow key={row.id} row={row} expanded={expanded === row.id} onToggle={() => { const next = expanded === row.id ? null : row.id; setExpanded(next); void clientLog("staff.logs.row.expand", { id: row.id, open: !!next }); }} />
               ))}
-              {!visible.length ? <tr><td colSpan={6} className="logs-empty">No logs match these filters.</td></tr> : null}
+              {!userVisible.length ? <tr><td colSpan={6} className="logs-empty">No logs match these filters.</td></tr> : null}
             </tbody>
           </table>
         </div>

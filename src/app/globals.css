@@ -1639,3 +1639,31 @@ main[id] {
 .settings-list-row { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap:10px; align-items:end; }
 .settings-list-row .btn { height:44px; }
 @media (max-width: 900px) { .settings-grid, .settings-row, .settings-list-row { grid-template-columns:1fr; } }
+
+/* Site customise dropdown sections */
+.sc-sections { display:flex; flex-direction:column; gap:16px; }
+.sc-section { padding: 0; overflow: hidden; }
+.sc-section-head { width:100%; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:22px; background:transparent; border:0; color:inherit; text-align:left; cursor:pointer; }
+.sc-section-head:hover { background: color-mix(in srgb, var(--ink) 2%, transparent); }
+.sc-section-chevron { width:32px; height:32px; border-radius:10px; display:grid; place-items:center; border:1px solid var(--line); color:var(--ink-muted); font-size:18px; flex:0 0 auto; }
+.sc-preview { padding: 0 22px 18px; display:flex; flex-direction:column; gap:8px; border-top: 1px solid var(--line); margin: 0 0 0; padding-top: 14px; }
+.sc-preview-row { display:flex; gap:12px; align-items:flex-start; font-size:13px; }
+.sc-preview-label { min-width: 90px; color: var(--ink-muted); flex:0 0 auto; }
+.sc-preview-value { color: var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sc-section-body { padding: 0 22px 22px; border-top: 1px solid var(--line); }
+
+/* Staff stat boxes */
+.cc-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+.cc-status-pill { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid var(--line); background: color-mix(in srgb, var(--ink) 3%, transparent); color: var(--ink-muted); font-size:12px; font-weight:600; }
+.cc-status-pill.is-ok { color: #7ee2a0; border-color: color-mix(in srgb, #7ee2a0 25%, transparent); background: color-mix(in srgb, #7ee2a0 8%, transparent); }
+.cc-stats-boxed { margin-top: 4px; }
+.cc-stat-box { border:1px solid var(--line); border-radius:16px; background: color-mix(in srgb, var(--ink) 2%, transparent); }
+
+/* Logs per-user */
+.logs-user-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:10px; }
+.logs-user-chip { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px 14px; border-radius:14px; border:1px solid var(--line); background: color-mix(in srgb, var(--ink) 2%, transparent); color:inherit; cursor:pointer; text-align:left; }
+.logs-user-chip:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.logs-user-chip.is-active { border-color: color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.logs-user-name { font-size:13px; font-weight:600; color:var(--ink); }
+.logs-user-meta { font-size:11px; color:var(--ink-muted); word-break:break-all; }
+.logs-user-chip strong { margin-top:2px; font-size:18px; color:var(--ink); }
