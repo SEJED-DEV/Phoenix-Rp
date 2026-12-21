@@ -82,7 +82,7 @@ Then copy local API URL + anon key into `.env.local`. Migrations in `supabase/mi
 
 1. Create a Supabase project.
 2. Put project URL + anon key in `.env.local`.
-3. Run `supabase/schema.sql` (or apply migration) in Supabase SQL editor.
+3. Run `supabase/schema.sql` (or apply migration) in Supabase SQL editor. For an existing project, also apply the `service_role` grants migration so server-side owner settings and audit writes can access app tables.
 
 ## Site settings
 

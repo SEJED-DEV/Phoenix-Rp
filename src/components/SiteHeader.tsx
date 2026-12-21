@@ -65,7 +65,7 @@ export function SiteHeader() {
                 {item.label}
               </Link>
             ))}
-            {user?.isStaff ? <Link className="nav-link" href="/staff">Staff</Link> : null}
+            {user?.isStaff ? <Link className="nav-link" href="/staff" onClick={() => void clientLog("nav.click", { target: "/staff", area: "header" })}>Staff</Link> : null}
           </nav>
 
           <div className="header-actions">
@@ -101,6 +101,11 @@ export function SiteHeader() {
                       {user.isStaff ? (
                         <Link role="menuitem" className="login-dropdown-item" href="/staff" onClick={() => { void clientLog("nav.click", { target: "staff", area: "header" }); setOpen(false); }}>
                           <ShieldIcon /><span>Staff Panel</span>
+                        </Link>
+                      ) : null}
+                      {user.isOwner ? (
+                        <Link role="menuitem" className="login-dropdown-item" href="/staff/settings" onClick={() => { void clientLog("nav.click", { target: "staff_settings", area: "header" }); setOpen(false); }}>
+                          <ShieldIcon /><span>Owner Settings</span>
                         </Link>
                       ) : null}
                       <a role="menuitem" className="login-dropdown-item" href="/api/auth/logout" onClick={() => { void clientLog("auth.logout.click", { area: "header" }); setOpen(false); }}>

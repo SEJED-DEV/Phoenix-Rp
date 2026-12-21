@@ -12,13 +12,13 @@ describe("categoryForAction", () => {
     expect(categoryForAction("auth.login.success")).toBe("auth");
     expect(categoryForAction("push.test.sent")).toBe("push");
     expect(categoryForAction("staff.role.create")).toBe("staff");
-    expect(categoryForAction("header.account.toggle")).toBe("ui");
+    expect(categoryForAction("header.account.toggle")).toBe("header");
   });
 });
 
 describe("filterLogRows", () => {
   it("filters by search text and category", () => {
-    expect(filterLogRows(rows, { q: "login", category: "auth", action: "all", user: "all", from: "", to: "" })).toHaveLength(1);
+    expect(filterLogRows(rows, { q: "login", category: "auth", action: "all", user: "all", from: "", to: "", sort: "newest" })).toHaveLength(1);
   });
 
   it("filters by date range and action", () => {
@@ -29,11 +29,12 @@ describe("filterLogRows", () => {
       user: "all",
       from: "2026-12-18T00:01:00Z",
       to: "2026-12-18T00:02:00Z",
+      sort: "newest",
     })).toHaveLength(1);
   });
 
   it("sorts newest first by default", () => {
-    const sorted = filterLogRows(rows, { q: "", category: "all", action: "all", user: "all", from: "", to: "" });
+    const sorted = filterLogRows(rows, { q: "", category: "all", action: "all", user: "all", from: "", to: "", sort: "newest" });
     expect(sorted[0].id).toBe("3");
   });
 });

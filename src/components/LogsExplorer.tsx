@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { clientLog } from "@/lib/client-log";
-import { categoryForAction, filterLogRows, type LogFilters, type LogRow } from "@/lib/logs";
+import { categoryForAction, filterLogRows, labelForAction, summarizeDetails, type LogFilters, type LogRow } from "@/lib/logs";
 
 export { categoryForAction, filterLogRows };
 export type { LogFilters, LogRow };
@@ -120,7 +120,11 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
         <div className="logs-summary">
           {topActions.map(([action, count]) => (
             <button type="button" key={action} className="logs-summary-chip" onClick={() => { update("action", action); void clientLog("staff.logs.filter.action", { action }); }}>
-              <span>{action}</span><strong>{count}</strong>
+              <span className="logs-summary-chip-main">
+                <span className="logs-summary-label">{labelForAction(action)}</span>
+                <span className="logs-summary-raw">{action}</span>
+              </span>
+              <strong>{count}</strong>
             </button>
           ))}
         </div>
@@ -219,9 +223,16 @@ function FragmentRow({ row, expanded, onToggle }: { row: LogRow; expanded: boole
     <>
       <tr className="logs-row">
         <td>{new Date(row.created_at).toLocaleString()}</td>
-        <td><span className="logs-action">{row.action}</span></td>
+        <td>
+          <div className="logs-action">{labelForAction(row.action)}</div>
+          <div className="logs-action-raw">{row.action}</div>
+          {summarizeDetails(row.details) ? <div className="logs-action-summary">{summarizeDetails(row.details)}</div> : null}
+        </td>
         <td><span className="logs-category">{categoryForAction(row.action)}</span></td>
-        <td>{row.username || row.discord_id || "System"}</td>
+        <td>
+          <div className="logs-user-main">{row.username || (row.discord_id ? "Discord member" : "System")}</div>
+          <div className="logs-user-sub">{row.discord_id || "No Discord ID"}</div>
+        </td>
         <td>{row.page || "—"}</td>
         <td><button type="button" className="btn btn-ghost btn-small" onClick={onToggle} aria-expanded={expanded}>{expanded ? "Hide" : "Details"}</button></td>
       </tr>

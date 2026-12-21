@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21
+
+- Made staff logs easier to scan with friendly action labels, per-user chips/filters, and exports that follow the active filters. Audit events are still stored individually with Discord identity when available.
+- Added owner-only settings links to the desktop login dropdown and mobile account menu, and gave the fallback Owner role all five app permissions.
+- Added an idempotent `service_role` grants migration for site settings, staff roles, profiles, notifications, push subscriptions, and audit logs. Existing Supabase projects need it for owner settings saves and audit writes.
+- Polished the staff settings hub and clarified Site Customise save and Discord role import error messages.
+
 ## 2026-12-20
 
 - Fixed audit logging on the server by granting `service_role` access to `audit_logs`/`push_subscriptions` (migration added) and by surfacing insert/config errors in the audit logger. New actions now record again.

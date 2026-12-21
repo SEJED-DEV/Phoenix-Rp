@@ -1667,3 +1667,23 @@ main[id] {
 .logs-user-name { font-size:13px; font-weight:600; color:var(--ink); }
 .logs-user-meta { font-size:11px; color:var(--ink-muted); word-break:break-all; }
 .logs-user-chip strong { margin-top:2px; font-size:18px; color:var(--ink); }
+
+.logs-action { font-weight: 600; color: var(--ink); }
+.logs-action-raw { margin-top: 4px; font-size: 11px; color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+.logs-action-summary { margin-top: 6px; font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
+.logs-user-main { font-weight: 500; color: var(--ink); }
+.logs-user-sub { margin-top: 4px; font-size: 11px; color: var(--ink-muted); word-break: break-all; }
+
+/* Staff/settings polish */
+.cc-hero { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; flex-wrap:wrap; padding: 24px; border:1px solid var(--line); border-radius: 24px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), color-mix(in srgb, var(--ink) 2%, transparent)); }
+.cc-module { transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+.cc-module:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--accent) 28%, var(--line)); }
+.cc-panel { border-radius: 20px; }
+.settings-hub-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+.settings-hub-card { display:block; padding:22px; border:1px solid var(--line); border-radius:20px; background: color-mix(in srgb, var(--ink) 2%, transparent); text-decoration:none; color:inherit; transition: transform .16s ease, border-color .16s ease, background .16s ease; }
+.settings-hub-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.settings-hub-card .btn { pointer-events:none; }
+.logs-summary-chip { align-items:flex-start; text-align:left; }
+.logs-summary-chip-main { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.logs-summary-label { font-size:12px; font-weight:600; color:var(--ink); }
+.logs-summary-raw { font-size:10px; color:var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break:break-word; }

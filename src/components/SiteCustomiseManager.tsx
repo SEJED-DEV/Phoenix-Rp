@@ -141,7 +141,12 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
     try {
       const response = await fetch("/api/staff/site-customization", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payloadFor(key)) });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
-      setMessage(response.ok ? "Saved." : data.error || "Could not save.");
+      const errMap: Record<string,string> = {
+        db_not_configured: "Database not configured on the server.",
+        not_found: "You do not have access to save this.",
+      };
+      const err = data.error ? (errMap[data.error] || data.error) : "Could not save.";
+      setMessage(response.ok ? "Saved." : err);
       setMessageKey(key);
     } catch {
       setMessage("Could not save."); setMessageKey(key);

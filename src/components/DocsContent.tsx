@@ -146,12 +146,12 @@ function UserDocs({ site }: { site: SiteConfig }) {
           </li>
           <li className="docs-list-item">
             <strong>Account &amp; notifications.</strong> After Discord sign-in, your profile photo opens a menu
-            (Profile, Staff Panel for staff, Logout). The bell shows notifications. Push notification settings live on{" "}
+            (Profile, Staff Panel for staff, Owner Settings for the owner, Logout). The bell shows notifications. Push notification settings live on{" "}
             <a className="docs-link" href="/profile">/profile</a>.
           </li>
           <li className="docs-list-item">
             <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord server stats and activity logs.
-            Logs can be filtered by user/action/category and exported. The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
+            Logs use friendly action labels and per-user chips; the active filters also control CSV/JSON exports. The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
           </li>
           <li className="docs-list-item">
             <strong>Tour &amp; maintenance.</strong> The “Take the tour” section is a split-screen preview with Discord and connect buttons.
@@ -311,7 +311,7 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           <code className="docs-code">site_settings</code> table and is read on the server for
           metadata, header/footer, hero media, specs, and all landing-page copy.
         </p>
-        <p className="docs-text">Run <code className="docs-code">supabase/schema.sql</code> for a fresh project (or the migrations in <code className="docs-code">supabase/migrations/</code>) in the Supabase SQL editor:</p>
+        <p className="docs-text">Run <code className="docs-code">supabase/schema.sql</code> for a fresh project (or the migrations in <code className="docs-code">supabase/migrations/</code>) in the Supabase SQL editor. Existing projects also need the <code className="docs-code">service_role</code> grants migration before owner settings saves and audit writes can reach app tables:</p>
         <pre className="docs-pre"><code>{`create table public.theme_preferences (
   visitor_id text primary key,
   theme text not null check (theme in ('phoenix','light','dark','system')),

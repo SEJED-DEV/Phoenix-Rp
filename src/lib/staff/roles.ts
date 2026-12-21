@@ -65,7 +65,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
       description: "Locked owner",
       locked: true,
       is_system: true,
-      permissions: ["panel.access", "roles.manage"],
+      permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage"],
     },
     {
       id: "admin-default",

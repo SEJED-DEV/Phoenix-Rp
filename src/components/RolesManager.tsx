@@ -76,11 +76,12 @@ export function RolesManager({
       if (!res.ok) {
         const errors: Record<string, string> = {
           no_roles_selected: "Select at least one Discord role to import.",
-          selected_roles_not_found: "Selected Discord roles were not found. Refresh and try again.",
-          discord_not_configured: "Discord bot is not configured on the server.",
-          discord_request_failed: "Discord role fetch failed. Check bot/guild connection.",
+          selected_roles_not_found: "Selected Discord roles were not found on the Discord server (they may be managed/integration roles, or already filtered). Refresh and try again.",
+          discord_not_configured: "Discord bot is not configured on the server (missing token/guild ID).",
+          discord_request_failed: "Discord role fetch failed. Check bot token/guild ID and bot access.",
         };
-        setMsg(errors[data.error || ""] || data.error || "Could not import Discord roles.");
+        const detail = typeof (data as { requested?: unknown }).requested === "number" ? ` (selected: ${(data as { requested?: number }).requested}, available: ${(data as { available?: number }).available ?? "?"})` : "";
+        setMsg((errors[data.error || ""] || data.error || "Could not import Discord roles.") + detail);
         return;
       }
       setMsg(`Imported ${data.imported ?? 0} role(s), skipped ${data.skipped ?? 0}.`);

@@ -1,5 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
+import { LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
 
 export async function GET() {
   const session = await getSession();
@@ -14,6 +15,7 @@ export async function GET() {
       roles: access.roles.map((r) => ({ id: r.id, name: r.name, color: r.color })),
       permissions: access.permissions,
       isStaff: access.isStaff,
+      isOwner: session.userId === LOCKED_OWNER_DISCORD_ID,
     },
   });
 }

@@ -9,6 +9,7 @@ export type AuthUser = {
   roles?: { id: string; name: string; color: string }[];
   permissions?: string[];
   isStaff?: boolean;
+  isOwner?: boolean;
 };
 
 type AuthState =
