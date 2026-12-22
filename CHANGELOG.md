@@ -1,3 +1,9 @@
+## 2026-12-22 — Error Center quiet-period resolution
+
+- Unresolved incidents are automatically marked resolved once 48 hours pass without another occurrence, based on `last_seen_at`; the sweep runs when the owner opens or refreshes the Errors Center.
+- Every automatic closure stores and displays a note explaining that the incident went quiet and that inactivity does not prove the underlying cause was fixed. A later recurrence is recorded as a new incident.
+- Added migration `20261222001300_error_incident_resolution_note.sql` for the resolution-note field.
+
 ## 2026-12-22 — Member role provisioning
 
 - Staff can assign a Phoenix website role to a member already present in the saved Discord directory even if that member has never completed Phoenix OAuth login.
