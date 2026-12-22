@@ -123,7 +123,6 @@ export type DiscordRoleMember = {
   username: string;
   displayName: string;
   avatar: string;
-  roleIds?: string[];
 };
 
 export type DiscordGuildMember = {
@@ -131,6 +130,7 @@ export type DiscordGuildMember = {
   username: string;
   displayName: string;
   avatar: string;
+  roleIds: string[];
 };
 
 function wait(ms: number) {
