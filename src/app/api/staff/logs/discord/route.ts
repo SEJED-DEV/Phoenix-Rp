@@ -4,7 +4,6 @@ import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { discordApiFetch } from "@/lib/discord-roles";
 
-const GUILD_ID = "1537457377689866431";
 const SOURCES = {
   discord: [
     { id: "1537457796755493065", name: "all-logs" },
@@ -47,12 +46,8 @@ export async function GET(request: Request) {
   if (!channel) return NextResponse.json({ error: "invalid_channel" }, { status: 400 });
 
   const token = process.env.DISCORD_BOT_TOKEN?.trim();
-  const configuredGuild = process.env.DISCORD_GUILD_ID?.trim();
   if (!token) {
     return NextResponse.json({ error: "discord_bot_token_missing" }, { status: 503 });
-  }
-  if (configuredGuild && configuredGuild !== GUILD_ID) {
-    return NextResponse.json({ error: "discord_guild_mismatch" }, { status: 503 });
   }
 
   const before = url.searchParams.get("before");
