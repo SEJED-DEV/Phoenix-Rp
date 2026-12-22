@@ -1,5 +1,7 @@
 ## 2026-12-22 — Discord member-sync rebuild
 
+- Fixed a PL/pgSQL name collision in the atomic page function by renaming its local role iterator to `v_role_id`; this prevents it from conflicting with the `staff_user_roles.role_id` column in the upsert conflict target.
+
 - Replaced the per-page sequence of independent snapshot, role-history, and role-assignment writes with the service-role-only `apply_discord_member_page` PostgreSQL transaction.
 - Each Discord page now commits member identity/snapshot updates, detected role-history events, and Discord-sourced Phoenix role assignments atomically. A failed operation rolls back the whole page; retrying a page is safe.
 - Manual role assignments are preserved. Only assignments sourced from Discord are reconciled against the member's current mapped Discord roles.
