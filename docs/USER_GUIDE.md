@@ -29,11 +29,19 @@ Your choice is saved automatically. It is also stored on the server side (by a r
 - The home hero plays a short silent background video; if autoplay is blocked, it retries after your first interaction and a still image shows instead.
 - On a computer, right-click anywhere to open a quick menu: Home, The city, Docs, Discord, copy the connect code, or jump back to the top. Right-clicking inside a text field keeps the normal browser menu.
 - The scrollbar follows your chosen theme.
+- Moving between pages has a subtle fade/blur animation that keeps the navigation still. If your device asks for reduced motion, the animation is off.
+
+## Applying to the community
+
+- Start at `/apply` and choose the Whitelist application (`/apply/whitelist`). You need to sign in with Discord; staff may also require an eligible Discord role.
+- The Season III character application has 12 questions (English and Arabic) scored against a 100-point rubric. You can have only one pending application per form.
+- Staff review decisions (approve or deny) are final. You may reapply once your previous application has been reviewed. Approval does not automatically assign a Discord role or send a DM/announcement.
 
 ## Pages
 
-- `/` — main landing page.
-- `/docs` — this documentation (User guide / Developer docs toggle).
+- `/` - main landing page.
+- `/apply` - Apply Center hub, linking to `/apply/whitelist`.
+- `/docs` - this documentation (User guide / Developer docs toggle).
 - `/privacy` — privacy policy.
 - `/terms` — terms of service.
 - `/changelog` — what changed on the site.
