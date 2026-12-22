@@ -65,6 +65,23 @@ Application review is enforced in both the UI and the server endpoint:
 
 When adding application decisions, preserve these checks in the API route. Never rely only on disabled buttons or client-side score calculations.
 
+## Discord role and member directory synchronization
+
+The Discord directory is maintained by `src/lib/discord-role-sync.ts`. It imports supported guild roles, maps Discord role IDs to Phoenix site roles, scans member pages sequentially, stores member snapshots, and reconciles automatic Phoenix role assignments without deleting manually assigned roles.
+
+- Owners can trigger a full scan from **Staff → Settings → Manage Site Roles**.
+- The internal `PUT /api/internal/discord-role-sync` endpoint is protected by the server-only `PHOENIX_DISCORD_SYNC_SECRET` and is called by the installed daily scheduler.
+- The database lease in `discord_role_sync_state` is the global lock. Manual member scans and role sync share the lock so different staff users cannot launch overlapping scans.
+- The scheduler checks for a completed scan within the previous 24 hours. A manual owner scan can force a new scan, but cannot bypass an active lock.
+- Discord API requests must use the shared retry/rate-limit handling. Do not replace paginated scans with unbounded parallel requests.
+- `discord_role_sync_exclusions` records imported roles that an administrator deliberately deleted, preventing the daily importer from recreating them until the owner imports all roles again.
+- Member role events are append-only history. A restoration is recorded as a new event; it must not rewrite old events. Discord audit-log actor/reason fields may be shown only when the bot can verify them.
+- A departed member loses automatic Discord-derived site roles, while manually assigned Phoenix roles remain intact.
+
+Migration `20261222000600_discord_member_directory` creates the member directory and event history. Migration `20261222000700_discord_role_sync_scheduler` creates the global lease and import exclusions. Apply both before using the sync feature. The production updater applies pending migrations before building the app.
+
+The daily task installer is `scripts/install-discord-role-sync-timer.sh`. It installs a **data synchronization timer only**; it is not an application deployment timer. GitHub pushes must never automatically deploy or restart production. Every application release still requires explicit owner approval in the Update Center.
+
 ## Quality checks
 
 ```bash
