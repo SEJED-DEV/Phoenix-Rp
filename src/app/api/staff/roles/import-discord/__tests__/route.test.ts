@@ -7,8 +7,11 @@ const mocks = vi.hoisted(() => {
   const limit = vi.fn(() => ({ maybeSingle: orderLimitMaybeSingle }));
   const order = vi.fn(() => ({ limit }));
   const selectSort = vi.fn(() => ({ order }));
+  const deleteIn = vi.fn(async () => ({ error: null }));
+  const deleteRows = vi.fn(() => ({ in: deleteIn }));
   const from = vi.fn((table: string) => {
     if (table === "staff_roles") return { select: (cols: string) => cols === "name" ? selectNames() : selectSort(), insert };
+    if (table === "discord_role_sync_exclusions") return { delete: deleteRows };
     return {};
   });
   return {
@@ -18,7 +21,7 @@ const mocks = vi.hoisted(() => {
     createAdminClient: vi.fn(() => ({ from })),
     fetchDiscordRoles: vi.fn(),
     logEvent: vi.fn(async () => undefined),
-    insert, selectNames, orderLimitMaybeSingle,
+    insert, selectNames, orderLimitMaybeSingle, deleteRows, deleteIn,
   };
 });
 
@@ -48,6 +51,7 @@ describe("POST /api/staff/roles/import-discord", () => {
       body: JSON.stringify({ roleIds: ["a", "b"] }),
     }));
     expect(res.status).toBe(200);
+    expect(mocks.deleteIn).toHaveBeenCalledWith("discord_role_id", ["a", "b"]);
     expect(mocks.insert).toHaveBeenCalledWith([
       expect.objectContaining({ name: "High", sort_order: 8 }),
       expect.objectContaining({ name: "Low", sort_order: 9 }),
