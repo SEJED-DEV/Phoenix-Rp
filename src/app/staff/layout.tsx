@@ -1,6 +1,6 @@
 import { StaffWorkspace } from "@/components/StaffWorkspace";
 import { getSession } from "@/lib/auth";
-import { getUserAccess } from "@/lib/staff/access";
+import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 
 export default async function StaffLayout({ children }: { children: React.ReactNode }) {
@@ -13,6 +13,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       canManageApplications={!!access?.permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE)}
       canManageRoles={!!access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)}
       canManageSettings={!!access?.permissions.includes(PERMISSIONS.SETTINGS_MANAGE)}
+      canManageUpdates={isOwner(session?.userId) && !!access?.permissions.includes(PERMISSIONS.UPDATES_MANAGE)}
     >
       {children}
     </StaffWorkspace>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NotificationBell } from "@/components/NotificationBell";
 
 type Props = {
@@ -13,6 +13,7 @@ type Props = {
   canManageApplications: boolean;
   canManageRoles: boolean;
   canManageSettings: boolean;
+  canManageUpdates: boolean;
 };
 
 const primary = [
@@ -20,9 +21,16 @@ const primary = [
   { href: "/staff/logs", label: "Activity logs", icon: "⌁" },
 ];
 
-export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageRoles, canManageSettings }: Props) {
+export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageRoles, canManageSettings, canManageUpdates }: Props) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<{ available: boolean; behind: number; ahead: number; localChangesCount: number } | null>(null);
+  useEffect(() => {
+    let active = true;
+    const check = async () => { try { const response = await fetch("/api/staff/updates", { cache: "no-store" }); if (!response.ok) return; const payload = await response.json(); if (active && payload.status) setUpdateStatus(payload.status); } catch { /* updater checks are non-critical */ } };
+    void check(); const timer = window.setInterval(() => void check(), 120000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
   const active = (href: string, exact = false) => exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
   const navLink = (item: { href: string; label: string; icon: string; exact?: boolean }) => (
     <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`staff-nav-link ${active(item.href, item.exact) ? "is-active" : ""}`}>
@@ -42,6 +50,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
         <div className="staff-sidebar-label">WORKSPACE</div>
         <nav className="staff-nav" aria-label="Staff navigation">
           {primary.map(navLink)}
+          {canManageUpdates ? navLink({ href: "/staff/updates", label: "Application updates", icon: "↻" }) : null}
           {canManageApplications ? <>{navLink({ href: "/staff/applications", label: "Applications", icon: "▤" })}</> : null}
         </nav>
         {canManageRoles || canManageSettings ? <>
@@ -70,6 +79,13 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
             </div>
           </div>
         </header>
+        {updateStatus?.available && (updateStatus.behind > 0 || updateStatus.ahead > 0 || updateStatus.localChangesCount > 0) ? (
+          <section className="staff-update-notice" aria-live="polite">
+            <span className="staff-update-notice-icon">↻</span>
+            <div className="staff-update-notice-copy"><strong>Application update attention required</strong><span>{updateStatus.behind > 0 ? `${updateStatus.behind} commit(s) available on GitHub main. ` : ""}{updateStatus.localChangesCount + updateStatus.ahead > 0 ? `${updateStatus.localChangesCount + updateStatus.ahead} unpublished local change(s) detected on the server.` : ""}</span></div>
+            {canManageUpdates ? <Link href="/staff/updates" className="staff-update-notice-button">Check this out →</Link> : <span className="staff-update-owner-hint">Please notify an owner</span>}
+          </section>
+        ) : null}
         <div className="staff-content">{children}</div>
       </div>
     </div>

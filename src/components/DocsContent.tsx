@@ -6,7 +6,7 @@ import type { SiteConfig } from "@/lib/site-config";
 
 type DocMode = "user" | "dev";
 
-const LAST_UPDATED = "2026-12-21";
+const LAST_UPDATED = "2026-12-22";
 
 export function DocsContent() {
   const [mode, setMode] = useState<DocMode>("user");
@@ -186,6 +186,12 @@ function UserDocs({ site }: { site: SiteConfig }) {
             chosen theme.
           </li>
         </ul>
+      </section>
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">Staff updates</p>
+        <h2 className="docs-heading">Application updates</h2>
+        <p className="docs-text">Staff see a notice when the live application is behind GitHub main or when the production server checkout contains unpublished local changes. The owner can review incoming commit messages and changed files in the owner-only Application Update Center. Automatic updates are blocked while local modifications or local-only commits exist; those changes must be pushed on a feature branch and submitted as a pull request first. A clean update builds the production app and restarts the Phoenix systemd service. If the build or health check fails, the updater attempts to restore the previous commit and rebuild it. For help, contact the team through <a className="docs-link" href="https://discord.gg/pun3PXXDuE" target="_blank" rel="noopener noreferrer">Phoenix RP Discord</a>.</p>
       </section>
 
       <section className="docs-section">
@@ -492,6 +498,12 @@ journalctl -u phoenix-rp.service -f`}</code></pre>
           <code className="docs-code">export const instant = false</code> to allow blocking prerender. The
           <code className="docs-code">src/proxy.ts</code> file (successor of <code className="docs-code">middleware.ts</code>) refreshes the Supabase session.
         </p>
+      </section>
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">Deployment operations</p>
+        <h2 className="docs-heading">Owner Application Update Center</h2>
+        <p className="docs-text"><code className="docs-code">/staff/updates</code> is restricted to the locked owner and <code className="docs-code">updates.manage</code>. Its API fetches <code className="docs-code">origin/main</code> and compares the live checkout SHA, missing/ahead commits, working-tree changes, commit messages, and changed files. The update action rechecks authorization and cleanliness, then queues the fixed <code className="docs-code">scripts/update-production.sh</code> through a separate systemd transient unit. The script refuses non-main, dirty, or non-fast-forward checkouts; fast-forwards main, installs dependencies, builds, restarts <code className="docs-code">phoenix-rp.service</code>, and checks local HTTP health. A failed build/health check attempts to restore the prior commit. This is for the documented self-hosted Linux/systemd deployment, not serverless hosting.</p>
       </section>
 
       <section className="docs-section">
