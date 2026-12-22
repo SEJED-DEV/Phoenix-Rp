@@ -6,6 +6,7 @@ export const PERMISSIONS = {
   MEMBERS_MANAGE: "members.manage",
   SETTINGS_MANAGE: "settings.manage",
   NOTIFICATIONS_MANAGE: "notifications.manage",
+  APPLICATIONS_MANAGE: "applications.manage",
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -22,6 +23,7 @@ export const PERMISSION_LABELS: Record<PermissionKey, string> = {
   "members.manage": "Manage members",
   "settings.manage": "Manage settings",
   "notifications.manage": "Manage notifications",
+  "applications.manage": "Manage applications",
 };
 
 export const ROLE_ICONS = ["crown", "shield", "star", "bolt", "wrench", "user"] as const;

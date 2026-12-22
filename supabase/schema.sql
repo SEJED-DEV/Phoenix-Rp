@@ -238,8 +238,16 @@ on conflict (name) do nothing;
 insert into public.staff_role_permissions (role_id, permission_key)
 select r.id, p.permission_key
 from public.staff_roles r
-cross join (values ('panel.access'),('roles.manage'),('members.manage'),('settings.manage'),('notifications.manage')) as p(permission_key)
+cross join (values ('panel.access'),('roles.manage'),('members.manage'),('settings.manage'),('notifications.manage'),('applications.manage')) as p(permission_key)
 where r.name = 'Owner'
+on conflict do nothing;
+
+-- applications.manage for Whitelister / Head Whitelister (and ensure panel access)
+insert into public.staff_role_permissions (role_id, permission_key)
+select r.id, p.permission_key
+from public.staff_roles r
+cross join (values ('panel.access'),('applications.manage')) as p(permission_key)
+where r.name = 'Whitelister' or r.name ilike '%Head Whitelister%'
 on conflict do nothing;
 
 -- Admin permissions

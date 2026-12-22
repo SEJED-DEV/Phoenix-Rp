@@ -69,7 +69,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
       locked: true,
       is_system: true,
       sort_order: 0,
-      permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage"],
+      permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage", "applications.manage"],
     },
     {
       id: "admin-default",

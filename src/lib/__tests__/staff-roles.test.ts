@@ -10,7 +10,7 @@ describe("staff role defaults", () => {
     expect(roles[0]).toMatchObject({
       icon: "crown",
       locked: true,
-      permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage"],
+      permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage", "applications.manage"],
     });
     expect(roles[1]).toMatchObject({ icon: "shield", permissions: ["panel.access"] });
     expect(roles[2]).toMatchObject({ icon: "user", permissions: [] });
