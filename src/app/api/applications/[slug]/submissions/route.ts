@@ -81,7 +81,7 @@ export async function POST(request: Request, context: Ctx) {
     discordId: session!.userId,
     username: session!.username,
     action: "application.submit",
-    details: { slug: form.slug, formId: form.id },
+    details: { slug: form.slug, formId: form.id, submissionId: result.id },
     page: `/apply/${form.slug}`,
     userAgent: request.headers.get("user-agent") || "",
   });
