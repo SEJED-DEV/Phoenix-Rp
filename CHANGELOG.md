@@ -1,6 +1,7 @@
 ## 2026-12-22 — Member role provisioning
 
 - Staff can assign a Phoenix website role to a member already present in the saved Discord directory even if that member has never completed Phoenix OAuth login.
+- Manual member role assignment/removal now updates the mapped Discord guild role as well as the Phoenix database. The API rejects unlinked roles, reports missing bot permissions or role hierarchy, and attempts a Discord rollback if the database write fails.
 - The role API provisions a minimal profiles row from the saved Discord username/avatar before assigning the role. It does not create an authenticated session or send a welcome notification.
 - Made profiles.last_login_at nullable so provisioned profiles remain distinguishable from accounts that have actually logged in; the normal OAuth callback continues to set it on login.
 - Existing authorization checks, protected-owner handling, staff-management restrictions, and the profile foreign key remain enforced.
