@@ -15,7 +15,7 @@ The page and both staff APIs require **every permission in the current `ALL_PERM
 - Fatal root rendering errors caught by Next.js `global-error.tsx`.
 - Same-origin application API responses returning HTTP 500 or higher.
 
-Each incident records its source, severity, message, stack when available, route, environment, timestamp, occurrence count, and signed-in actor when available. Repeated matching errors within a short interval are grouped by fingerprint.
+Each incident records its source, severity, message, stack when available, route, environment, timestamp, occurrence count, and signed-in actor when available. Repeated matching errors within a short interval are grouped by fingerprint. An unresolved incident is automatically closed after 48 hours without a new occurrence, measured from `last_seen_at`; the Errors Center stores and displays a note clarifying that inactivity is not proof of a fix. The automatic sweep runs whenever the owner opens or refreshes the Errors Center. If the same issue occurs again after closure, it is recorded as a new incident.
 
 ## Errors Center rendering
 
