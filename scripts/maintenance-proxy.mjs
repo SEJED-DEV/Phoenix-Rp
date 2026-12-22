@@ -64,7 +64,13 @@ const server = http.createServer(async (req, res) => {
     port: APP_PORT,
     method: req.method,
     path: req.url,
-    headers: { ...req.headers, host: `${APP_HOST}:${APP_PORT}` },
+    headers: {
+      ...req.headers,
+      host: `${APP_HOST}:${APP_PORT}`,
+      // Preserve the visitor-facing host for same-origin/CSRF checks in Next.js.
+      "x-forwarded-host": req.headers.host || `${APP_HOST}:${APP_PORT}`,
+      "x-forwarded-proto": req.headers["x-forwarded-proto"] || (req.socket.encrypted ? "https" : "http"),
+    },
   }, (response) => {
     res.writeHead(response.statusCode || 502, response.headers);
     response.pipe(res);
