@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 type PhoenixRole = { id: string; name: string; color: string; icon: string | null };
@@ -370,8 +371,9 @@ export function MembersManager() {
                   <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={2} maxLength={500} placeholder="Explain why this role is being assigned or restored…" />
                 </label>
                 {profile.history.length ? (
+                  <>
                   <div className="member-timeline">
-                    {profile.history.map((event) => {
+                    {profile.history.slice(0, 3).map((event) => {
                       const removed = event.action === "removed";
                       const restorable = removed && latestEventIds.get(event.roleId) === event.id && profile.canRestore && !currentRoleIds.has(event.roleId) && profile.liveStatus === "online" && !profile.isProtected
                         && (isSelectedSelf ? profile.canManageSelf : (!profile.isStaff || profile.canManageStaff));
@@ -392,7 +394,9 @@ export function MembersManager() {
                       );
                     })}
                   </div>
-                ) : <p className="member-muted">No role changes have been recorded yet. The first directory scan creates a baseline; later differences and moderator audit entries appear here.</p>}
+                  <Link className="btn btn-secondary btn-small" href={`/staff/logs?user=${encodeURIComponent(profile.discordId)}`}>Check more in activity logs →</Link>
+                  </>
+                ) : <p className="member-muted">No role changes have been recorded yet. The first directory scan creates a baseline; later differences and moderator audit entries appear here. <Link href={`/staff/logs?user=${encodeURIComponent(profile.discordId)}`}>Check this member’s activity logs</Link>.</p>}
               </section>
             </>
           ) : <div className="member-profile-empty"><strong>Profile unavailable</strong><p>Try selecting this member again.</p></div>}
