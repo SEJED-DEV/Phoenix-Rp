@@ -162,8 +162,17 @@ export function syncUpdateNotifications() {
       ]);
       const remoteSha = remoteShaRaw.trim();
       const behind = Number(behindRaw.trim());
+      const db = createAdminClient();
       if (behind > 0 && SHA_PATTERN.test(remoteSha)) {
-        await notifyStaffReleaseAvailable(remoteSha, behind);
+        if (db) await db.from("release_notification_state").update({ resolved_at: new Date().toISOString(), updated_at: new Date().toISOString() }).is("resolved_at", null).neq("release_sha", remoteSha);
+        const job = JSON.parse(await readFile("/var/lib/phoenix-rp-updater/status.json", "utf8").catch(() => "{}"));
+        if (job?.state === "queued" || job?.state === "running") {
+          if (db) await db.from("release_notification_state").update({ resolved_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("release_sha", remoteSha).is("resolved_at", null);
+        } else {
+          await notifyStaffReleaseAvailable(remoteSha, behind);
+        }
+      } else if (db) {
+        await db.from("release_notification_state").update({ resolved_at: new Date().toISOString(), updated_at: new Date().toISOString() }).is("resolved_at", null);
       }
     } catch {
       // Notification discovery is best-effort and must never affect site access.
