@@ -24,7 +24,7 @@ trap 'rollback_after_failure "$?"' ERR
 write_state "running" "Checking the production checkout."
 cd "$APP_DIR"
 [[ -d .git ]] || { write_state "blocked" "Production folder is not a Git checkout."; exit 2; }
-git fetch origin main
+git fetch origin +refs/heads/main:refs/remotes/origin/main
 [[ "$(git branch --show-current)" == "main" ]] || { write_state "blocked" "Production checkout is not on main. No files changed."; exit 3; }
 [[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || { write_state "blocked" "Local server changes detected. Publish them through a pull request first."; exit 4; }
 PREVIOUS_SHA="$(git rev-parse HEAD)"
