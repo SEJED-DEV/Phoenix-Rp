@@ -59,6 +59,10 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 [[ "$healthy" == "1" ]]
+# Refresh the maintenance logo from the newly built app's dynamic uploaded-logo route.
+if curl -fsS --max-time 5 "http://127.0.0.1:$PORT/icon" -o "$STATE_DIR/site-logo"; then
+  curl -fsSI --max-time 5 "http://127.0.0.1:$PORT/icon" | grep -i '^content-type:' | tail -n 1 | sed -E 's/^[^:]+:[[:space:]]*//; s/\r$//' > "$STATE_DIR/site-logo.type"
+fi
 trap - ERR
 write_state "success" "complete" 100 "Phoenix RP is updated, the database is migrated, and the application passed its local health check."
 echo "Phoenix RP production bootstrap completed successfully."
