@@ -16,6 +16,41 @@ This guide explains how to run your own independent copy of the Phoenix RP appli
 
 The application uses Next.js 16, React 19, TypeScript, and Supabase. The included host installer installs Node.js 20 LTS when Node/npm are missing.
 
+
+## 1A. Machine sizing and hosting platform compatibility
+
+### Machine requirements
+
+The following sizing is for the Phoenix RP web application. Supabase storage/compute and media storage are separate unless you deliberately self-host them on the same machine.
+
+| Profile | CPU | RAM | Disk | Intended use |
+| --- | ---: | ---: | ---: | --- |
+| Minimum / evaluation | 1 vCPU | 2 GB | 20 GB SSD | Small test installation; builds may need swap or temporary extra memory |
+| Recommended production | 2 vCPU | 4 GB | 40 GB SSD | Normal production traffic, Next.js builds, staff tools, and scheduled Discord sync |
+| App + self-hosted Supabase on one VPS | 4 vCPU | 8–16 GB | 80 GB+ SSD | Only when the same machine also runs PostgreSQL/Supabase, Docker, backups, and the app |
+
+Use a 64-bit Linux image (Ubuntu 22.04/24.04 or Debian 12/13), a supported Node.js release compatible with the repository's Next.js version, npm, Git, and SSH/sudo access. Prefer SSD/NVMe storage. Leave additional disk capacity for database backups, uploaded media, logs, and deployment rollback files. The application is not intended to be hosted on a low-memory shared PHP-only hosting plan.
+
+The minimum profile is for evaluation, not a performance guarantee. A production build can temporarily use more memory than the running application. If builds are killed by the operating system, upgrade RAM or build in CI and deploy a compatible artifact.
+
+### Supported hosting platforms
+
+Phoenix RP is a full-stack Next.js application, not a static website. It uses server-rendered pages, API route handlers, Discord OAuth, server-side secrets, Supabase access, and a scheduled Discord role-sync task. Choose a platform that can run a persistent Node.js server or container and provide secure environment variables.
+
+| Platform | Compatibility | Notes |
+| --- | --- | --- |
+| Linux VPS / dedicated VM (Hetzner, DigitalOcean, Vultr, OVHcloud, AWS EC2, etc.) | **Best fit / full control** | Runs the documented Node.js + systemd + reverse-proxy setup. Required for the included systemd updater and daily sync timer without redesign. |
+| Railway | Supported with deployment adjustments | Run the app as a long-lived Node.js service/container. Replace the VPS systemd timer/updater with Railway cron/jobs or a separate worker; verify request duration and persistent storage needs. |
+| Render | Supported with deployment adjustments | Use a paid, always-on Node.js web service. Move the daily sync to a Render Cron Job or background worker. Do not use a sleeping free service for production authentication or scheduled work. |
+| Fly.io | Supported with deployment adjustments | Run a Dockerized/Node.js app on a Fly Machine. Replace systemd-specific tasks with Fly Machines, scheduled workflows, or an external scheduler. |
+| Vercel | Possible, but not a drop-in deployment for the complete feature set | Next.js hosting is supported, but the current full Discord directory scan can run for a long time and the included production updater/systemd timer are VPS-specific. Move scans into a background worker/queue and schedule them separately; check the function duration available on your plan before using it. |
+| Netlify / Cloudflare Workers | Adapter-dependent; requires validation and likely changes | These use platform adapters/function runtimes rather than the current long-lived Node.js + systemd model. Test every API route, OAuth callback, Cache Components behavior, and background task before production use. |
+| Static hosting (GitHub Pages, Cloudflare Pages static export, S3 website hosting) | **Not suitable for the full app** | Static export cannot run the app's server routes, OAuth callback, protected staff APIs, database operations, or scheduled sync. |
+
+**Recommended deployment for this repository:** a Linux VPS with 2 vCPU, 4 GB RAM, and 40 GB SSD, plus a managed Supabase project. If you also run Supabase/PostgreSQL on that same VPS, use at least 4 vCPU, 8–16 GB RAM, and 80 GB SSD, and maintain off-machine backups.
+
+The Next.js deployment model reference is [Next.js deployment documentation](https://nextjs.org/docs/app/getting-started/deploying). Platform references: [Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs), [Render](https://render.com/hosting/nextjs), and [Fly.io](https://fly.io/learn/nextjs-hosting/). Provider capabilities and plan limits can change; confirm current limits before choosing a plan.
+
 ## 2. Prepare Supabase
 
 1. Create a new Supabase project, or prepare your own self-hosted Supabase instance.
