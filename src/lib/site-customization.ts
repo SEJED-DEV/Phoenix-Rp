@@ -137,7 +137,7 @@ function normalizeNavLinks(value: unknown, fallback: NavLinkItem[]) {
       const label = pickString(row.label, "", 40);
       const href = safeHref(row.href);
       if (!label || !href) return null;
-      return { label, href, external: row.external === true };
+      return { label, href, external: row.external === true || !href.startsWith("/") };
     })
     .filter((item): item is NavLinkItem => item !== null)
     .slice(0, 8);
@@ -159,7 +159,7 @@ function normalizeContextMenu(value: unknown, fallback: ContextMenuItem[]) {
       const item: ContextMenuItem = {
         id,
         label,
-        external: row.external === true,
+        external: row.external === true || (!!href && !href.startsWith("/")),
       };
       if (href) item.href = href;
       if (action) item.action = action;
