@@ -276,7 +276,7 @@ export function validSiteUrl(value: string): string {
   } catch {
     const fallback = process.env.NEXT_PUBLIC_SITE_URL?.trim();
     if (fallback) {
-      try { return new URL(fallback).toString().replace(/\\/$/, ""); } catch { /* use local development origin */ }
+      try { return new URL(fallback).toString().replace(/\/$/, ""); } catch { /* use local development origin */ }
     }
     return "http://localhost:3000";
   }
