@@ -306,3 +306,17 @@
 .members-footnote { color:var(--ink-faint); font-size:10px; line-height:1.7; }
 @media(max-width:1000px) { .member-card { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .member-controls { grid-column:1/-1; } }
 @media(max-width:600px) { .members-hero { align-items:flex-start; flex-direction:column; } .members-count { justify-items:start; } .members-toolbar { align-items:stretch; flex-direction:column; } .member-card { grid-template-columns:1fr; gap:12px; } .member-controls { grid-column:auto; grid-template-columns:1fr 1fr; } .member-controls select { grid-column:1/-1; } }
+
+
+.discord-role-members { display:grid; gap:12px; margin:18px 0; padding:15px; border:1px solid var(--line); border-radius:13px; background:var(--bg-soft); }
+.discord-role-members-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.discord-role-members-head>div { display:grid; gap:4px; }
+.discord-role-members-head strong { color:var(--ink); font-size:12px; }
+.discord-role-members-head small { color:var(--ink-faint); font-size:9px; }
+.discord-role-member-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:320px; overflow:auto; }
+.discord-role-member-list>div { display:flex; align-items:center; gap:9px; min-width:0; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--bg-elev); }
+.discord-role-member-list img { width:30px; height:30px; flex:0 0 30px; border-radius:50%; }
+.discord-role-member-list span { display:grid; min-width:0; gap:3px; }
+.discord-role-member-list strong { overflow:hidden; color:var(--ink); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+.discord-role-member-list small { overflow:hidden; color:var(--ink-faint); font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
+@media(max-width:650px) { .discord-role-member-list { grid-template-columns:1fr; } }
