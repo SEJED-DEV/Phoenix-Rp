@@ -10,7 +10,9 @@ type Ctx = { params: Promise<{ id: string }> };
 
 type FormRow = {
   id: string; slug: string; title: string; subtitle: string | null; intro_en: string | null; intro_ar: string | null;
-  fields: unknown; active: boolean | null; allowed_discord_role_ids: string[] | null; created_at: string; updated_at: string;
+  fields: unknown; active: boolean | null; allowed_discord_role_ids: string[] | null;
+  excluded_discord_role_ids: string[] | null; required_discord_role_ids: string[] | null;
+  created_at: string; updated_at: string;
 };
 
 function mapForm(row: FormRow): ApplicationForm {
@@ -19,6 +21,8 @@ function mapForm(row: FormRow): ApplicationForm {
     fields: Array.isArray(row.fields) ? (row.fields as ApplicationField[]) : [],
     active: !!row.active,
     allowedDiscordRoleIds: Array.isArray(row.allowed_discord_role_ids) ? row.allowed_discord_role_ids.filter((v): v is string => typeof v === "string") : [],
+    excludedDiscordRoleIds: Array.isArray(row.excluded_discord_role_ids) ? row.excluded_discord_role_ids.filter((v): v is string => typeof v === "string") : [],
+    requiredDiscordRoleIds: Array.isArray(row.required_discord_role_ids) ? row.required_discord_role_ids.filter((v): v is string => typeof v === "string") : [],
     createdAt: row.created_at, updatedAt: row.updated_at,
   };
 }
@@ -34,7 +38,7 @@ export async function PATCH(request: Request, context: Ctx) {
 
   const formRes = await db
     .from("application_forms")
-    .select("id,slug,title,subtitle,intro_en,intro_ar,fields,active,allowed_discord_role_ids,created_at,updated_at")
+    .select("id,slug,title,subtitle,intro_en,intro_ar,fields,active,allowed_discord_role_ids,excluded_discord_role_ids,required_discord_role_ids,created_at,updated_at")
     .eq("id", submission.formId)
     .maybeSingle();
   if (formRes.error || !formRes.data) return NextResponse.json({ error: "not_found" }, { status: 404 });
