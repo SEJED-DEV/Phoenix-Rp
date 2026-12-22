@@ -61,7 +61,7 @@ export function ApplicationReview({ form, submissions, canReview = true, current
   async function submit(status: "approved" | "denied" | "on_hold") {
     if (!selected || !canReview || isOwnApplication) return;
     if (status === "approved" && total < 70) { setError(true); setMessage("A minimum score of 70/100 is required before approval."); return; }
-    if (status === "approved" && isStaffApplication && !fullStaffPermissions) { setError(true); setMessage("Only administrators with full staff permissions can approve a staff member’s application."); return; }
+    if (status === "approved" && isStaffApplication && !fullStaffPermissions) { setError(true); setMessage("Only an administrator with every staff permission can approve a staff member’s application."); return; }
     const sendDiscordDm = window.confirm("Would you like to send the applicant a Discord direct message with this decision? Choose Cancel to continue without a DM.");
     const discordMessage = sendDiscordDm ? window.prompt("Write the Discord message to send to the applicant:", status === "approved" ? "Your application has been approved. Welcome to Phoenix RP!" : status === "denied" ? "Thank you for applying. Unfortunately, your application was not approved." : "Your application is currently on hold. A member of our staff would like to speak with you before making a final decision.") : "";
     if (sendDiscordDm && discordMessage === null) return;
@@ -175,7 +175,7 @@ export function ApplicationReview({ form, submissions, canReview = true, current
                     <span>Review note</span>
                     <textarea className="cc-input cc-textarea" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} rows={3} disabled={!canReview} />
                   </label>
-                  {isOwnApplication ? <p className="cc-msg is-error">You cannot review your own application.</p> : isStaffApplication && !fullStaffPermissions ? <p className="cc-msg is-error">This application belongs to a staff member. Approval is restricted to administrators with full permissions.</p> : total < 70 ? <p className="panel-muted">Approval unlocks at 70/{maxPoints}. Current score: {total}/{maxPoints}.</p> : null}
+                  {isOwnApplication ? <p className="cc-msg is-error">You cannot review your own application.</p> : isStaffApplication && !fullStaffPermissions ? <p className="cc-msg is-error">This application belongs to a staff member. Approval is restricted to administrators with every staff permission.</p> : total < 70 ? <p className="panel-muted">Approval unlocks at 70/{maxPoints}. Current score: {total}/{maxPoints}.</p> : null}
                   {canReview ? <div className="app-admin-actions">
                     <button type="button" className="btn btn-primary" onClick={() => submit("approved")} disabled={busy || !canApproveSelected}>Approve</button>
                     <button type="button" className="btn btn-secondary" onClick={() => submit("denied")} disabled={busy || isOwnApplication}>Deny</button>
