@@ -22,7 +22,7 @@ export const instant = false;
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteConfig();
   const siteUrl = validSiteUrl(site.siteUrl);
-  const icon = "/icon";
+  const icon = `/icon?v=${encodeURIComponent(site.faviconUrl || site.logoUrl || "default")}`;
   return {
     metadataBase: siteUrl,
     title: {
