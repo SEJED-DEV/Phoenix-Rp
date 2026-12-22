@@ -158,7 +158,7 @@ Do not commit `.env.local`. The repository's `.gitignore` excludes it.
 
 ## 6. Install and build the application
 
-The host installer creates the application systemd service and enables automatic GitHub deployments. It does not stop unrelated services. The default application directory is `/opt/phoenix-rp`; the default port is `3010`.
+The host installer creates the application systemd service. Production deployments are owner-approved; the installer does not create an automatic deployment timer. It does not stop unrelated services. The default application directory is `/opt/phoenix-rp`; the default port is `3010`.
 
 Before running the installer, confirm that:
 
@@ -174,7 +174,7 @@ cd /opt/phoenix-rp
 APP_PORT=3010 bash scripts/setup-host.sh
 ```
 
-The installer installs missing base dependencies, installs Node.js 20 LTS if necessary, fetches the `main` branch, installs npm dependencies, runs the production migration check and build, creates/enables `phoenix-rp.service`, checks the local HTTP response, and enables `phoenix-rp-auto-update.timer`.
+The installer installs missing base dependencies, installs Node.js 20 LTS if necessary, fetches the `main` branch, installs npm dependencies, runs the production migration check and build, creates/enables `phoenix-rp.service`, and checks the local HTTP response.
 
 If port 3010 is already occupied by another service, choose a free port:
 
@@ -244,37 +244,24 @@ journalctl -u phoenix-rp.service -n 100 --no-pager
 journalctl -u phoenix-rp.service -f
 ```
 
-### Automatic deployments from GitHub main
+### Owner-approved production deployments
 
-The host installer enables a persistent systemd timer named `phoenix-rp-auto-update.timer`. It checks `origin/main` approximately every two minutes. When new commits are available, it automatically runs the guarded production updater:
+Pushing commits to GitHub `main` never deploys them automatically and never restarts the live application. The owner controls every production release from the owner-only **Staff → Update Center** page.
 
-1. Verify the production checkout is on `main` and can fast-forward safely.
-2. Preserve approved server-only media and binary assets; stop if unpublished application changes or local-only commits are detected.
-3. Install dependencies and apply pending SQL migrations using the protected `/etc/phoenix-rp/update.env` connection.
-4. Build the production application, restart only `phoenix-rp.service`, and verify local HTTP health.
-5. Attempt to restore the previous application commit if the build or health check fails.
+1. Open the Update Center and select **Check GitHub again** to inspect the latest `main` revision.
+2. Review the incoming commit list, changed-file summary, and current production version.
+3. When ready, select **Approve deployment & update production** and confirm the downtime warning.
+4. Only after that explicit approval does the server queue the deployment.
+5. Phoenix RP displays its maintenance screen while it installs dependencies, applies pending migrations, builds the release, restarts only `phoenix-rp.service`, and checks local HTTP health.
+6. Follow the live stages at `/deployment-status/`. If the build or health check fails, the guarded updater attempts to restore the previous application revision.
 
-No SSH session, manual `git pull`, build command, or Update Center button is needed for routine releases. Publishing an approved commit to GitHub `main` is the deployment trigger. The owner Update Center reports whether the timer is active and displays the current release/deployment status.
+The Update Center blocks deployment when it detects unpublished server changes or local-only commits. The updater uses a shared lock to prevent concurrent deployments. It does not restart Supabase, the Discord bot, Cloudflare Tunnel, or unrelated services.
 
-Check the automatic updater:
-
-```bash
-systemctl status phoenix-rp-auto-update.timer --no-pager
-systemctl list-timers phoenix-rp-auto-update.timer --no-pager
-journalctl -u phoenix-rp-auto-update.service -n 100 --no-pager
-tail -n 100 /var/log/phoenix-rp/auto-update.log
-```
-
-To install the timer separately on an already configured host, run once as root:
-
-```bash
-cd /opt/phoenix-rp
-bash scripts/install-auto-update.sh
-```
-
-The timer uses a shared non-blocking lock with the owner-triggered updater to prevent concurrent deployments. It does not restart Supabase, the Discord bot, Cloudflare Tunnel, or unrelated services. Keep the production checkout clean and publish code changes to `main`; the updater deliberately refuses to overwrite uncommitted application work.
+**Approval is required for every release.** There is no scheduled deployment timer, unattended deploy, or automatic restart on GitHub push.
 
 ### Deployment status page
+
+
 
 The reference status-page helper is part of the production deployment setup, not a requirement for running the core application. If you want a separate public deployment progress page, configure an independent status service and route it through your own proxy/tunnel. Do not assume a status endpoint exists on a fresh installation.
 
@@ -303,9 +290,6 @@ The reference status-page helper is part of the production deployment setup, not
 | Incremental migrations | `supabase/migrations/` |
 | Host installer | `scripts/setup-host.sh` |
 | Production updater | `scripts/update-production.sh` |
-| Automatic release checker | `scripts/auto-update-production.sh` |
-| Automatic update timer installer | `scripts/install-auto-update.sh` |
-| Automatic update timer | `phoenix-rp-auto-update.timer` |
 | Check service | `systemctl status phoenix-rp.service` |
 | View service logs | `journalctl -u phoenix-rp.service -f` |
 
