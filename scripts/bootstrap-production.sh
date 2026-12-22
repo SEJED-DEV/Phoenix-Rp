@@ -29,7 +29,7 @@ cd "$APP_DIR"
 install -d -m 755 "$STATE_DIR"
 # Cache the currently configured icon before switching visitors to maintenance mode.
 if curl -fsS --max-time 5 "http://127.0.0.1:$PORT/icon" -o "$STATE_DIR/site-logo"; then
-  curl -fsSI --max-time 5 "http://127.0.0.1:$PORT/icon" | awk 'BEGIN{IGNORECASE=1}/^content-type:/{sub(/\r$/,"");sub(/^[^:]*:[[:space:]]*/,"");print}' | tail -n 1 > "$STATE_DIR/site-logo.type"
+  curl -fsSI --max-time 5 "http://127.0.0.1:$PORT/icon" | grep -i '^content-type:' | tail -n 1 | sed -E 's/^[^:]+:[[:space:]]*//; s/\r$//' > "$STATE_DIR/site-logo.type"
 fi
 printf 'Phoenix RP\n' > "$STATE_DIR/site-name.txt"
 
