@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -13,14 +14,22 @@ export async function GET(req: NextRequest) {
     process.env.DISCORD_CLIENT_ID ||
     "";
 
+  const state = randomBytes(32).toString("base64url");
   const params = new URLSearchParams({
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
     scope: "identify guilds.members.read",
+    state,
   });
 
-  return NextResponse.redirect(
-    `https://discord.com/api/oauth2/authorize?${params.toString()}`,
-  );
+  const response = NextResponse.redirect(`https://discord.com/api/oauth2/authorize?${params.toString()}`);
+  response.cookies.set("phoenix_discord_oauth_state", state, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/auth/callback",
+    maxAge: 10 * 60,
+  });
+  return response;
 }
