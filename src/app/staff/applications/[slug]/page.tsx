@@ -6,8 +6,6 @@ import { PERMISSIONS } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFormBySlug, listSubmissions } from "@/lib/applications-db";
 import { fetchDiscordRoles } from "@/lib/discord-roles";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { ApplicationsManager } from "@/components/ApplicationsManager";
 
 export const metadata = { title: "Application Form" };
@@ -28,10 +26,8 @@ export default async function StaffApplicationDetailPage({ params }: Props) {
   const submissions = await listSubmissions(db, form.id);
 
   return (
-    <>
-      <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
+      <main className="staff-page">
+        <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
               <p className="eyebrow"><Link href="/staff/applications" style={{ color: "inherit", textDecoration: "none" }}>Application Center &larr;</Link> / {form.slug}</p>
@@ -45,7 +41,5 @@ export default async function StaffApplicationDetailPage({ params }: Props) {
           </section>
         </div>
       </main>
-      <SiteFooter />
-    </>
-  );
+    );
 }
