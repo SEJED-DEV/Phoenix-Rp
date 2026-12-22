@@ -128,7 +128,7 @@ supabase/
 
 Releases are never deployed automatically. The owner reviews incoming commits in `/staff/updates` and explicitly approves each production deployment. See [HOSTING.md](./HOSTING.md#owner-approved-production-deployments) for the approval and deployment lifecycle.
 
-The reference host runs this app as a **systemd** service and exposes it through its own reverse proxy/tunnel. A persistent systemd timer polls GitHub `main` and deploys new releases automatically. Each installation must configure its own domain, tunnel, database, and credentials; the self-hosting guide does not depend on the reference host.
+The reference host runs this app as a **systemd** service and exposes it through its own reverse proxy/tunnel. Production deployments are started only after explicit owner approval in the Update Center. Each installation must configure its own domain, tunnel, database, and credentials; the self-hosting guide does not depend on the reference host.
 
 ```bash
 # one command on a fresh Linux host (installs Node if missing, builds, and starts systemd)
