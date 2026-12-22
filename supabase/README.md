@@ -53,3 +53,43 @@ The updater and production prebuild hook load this file through systemd / the mi
 - Database migrations are forward-only. If a later build fails, the updater can roll the application code back, but it does not reverse a successful database migration. New migrations must therefore be additive and backward-compatible with the currently deployed application.
 
 Do not edit an already-applied migration. Add a new timestamped SQL file for every schema change.
+
+## Public maintenance screen during deployments
+
+The production updater can keep visitors on a branded maintenance page instead of exposing a Next.js restart gap or a Cloudflare 502/1033 page. This uses a small reverse proxy on port `3012`; the independent deployment monitor remains on port `3011`.
+
+### One-time VPS installation (after pulling a release containing the proxy)
+
+Run as root:
+
+```bash
+bash /opt/phoenix-rp/scripts/install-maintenance-proxy.sh
+```
+
+Then edit `/root/.cloudflared/config.yml`. Keep the deployment-status rule first, and change only the general `next.phoenixrp.online` upstream from port `3010` to `3012`:
+
+```yaml
+ingress:
+  - hostname: next.phoenixrp.online
+    path: ^/deployment-status(/.*)?$
+    service: http://127.0.0.1:3011
+  - hostname: next.phoenixrp.online
+    service: http://127.0.0.1:3012
+  - hostname: phoenixrp.online
+    service: http://127.0.0.1:3000
+  - hostname: www.phoenixrp.online
+    service: http://127.0.0.1:3000
+  - service: http_status:404
+```
+
+Restart only the existing Cloudflare tunnel process:
+
+```bash
+pm2 restart tunnel --update-env
+systemctl status phoenix-rp-maintenance-proxy.service --no-pager
+curl -I http://127.0.0.1:3012/
+```
+
+The proxy serves the branded maintenance page while updater state is `queued` or `running`, and sends normal requests to the Next.js app otherwise. If the app is unexpectedly unreachable, it serves the maintenance page as a fallback. The updater API caches the currently uploaded site icon and site title before it marks the deployment as queued. The deployment-status URL remains independently routed to port `3011`.
+
+The `phoenixrp.online` main website route is deliberately unchanged. Do not change the Supabase containers, main website upstream, bot, or tunnel credentials.
