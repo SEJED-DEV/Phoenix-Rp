@@ -67,6 +67,41 @@ describe("PATCH /api/staff/site-customization", () => {
     }));
   });
 
+  it("saves configurable destinations through the links section", async () => {
+    const res = await PATCH(new Request("http://localhost/api/staff/site-customization", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        section: "links",
+        discordUrl: "https://discord.gg/new-invite",
+        connectUrl: "fivem://connect/new-server",
+        loginUrl: "/api/auth/login",
+        botInviteUrl: "https://discord.com/oauth2/authorize?client_id=123",
+      }),
+    }));
+
+    expect(res.status).toBe(200);
+    expect(mocks.upsert).toHaveBeenCalledWith({
+      id: true,
+      discord_url: "https://discord.gg/new-invite",
+      connect_url: "fivem://connect/new-server",
+      login_url: "/api/auth/login",
+      bot_invite_url: "https://discord.com/oauth2/authorize?client_id=123",
+    }, { onConflict: "id" });
+  });
+
+  it("does not report success when the database fails to confirm the write", async () => {
+    mocks.savedSingle.mockResolvedValue({ data: null, error: null });
+    const res = await PATCH(new Request("http://localhost/api/staff/site-customization", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ section: "nav", navLinks: [{ label: "Apply", href: "/apply" }] }),
+    }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "site_settings_write_failed" });
+    expect(mocks.logEvent).not.toHaveBeenCalled();
+  });
+
   it("rejects literal null JSON without throwing", async () => {
     const res = await PATCH(new Request("http://localhost/api/staff/site-customization", {
       method: "PATCH",
