@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { LOCKED_OWNER_DISCORD_ID, PERMISSIONS, type PermissionKey } from "./constants";
+import { discordApiFetch } from "@/lib/discord-roles";
 
 export type StaffRole = { id: string; name: string; color: string; icon: string; description: string; locked: boolean; is_system: boolean; permissions: PermissionKey[] };
 
@@ -8,7 +9,7 @@ async function syncDiscordRoleAssignments(db: NonNullable<ReturnType<typeof crea
   const guildId = process.env.DISCORD_GUILD_ID?.trim();
   if (!guildId || !accessToken) return;
   try {
-    const response = await fetch(`https://discord.com/api/v10/users/@me/guilds/${encodeURIComponent(guildId)}/member`, {
+    const response = await discordApiFetch(`https://discord.com/api/v10/users/@me/guilds/${encodeURIComponent(guildId)}/member`, {
       headers: { Authorization: `Bearer ${accessToken}` },
       cache: "no-store",
       signal: AbortSignal.timeout(8000),

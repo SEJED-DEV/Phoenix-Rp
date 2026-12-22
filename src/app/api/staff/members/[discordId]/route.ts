@@ -205,13 +205,13 @@ export async function PATCH(request: Request, context: Params) {
   const [roles, stored, historyCheck, mappedRoles] = await Promise.all([
     fetchDiscordRoles(),
     db.from("discord_member_directory").select("role_ids").eq("discord_id", discordId).maybeSingle(),
-    db.from("discord_member_role_events").select("id").eq("discord_id", discordId).eq("role_id", roleId).eq("action", "removed").limit(1),
+    db.from("discord_member_role_events").select("id,action").eq("discord_id", discordId).eq("role_id", roleId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
     listStaffRoles(db),
   ]);
   if (!roles.ok) return NextResponse.json({ error: roles.error }, { status: 502 });
   const role = roles.roles.find((item) => item.id === roleId);
   if (!role) return NextResponse.json({ error: "role_not_restorable" }, { status: 400 });
-  if (!historyCheck.data?.length) return NextResponse.json({ error: "role_not_in_history" }, { status: 400 });
+  if (!historyCheck.data || historyCheck.data.action !== "removed") return NextResponse.json({ error: "role_not_in_history" }, { status: 400 });
   const mappedRole = mappedRoles.find((item) => item.discord_role_id === roleId);
   if (mappedRole && !access.permissions.includes(PERMISSIONS.ROLES_MANAGE) && !access.permissions.includes("members.manage")
     && mappedRole.permissions.some((permission) => !access.permissions.includes(permission as (typeof PERMISSIONS)[keyof typeof PERMISSIONS]))) {
