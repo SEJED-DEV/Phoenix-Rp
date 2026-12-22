@@ -227,3 +227,275 @@ export function normalizeSiteCustomization(
     tourItems: normalizeContentItems(input.tourItems, fallback.tourItems),
   };
 }
+
+export const SITE_CUSTOMIZATION_SECTIONS = [
+  "maintenance",
+  "nav",
+  "context",
+  "landing",
+  "tour",
+] as const;
+
+export type SiteCustomizationSection = (typeof SITE_CUSTOMIZATION_SECTIONS)[number];
+
+export const SECTION_VALUE_KEYS: Record<
+  SiteCustomizationSection,
+  readonly (keyof SiteCustomizationValues)[]
+> = {
+  maintenance: ["maintenanceTitle", "maintenanceMessage", "maintenanceEta"],
+  nav: ["navLinks"],
+  context: ["contextMenuItems"],
+  landing: [
+    "heroLineOne",
+    "heroLineTwo",
+    "heroLead",
+    "aboutKicker",
+    "aboutTitle",
+    "aboutLead",
+    "aboutText",
+    "cityKicker",
+    "cityTitle",
+    "citySubtitle",
+    "paths",
+    "stepsKicker",
+    "stepsTitle",
+    "stepsSubtitle",
+    "steps",
+    "joinKicker",
+    "joinTitle",
+    "joinText",
+    "ctaDiscordLabel",
+    "ctaConnectLabel",
+    "directConnectLabel",
+    "factStatusLabel",
+    "factHostLabel",
+  ],
+  tour: ["tourKicker", "tourTitle", "tourSubtitle", "tourItems"],
+};
+
+export const SECTION_DB_COLUMNS = {
+  maintenance: {
+    maintenanceTitle: "maintenance_title",
+    maintenanceMessage: "maintenance_message",
+    maintenanceEta: "maintenance_eta",
+  },
+  nav: { navLinks: "nav_links" },
+  context: { contextMenuItems: "context_menu" },
+  landing: {
+    heroLineOne: "hero_line_one",
+    heroLineTwo: "hero_line_two",
+    heroLead: "hero_lead",
+    aboutKicker: "about_kicker",
+    aboutTitle: "about_title",
+    aboutLead: "about_lead",
+    aboutText: "about_text",
+    cityKicker: "city_kicker",
+    cityTitle: "city_title",
+    citySubtitle: "city_subtitle",
+    paths: "paths",
+    stepsKicker: "steps_kicker",
+    stepsTitle: "steps_title",
+    stepsSubtitle: "steps_subtitle",
+    steps: "steps",
+    joinKicker: "join_kicker",
+    joinTitle: "join_title",
+    joinText: "join_text",
+    ctaDiscordLabel: "cta_discord_label",
+    ctaConnectLabel: "cta_connect_label",
+    directConnectLabel: "direct_connect_label",
+    factStatusLabel: "fact_status_label",
+    factHostLabel: "fact_host_label",
+  },
+  tour: {
+    tourKicker: "tour_kicker",
+    tourTitle: "tour_title",
+    tourSubtitle: "tour_subtitle",
+    tourItems: "tour_items",
+  },
+} as const satisfies Record<SiteCustomizationSection, Partial<Record<keyof SiteCustomizationValues, string>>>;
+
+type StringField = { label: string; max: number };
+
+const STRING_FIELDS: Partial<Record<keyof SiteCustomizationValues, StringField>> = {
+  maintenanceTitle: { label: "Maintenance title", max: 120 },
+  maintenanceMessage: { label: "Maintenance message", max: 500 },
+  maintenanceEta: { label: "Estimated return", max: 80 },
+  heroLineOne: { label: "Hero first line", max: 80 },
+  heroLineTwo: { label: "Hero second line", max: 80 },
+  heroLead: { label: "Hero lead", max: 500 },
+  aboutKicker: { label: "About kicker", max: 80 },
+  aboutTitle: { label: "About title", max: 120 },
+  aboutLead: { label: "About lead", max: 500 },
+  aboutText: { label: "About text", max: 700 },
+  cityKicker: { label: "City kicker", max: 80 },
+  cityTitle: { label: "City title", max: 120 },
+  citySubtitle: { label: "City subtitle", max: 300 },
+  stepsKicker: { label: "Getting-started kicker", max: 80 },
+  stepsTitle: { label: "Getting-started title", max: 120 },
+  stepsSubtitle: { label: "Getting-started subtitle", max: 300 },
+  joinKicker: { label: "Join kicker", max: 80 },
+  joinTitle: { label: "Join title", max: 120 },
+  joinText: { label: "Join text", max: 500 },
+  ctaDiscordLabel: { label: "Discord button label", max: 60 },
+  ctaConnectLabel: { label: "Connect button label", max: 60 },
+  directConnectLabel: { label: "Direct-connect label", max: 60 },
+  factStatusLabel: { label: "Status fact label", max: 60 },
+  factHostLabel: { label: "Host fact label", max: 60 },
+  tourKicker: { label: "Tour kicker", max: 80 },
+  tourTitle: { label: "Tour title", max: 120 },
+  tourSubtitle: { label: "Tour subtitle", max: 300 },
+};
+
+function isValidNavLinkEntry(entry: unknown) {
+  if (!entry || typeof entry !== "object") return false;
+  const row = entry as Record<string, unknown>;
+  return Boolean(pickString(row.label, "", 40) && safeHref(row.href));
+}
+
+function isValidContextItemEntry(entry: unknown) {
+  if (!entry || typeof entry !== "object") return false;
+  const row = entry as Record<string, unknown>;
+  if (!pickString(row.label, "", 40)) return false;
+  const action = CONTEXT_ACTIONS.find((candidate) => candidate === row.action);
+  return Boolean(safeHref(row.href) || action);
+}
+
+function isValidContentItemEntry(entry: unknown) {
+  if (!entry || typeof entry !== "object") return false;
+  const row = entry as Record<string, unknown>;
+  return Boolean(pickString(row.title, "", 120) && pickString(row.description, "", 500));
+}
+
+function sameItems(left: unknown, right: unknown): boolean {
+  if (Array.isArray(left) && Array.isArray(right)) {
+    return left.length === right.length && left.every((item, index) => sameItems(item, right[index]));
+  }
+  if (left && right && typeof left === "object" && typeof right === "object") {
+    const leftRow = left as Record<string, unknown>;
+    const rightRow = right as Record<string, unknown>;
+    const keys = Object.keys(leftRow);
+    return (
+      keys.length === Object.keys(rightRow).length &&
+      keys.every(
+        (key) =>
+          Object.prototype.hasOwnProperty.call(rightRow, key) &&
+          sameItems(leftRow[key], rightRow[key])
+      )
+    );
+  }
+  return left === right;
+}
+
+function droppedIndexes(value: unknown, isValid: (entry: unknown) => boolean): number[] {
+  if (!Array.isArray(value)) return [];
+  return value.reduce<number[]>((indexes, entry, index) => {
+    if (!isValid(entry)) indexes.push(index);
+    return indexes;
+  }, []);
+}
+
+function contentListWarnings(
+  value: unknown,
+  normalized: SiteContentItem[],
+  fallback: SiteContentItem[],
+  label: string
+): string[] {
+  if (!Array.isArray(value)) return [];
+  const indexes = droppedIndexes(value, isValidContentItemEntry);
+  const itemCount = value.length;
+  const warnings = indexes.map(
+    (index) => `${label} ${index + 1} was skipped: title and description are required.`
+  );
+  if (sameItems(normalized, fallback) && (itemCount === 0 || indexes.length === itemCount)) {
+    warnings.push(`${label}s were reset to defaults because none were valid.`);
+  }
+  return warnings;
+}
+
+function listWarnings(
+  key: keyof SiteCustomizationValues,
+  input: SiteCustomizationInput,
+  normalized: SiteCustomizationValues,
+  fallback: SiteCustomizationValues
+): string[] {
+  switch (key) {
+    case "navLinks": {
+      if (!Array.isArray(input.navLinks)) return [];
+      const indexes = droppedIndexes(input.navLinks, isValidNavLinkEntry);
+      const itemCount = input.navLinks.length;
+      const warnings = indexes.map(
+        (index) => `Nav link ${index + 1} was skipped: a label and safe URL are required.`
+      );
+      if (sameItems(normalized.navLinks, fallback.navLinks) && (itemCount === 0 || indexes.length === itemCount)) {
+        warnings.push("Navigation links were reset to defaults because none were valid.");
+      }
+      return warnings;
+    }
+    case "contextMenuItems": {
+      if (!Array.isArray(input.contextMenu)) return [];
+      const indexes = droppedIndexes(input.contextMenu, isValidContextItemEntry);
+      const itemCount = input.contextMenu.length;
+      const warnings = indexes.map(
+        (index) => `Quick menu item ${index + 1} was skipped: a label and URL/action are required.`
+      );
+      if (sameItems(normalized.contextMenuItems, fallback.contextMenuItems) && (itemCount === 0 || indexes.length === itemCount)) {
+        warnings.push("Quick menu items were reset to defaults because none were valid.");
+      }
+      return warnings;
+    }
+    case "paths":
+      return contentListWarnings(input.paths, normalized.paths, fallback.paths, "City path");
+    case "steps":
+      return contentListWarnings(input.steps, normalized.steps, fallback.steps, "Getting-started step");
+    case "tourItems":
+      return contentListWarnings(input.tourItems, normalized.tourItems, fallback.tourItems, "Tour stop");
+    default:
+      return [];
+  }
+}
+
+function stringWarnings(
+  key: keyof SiteCustomizationValues,
+  input: SiteCustomizationInput,
+  fallback: SiteCustomizationValues
+): string[] {
+  const field = STRING_FIELDS[key];
+  if (!field || !Object.prototype.hasOwnProperty.call(input, key)) return [];
+  const value = (input as Record<string, unknown>)[key];
+  if (typeof value !== "string") return [];
+
+  const trimmed = value.trim();
+  const saved = fallback[key];
+  const warnings: string[] = [];
+  if (!trimmed && typeof saved === "string" && saved.length > 0) {
+    warnings.push(`${field.label} was reset to the saved value because it was empty.`);
+  }
+  if (trimmed.length > field.max) {
+    warnings.push(`${field.label} was shortened to ${field.max} characters.`);
+  }
+  return warnings;
+}
+
+function inputHasKey(input: SiteCustomizationInput, key: keyof SiteCustomizationValues) {
+  if (key === "contextMenuItems") return Object.prototype.hasOwnProperty.call(input, "contextMenu");
+  return Object.prototype.hasOwnProperty.call(input, key);
+}
+
+export function normalizeSiteCustomizationSection(
+  section: SiteCustomizationSection,
+  input: SiteCustomizationInput,
+  fallback: SiteCustomizationValues
+): { values: Partial<SiteCustomizationValues>; warnings: string[] } {
+  const normalized = normalizeSiteCustomization(input, fallback);
+  const values: Partial<SiteCustomizationValues> = {};
+  const warnings: string[] = [];
+
+  for (const key of SECTION_VALUE_KEYS[section]) {
+    if (!inputHasKey(input, key)) continue;
+    values[key] = normalized[key];
+    warnings.push(...listWarnings(key, input, normalized, fallback));
+    warnings.push(...stringWarnings(key, input, fallback));
+  }
+
+  return { values, warnings };
+}

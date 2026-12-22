@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { normalizeSiteCustomization, type SiteCustomizationValues } from "@/lib/site-customization";
+import {
+  SITE_CUSTOMIZATION_SECTIONS,
+  SECTION_DB_COLUMNS,
+  SECTION_VALUE_KEYS,
+  normalizeSiteCustomization,
+  normalizeSiteCustomizationSection,
+  type SiteCustomizationValues,
+} from "@/lib/site-customization";
 import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 
 const fallback: SiteCustomizationValues = {
@@ -39,6 +46,222 @@ const fallback: SiteCustomizationValues = {
 };
 
 describe("site customization normalization", () => {
+  it("maps each section to only its own value keys and DB columns", () => {
+    expect(SITE_CUSTOMIZATION_SECTIONS).toEqual([
+      "maintenance",
+      "nav",
+      "context",
+      "landing",
+      "tour",
+    ]);
+    expect(SECTION_VALUE_KEYS.maintenance).toEqual([
+      "maintenanceTitle",
+      "maintenanceMessage",
+      "maintenanceEta",
+    ]);
+    expect(SECTION_DB_COLUMNS.maintenance).toEqual({
+      maintenanceTitle: "maintenance_title",
+      maintenanceMessage: "maintenance_message",
+      maintenanceEta: "maintenance_eta",
+    });
+    expect(SECTION_VALUE_KEYS.nav).toEqual(["navLinks"]);
+    expect(SECTION_DB_COLUMNS.nav).toEqual({ navLinks: "nav_links" });
+    expect(SECTION_VALUE_KEYS.context).toEqual(["contextMenuItems"]);
+    expect(SECTION_DB_COLUMNS.context).toEqual({ contextMenuItems: "context_menu" });
+    expect(SECTION_VALUE_KEYS.landing).toEqual([
+      "heroLineOne",
+      "heroLineTwo",
+      "heroLead",
+      "aboutKicker",
+      "aboutTitle",
+      "aboutLead",
+      "aboutText",
+      "cityKicker",
+      "cityTitle",
+      "citySubtitle",
+      "paths",
+      "stepsKicker",
+      "stepsTitle",
+      "stepsSubtitle",
+      "steps",
+      "joinKicker",
+      "joinTitle",
+      "joinText",
+      "ctaDiscordLabel",
+      "ctaConnectLabel",
+      "directConnectLabel",
+      "factStatusLabel",
+      "factHostLabel",
+    ]);
+    expect(SECTION_DB_COLUMNS.landing).toEqual({
+      heroLineOne: "hero_line_one",
+      heroLineTwo: "hero_line_two",
+      heroLead: "hero_lead",
+      aboutKicker: "about_kicker",
+      aboutTitle: "about_title",
+      aboutLead: "about_lead",
+      aboutText: "about_text",
+      cityKicker: "city_kicker",
+      cityTitle: "city_title",
+      citySubtitle: "city_subtitle",
+      paths: "paths",
+      stepsKicker: "steps_kicker",
+      stepsTitle: "steps_title",
+      stepsSubtitle: "steps_subtitle",
+      steps: "steps",
+      joinKicker: "join_kicker",
+      joinTitle: "join_title",
+      joinText: "join_text",
+      ctaDiscordLabel: "cta_discord_label",
+      ctaConnectLabel: "cta_connect_label",
+      directConnectLabel: "direct_connect_label",
+      factStatusLabel: "fact_status_label",
+      factHostLabel: "fact_host_label",
+    });
+    expect(SECTION_VALUE_KEYS.landing).not.toContain("tourTitle");
+    expect(SECTION_DB_COLUMNS.landing).not.toHaveProperty("tourTitle");
+    expect(SECTION_VALUE_KEYS.tour).toEqual([
+      "tourKicker",
+      "tourTitle",
+      "tourSubtitle",
+      "tourItems",
+    ]);
+    expect(SECTION_DB_COLUMNS.tour).toEqual({
+      tourKicker: "tour_kicker",
+      tourTitle: "tour_title",
+      tourSubtitle: "tour_subtitle",
+      tourItems: "tour_items",
+    });
+  });
+
+  it("reports dropped nav links and fallback restoration as warnings", () => {
+    const result = normalizeSiteCustomizationSection(
+      "nav",
+      { navLinks: [{ label: "Apply", href: "/apply" }, { label: "Bad", href: "javascript:alert(1)" }] },
+      fallback
+    );
+    expect(result.values.navLinks).toEqual([{ label: "Apply", href: "/apply", external: false }]);
+    expect(result.warnings).toContain("Nav link 2 was skipped: a label and safe URL are required.");
+
+    const cleared = normalizeSiteCustomizationSection("nav", { navLinks: [] }, fallback);
+    expect(cleared.values.navLinks).toEqual(DEFAULT_SITE_CONFIG.navLinks);
+    expect(cleared.warnings).toContain("Navigation links were reset to defaults because none were valid.");
+  });
+
+  it("reports dropped quick menu items and fallback restoration as warnings", () => {
+    const result = normalizeSiteCustomizationSection(
+      "context",
+      {
+        contextMenu: [
+          { label: "Status", href: "/status" },
+          { label: "Dangerous", href: "javascript:alert(1)" },
+          { label: "Nothing" },
+        ],
+      },
+      fallback
+    );
+
+    expect(result.values.contextMenuItems).toEqual([
+      { id: "status", label: "Status", href: "/status", external: false },
+    ]);
+    expect(result.warnings).toContain("Quick menu item 2 was skipped: a label and URL/action are required.");
+    expect(result.warnings).toContain("Quick menu item 3 was skipped: a label and URL/action are required.");
+
+    const cleared = normalizeSiteCustomizationSection("context", { contextMenu: [] }, fallback);
+    expect(cleared.values.contextMenuItems).toEqual(DEFAULT_SITE_CONFIG.contextMenuItems);
+    expect(cleared.warnings).toContain("Quick menu items were reset to defaults because none were valid.");
+  });
+
+  it("reports dropped content items and fallback restoration as warnings", () => {
+    const tour = normalizeSiteCustomizationSection(
+      "tour",
+      {
+        tourItems: [
+          { title: "Streets", description: "Atmosphere" },
+          { title: "", description: "ignored" },
+        ],
+      },
+      fallback
+    );
+
+    expect(tour.values.tourItems).toEqual([{ title: "Streets", description: "Atmosphere" }]);
+    expect(tour.warnings).toContain("Tour stop 2 was skipped: title and description are required.");
+
+    const paths = normalizeSiteCustomizationSection(
+      "landing",
+      { paths: [{ title: "First", description: "Details" }, { title: "Empty" }] },
+      fallback
+    );
+    expect(paths.values.paths).toEqual([{ title: "First", description: "Details" }]);
+    expect(paths.warnings).toEqual(["City path 2 was skipped: title and description are required."]);
+
+    const steps = normalizeSiteCustomizationSection(
+      "landing",
+      { steps: [] },
+      fallback
+    );
+    expect(steps.values.steps).toEqual(DEFAULT_SITE_CONFIG.steps);
+    expect(steps.warnings).toContain("Getting-started steps were reset to defaults because none were valid.");
+    expect(normalizeSiteCustomizationSection("tour", { tourItems: [] }, fallback).warnings).toContain(
+      "Tour stops were reset to defaults because none were valid."
+    );
+  });
+
+  it("reports landing strings restored from empty input and shortened to their caps", () => {
+    const result = normalizeSiteCustomizationSection(
+      "landing",
+      {
+        heroLineOne: "   ",
+        aboutTitle: "x".repeat(121),
+        joinKicker: "   ",
+        ctaConnectLabel: "y".repeat(61),
+        factHostLabel: "z".repeat(61),
+      },
+      fallback
+    );
+
+    expect(result.values.heroLineOne).toBe(DEFAULT_SITE_CONFIG.heroLineOne);
+    expect(result.values.aboutTitle).toBe("x".repeat(120));
+    expect(result.warnings).toContain("Hero first line was reset to the saved value because it was empty.");
+    expect(result.warnings).toContain("About title was shortened to 120 characters.");
+    expect(result.warnings).toContain("Join kicker was reset to the saved value because it was empty.");
+    expect(result.warnings).toContain("Connect button label was shortened to 60 characters.");
+    expect(result.warnings).toContain("Host fact label was shortened to 60 characters.");
+  });
+
+  it("reports maintenance strings and ignores omitted keys and the maintenance flag", () => {
+    const result = normalizeSiteCustomizationSection(
+      "maintenance",
+      {
+        maintenanceEnabled: true,
+        maintenanceTitle: "  ",
+        maintenanceMessage: "m".repeat(501),
+        maintenanceEta: "  ",
+      },
+      fallback
+    );
+
+    expect(result.values).toEqual({
+      maintenanceTitle: DEFAULT_SITE_CONFIG.maintenanceTitle,
+      maintenanceMessage: "m".repeat(500),
+      maintenanceEta: DEFAULT_SITE_CONFIG.maintenanceEta,
+    });
+    // maintenanceEta default is empty, so no "reset to saved value" warning (plan rule).
+    expect(result.warnings).toEqual([
+      "Maintenance title was reset to the saved value because it was empty.",
+      "Maintenance message was shortened to 500 characters.",
+    ]);
+
+    expect(normalizeSiteCustomizationSection("nav", {}, fallback)).toEqual({ values: {}, warnings: [] });
+    expect(normalizeSiteCustomizationSection("maintenance", { maintenanceEnabled: true }, fallback)).toEqual({
+      values: {},
+      warnings: [],
+    });
+    expect(
+      normalizeSiteCustomizationSection("nav", { heroLineOne: "Wrong section", navLinks: [] }, fallback).values
+    ).not.toHaveProperty("heroLineOne");
+  });
+
   it("drops navigation links with unsafe hrefs", () => {
     const result = normalizeSiteCustomization(
       {
