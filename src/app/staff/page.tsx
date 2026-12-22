@@ -49,6 +49,7 @@ export default async function StaffPage() {
   const actions = [
     { href: "/staff/logs", label: "Activity logs", description: "Search, filter, and export recorded staff activity.", icon: "↗", visible: true, tag: "MONITORING" },
     { href: "/staff/applications", label: "Application center", description: "Manage forms, eligibility rules, and submitted applications.", icon: "▤", visible: canApplications, tag: "COMMUNITY" },
+    { href: "/staff/members", label: "Manage members", description: "View member accounts and manage eligible staff-role assignments.", icon: "♙", visible: permissions.some((permission) => [PERMISSIONS.MEMBERS_MANAGE, PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.MEMBERS_ROLES_ASSIGN, PERMISSIONS.MEMBERS_ROLES_REMOVE].includes(permission as typeof PERMISSIONS.MEMBERS_MANAGE)), tag: "COMMUNITY" },
     { href: "/staff/settings/roles", label: "Roles & access", description: "Control staff roles and the permissions attached to them.", icon: "⬡", visible: permissions.includes(PERMISSIONS.ROLES_MANAGE), tag: "ACCESS" },
     { href: "/staff/settings", label: "Site configuration", description: "Customize public pages, navigation, and community settings.", icon: "⚙", visible: owner || permissions.includes(PERMISSIONS.SETTINGS_MANAGE), tag: "CONFIGURATION" },
     { href: "/staff/updates", label: "Deployment center", description: "Review releases and deploy approved changes to production.", icon: "⟳", visible: owner && permissions.includes(PERMISSIONS.UPDATES_MANAGE), tag: "OWNER ONLY" },
