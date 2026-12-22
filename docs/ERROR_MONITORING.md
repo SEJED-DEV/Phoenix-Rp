@@ -1,0 +1,38 @@
+# Phoenix RP — Error Monitoring & Incident Reports
+
+## Overview
+
+Phoenix RP automatically records supported application failures so the owner can investigate incidents without asking visitors to open browser developer tools. The Errors & Incidents Center is available at `/staff/errors`.
+
+## Access control
+
+The page and both staff APIs require **every permission in the current `ALL_PERMISSIONS` registry**. The check is enforced on the server for every request. A role name, account display name, or client-side navigation state is never sufficient. If a new permission is added to the registry, the full-permission requirement automatically includes it.
+
+## What is captured
+
+- Uncaught browser runtime errors.
+- Unhandled JavaScript promise rejections.
+- Fatal root rendering errors caught by Next.js `global-error.tsx`.
+- Same-origin application API responses returning HTTP 500 or higher.
+
+Each incident records its source, severity, message, stack when available, route, environment, timestamp, occurrence count, and signed-in actor when available. Repeated matching errors within a short interval are grouped by fingerprint.
+
+## One-minute activity report
+
+Use **Copy incident + 60s activity** on an incident card. The copied JSON contains the incident and recorded audit events from the 60 seconds immediately before its latest occurrence. Activity entries include the recorded actor, action, page, timestamp, and sanitized details.
+
+The timeline is based on events that were actually written to `audit_logs`. It cannot reconstruct actions that were never logged, events that happened only inside an external service, or activity that occurred after the incident.
+
+## Privacy and safety
+
+Diagnostic data is intentionally limited. Credential-like keys and values are redacted before storage or report generation. Never add cookies, authorization headers, passwords, access tokens, session secrets, raw form answers, or private request bodies to diagnostic metadata.
+
+The public intake endpoint is best-effort: a logging failure must not make the original page or API failure worse. Incident access is protected by server-side permission checks and database access uses the Supabase service role only.
+
+## Database setup
+
+Apply `supabase/migrations/20261222000800_error_incident_logger.sql` to an existing Supabase project. New installations should apply the full migration directory in order. The table is `public.error_incidents`; Row Level Security is enabled and direct anon/authenticated access is revoked.
+
+## Hosting and machine requirements
+
+No separate worker, queue, or third-party monitoring service is required. The existing Phoenix RP runtime and Supabase database store incidents. The recommended production machine remains **2 vCPU, 4 GB RAM, and 40 GB SSD** on Ubuntu/Debian. If the same VPS also hosts Supabase/PostgreSQL, use **at least 4 vCPU and 8–16 GB RAM**. A Linux VPS is recommended; compatible managed Node/container platforms are documented in [HOSTING.md](../HOSTING.md). Static-only hosting is not supported.
