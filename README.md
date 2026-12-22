@@ -43,6 +43,7 @@ The project is built with Next.js, React, TypeScript, and Supabase. Its site con
 - Role and permission management.
 - Application review and moderation tools.
 - Audit/activity logs.
+- Full-permission-only Errors & Incidents Center with automatic browser/API error capture and copyable one-minute activity reports.
 - Site customisation and owner settings.
 - Owner-only production Update Center with commit review and explicit approval before deployment.
 
@@ -157,6 +158,7 @@ Supported deployment choices include a Linux VPS (recommended), Railway, Render,
 
 - **[User Guide](./docs/USER_GUIDE.md)** — using the website, accounts, applications, notifications, and staff features.
 - **[Developer Guide](./docs/DEVELOPER_GUIDE.md)** — application structure, implementation details, and development workflow.
+- **[Error Monitoring](./docs/ERROR_MONITORING.md)** — incident capture, access controls, privacy safeguards, and report contents.
 - **[Self-Hosting Guide](./HOSTING.md)** — deployment requirements and instructions for running an independent installation.
 - **[Changelog](./CHANGELOG.md)** — notable project changes.
 
