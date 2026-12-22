@@ -12,6 +12,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       username={session?.username || "Staff"}
       avatar={session?.avatar || ""}
       canManageApplications={!!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW, PERMISSIONS.APPLICATIONS_QUESTIONS, PERMISSIONS.APPLICATIONS_ELIGIBILITY, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE))}
+      canManageMembers={!!access?.permissions.some((permission) => [PERMISSIONS.MEMBERS_MANAGE, PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.MEMBERS_ROLES_ASSIGN, PERMISSIONS.MEMBERS_ROLES_REMOVE].includes(permission as typeof PERMISSIONS.MEMBERS_MANAGE))}
       canManageRoles={!!access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)}
       canManageSettings={!!access?.permissions.includes(PERMISSIONS.SETTINGS_MANAGE)}
       canManageUpdates={isOwner(session?.userId) && !!access?.permissions.includes(PERMISSIONS.UPDATES_MANAGE)}
