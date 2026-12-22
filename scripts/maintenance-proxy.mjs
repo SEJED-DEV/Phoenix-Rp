@@ -35,6 +35,12 @@ function sendMaintenance(res) {
     res.end(html);
   });
 }
+async function sendBrand(res) {
+  let siteName = "Phoenix RP";
+  try { siteName = (await readFile(SITE_NAME_FILE, "utf8")).trim() || siteName; } catch {}
+  res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+  res.end(JSON.stringify({ siteName }));
+}
 async function sendLogo(res) {
   try {
     const [type, info] = await Promise.all([readFile(LOGO_TYPE_FILE, "utf8"), stat(LOGO_FILE)]);
@@ -48,6 +54,7 @@ async function sendLogo(res) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   if (url.pathname === "/__phoenix-maintenance-logo") return void sendLogo(res);
+  if (url.pathname === "/__phoenix-maintenance-brand") return void sendBrand(res);
 
   const current = await status();
   if (["queued", "running"].includes(current.state)) return sendMaintenance(res);
