@@ -9,25 +9,30 @@ LOG_DIR="/var/log/phoenix-rp"
 PREVIOUS_SHA=""
 mkdir -p "$STATE_DIR" "$LOG_DIR"
 exec >>"$LOG_DIR/update.log" 2>&1
-write_state(){ printf '{"state":"%s","message":"%s","updatedAt":"%s"}\n' "$1" "$2" "$(date -Is)" > "$STATE_FILE"; }
+write_state(){
+  local state="$1" stage="$2" progress="$3" message="$4"
+  local tmp="$STATE_FILE.tmp"
+  printf '{"state":"%s","stage":"%s","progress":%s,"message":"%s","updatedAt":"%s"}\n' "$state" "$stage" "$progress" "$message" "$(date -Is)" > "$tmp"
+  mv "$tmp" "$STATE_FILE"
+}
 rollback_after_failure(){
   local code="$1"; trap - ERR
+  write_state "running" "rollback" 94 "Deployment failed. Attempting to restore the previous production version."
   if [[ -n "$PREVIOUS_SHA" ]]; then
     git -C "$APP_DIR" reset --hard "$PREVIOUS_SHA" || true
     (cd "$APP_DIR" && npm install --legacy-peer-deps && npm run build) || true
     systemctl restart "$SERVICE" || true
   fi
-  write_state "failed" "Update failed. The previous version was restored where possible. Contact the team on Discord if the site is unavailable."
+  write_state "failed" "failed" 100 "Update failed. The previous version was restored where possible. Please contact Sejed.dev Support if the site remains unavailable."
   exit "$code"
 }
 trap 'rollback_after_failure "$?"' ERR
-write_state "running" "Checking the production checkout."
+write_state "running" "preparing" 3 "Preparing the Phoenix RP production update."
+write_state "running" "checking" 10 "Checking the production checkout and preserving server-only assets."
 cd "$APP_DIR"
-[[ -d .git ]] || { write_state "blocked" "Production folder is not a Git checkout."; exit 2; }
+[[ -d .git ]] || { write_state "blocked" "checking" 100 "Production folder is not a Git checkout."; exit 2; }
 git fetch origin +refs/heads/main:refs/remotes/origin/main
-[[ "$(git branch --show-current)" == "main" ]] || { write_state "blocked" "Production checkout is not on main. No files changed."; exit 3; }
-# Keep production-only media and bundled tools out of Git without treating them as code changes.
-# Unknown untracked files and all tracked modifications still block deployment.
+[[ "$(git branch --show-current)" == "main" ]] || { write_state "blocked" "checking" 100 "Production checkout is not on main. No files changed."; exit 3; }
 is_server_asset() {
   case "$1" in
     bin/*|media-src/*|public/videos/hero.f140.m4a|public/videos/hero.f617.mp4|src/app/favicon.ico) return 0 ;;
@@ -39,20 +44,21 @@ while IFS= read -r entry; do
   [[ -z "$entry" ]] && continue
   code="${entry:0:2}"
   path="${entry:3}"
-  if [[ "$code" == "??" ]] && is_server_asset "$path"; then
-    continue
-  fi
-  write_state "blocked" "Unpublished code changes were detected. Production-only assets are preserved; review other working-tree changes before deploying."
+  if [[ "$code" == "??" ]] && is_server_asset "$path"; then continue; fi
+  write_state "blocked" "checking" 100 "Unpublished code changes were detected. Production-only assets are preserved; review other working-tree changes before deploying."
   exit 4
 done <<< "$unpublished"
 PREVIOUS_SHA="$(git rev-parse HEAD)"
-git merge-base --is-ancestor "$PREVIOUS_SHA" origin/main || { write_state "blocked" "Checkout cannot fast-forward to main."; exit 5; }
+git merge-base --is-ancestor "$PREVIOUS_SHA" origin/main || { write_state "blocked" "checking" 100 "Checkout cannot fast-forward to main."; exit 5; }
+write_state "running" "pulling" 22 "Pulling the latest approved release from GitHub."
 git merge --ff-only origin/main
-write_state "running" "Installing dependencies and building the production application."
+write_state "running" "installing" 38 "Installing production dependencies."
 npm install --legacy-peer-deps
+write_state "running" "building" 58 "Building the Phoenix RP production application."
 npm run build
-write_state "running" "Build complete. Restarting Phoenix RP."
+write_state "running" "restarting" 78 "Build complete. Restarting the Phoenix RP service."
 systemctl restart "$SERVICE"
+write_state "running" "health" 90 "Waiting for Phoenix RP to pass its production health check."
 healthy=0
 for _ in $(seq 1 25); do
   code="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/" || true)"
@@ -61,4 +67,4 @@ for _ in $(seq 1 25); do
 done
 [[ "$healthy" == "1" ]] || false
 trap - ERR
-write_state "success" "Phoenix RP was updated, built, restarted, and passed its local health check."
+write_state "success" "complete" 100 "Phoenix RP was updated, built, restarted, and passed its local health check."
