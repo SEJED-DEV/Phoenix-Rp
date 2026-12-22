@@ -123,6 +123,13 @@ These capabilities are separate permissions. Not every staff member can perform 
 
 Authorized role managers can manage staff roles and assign website capabilities. Application capabilities include viewing submissions, reviewing applications, editing questions, changing eligibility, and managing forms.
 
+
+### Manage Site Roles and Discord role sync
+
+The owner can open **Staff → Settings → Manage Site Roles** to import supported Discord server roles, configure their Phoenix site permissions, and review imported role members. A full member/role directory scan can be started manually by the owner. The system also performs a scheduled scan approximately every 24 hours.
+
+The directory scan is globally locked: only one full scan can run at a time, even if another staff member tries to start one. Discord rate limits are respected. When a member leaves the Discord server, their automatic Discord-derived Phoenix roles are removed; roles assigned manually by staff are kept. Role history records additions and removals, and restoration is an explicit staff action when Discord permissions allow it.
+
 ### Site configuration
 
 The owner and authorized settings managers can update supported public-site content and navigation. Each configuration section has its own save action. Wait for the saved confirmation before leaving the page.
