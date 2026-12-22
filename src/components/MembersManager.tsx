@@ -202,7 +202,7 @@ export function MembersManager() {
       setReason("");
       await openProfile({ ...members.find((item) => item.discordId === profile.discordId)!, discordId: profile.discordId } as Member);
       await loadDirectory(query);
-      setMessage(action === "assign" ? "Phoenix access role assigned." : "Phoenix access role removed.");
+      setMessage(action === "assign" ? "Phoenix role assigned on the website and Discord." : "Phoenix role removed from the website and Discord.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The role change failed.");
     } finally {
@@ -345,10 +345,10 @@ export function MembersManager() {
               </section>
 
               <section className="member-profile-section">
-                <div className="member-section-title"><h3>Phoenix website roles</h3><span>{profile.websiteRoles.length}</span></div>
+                <div className="member-section-title"><h3>Phoenix access roles</h3><span>{profile.websiteRoles.length}</span></div>
                 {profile.websiteRoles.length ? <div className="member-role-list">
                   {profile.websiteRoles.map((role) => <span key={role.id} style={{ borderColor: role.color, color: role.color }}>{role.name}</span>)}
-                </div> : <p className="member-muted">No Phoenix website roles assigned.</p>}
+                </div> : <p className="member-muted">No Phoenix access roles assigned.</p>}
                 {canEditProfile ? (
                   <div className="member-role-editor">
                     <select aria-label="Phoenix role" value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)}>
@@ -356,8 +356,8 @@ export function MembersManager() {
                       {roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
                     </select>
                     <div className="member-role-actions">
-                      <button type="button" className="btn btn-primary btn-small" disabled={!capabilities?.assign || busy || !selectedRole} onClick={() => void mutateWebsiteRole("assign")}>Assign website role</button>
-                      <button type="button" className="btn btn-ghost btn-small" disabled={!capabilities?.remove || busy || !selectedRole || !profile.websiteRoles.some((role) => role.id === selectedRole)} onClick={() => void mutateWebsiteRole("remove")}>Remove website role</button>
+                      <button type="button" className="btn btn-primary btn-small" disabled={!capabilities?.assign || busy || !selectedRole} onClick={() => void mutateWebsiteRole("assign")}>Assign on website + Discord</button>
+                      <button type="button" className="btn btn-ghost btn-small" disabled={!capabilities?.remove || busy || !selectedRole || !profile.websiteRoles.some((role) => role.id === selectedRole)} onClick={() => void mutateWebsiteRole("remove")}>Remove from website + Discord</button>
                     </div>
                   </div>
                 ) : <p className="member-muted">Role changes are restricted by your member-management permissions.</p>}
