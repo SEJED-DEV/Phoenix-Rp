@@ -72,11 +72,12 @@ Your OAuth redirect URI must exactly match `DISCORD_REDIRECT_URI` in the applica
 
 ## 4. Clone the repository
 
-The supported production branch is `main`.
+The supported production branch is `main`. The following commands assume you are working in a root shell. Start one with `sudo -i` if you are not already root.
 
 ```bash
-sudo mkdir -p /opt
-sudo git clone --branch main https://github.com/SEJED-DEV/Phoenix-Rp.git /opt/phoenix-rp
+sudo -i
+mkdir -p /opt
+git clone --branch main https://github.com/SEJED-DEV/Phoenix-Rp.git /opt/phoenix-rp
 cd /opt/phoenix-rp
 ```
 
