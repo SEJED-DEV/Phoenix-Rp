@@ -208,21 +208,30 @@ export default async function ChangelogPage() {
           </div>
 
           <div className="docs-body">
-            {getEntries(site.siteName).map((entry) => (
-              <section className="docs-section" key={entry.version}>
-                <p className="docs-section-kicker">{entry.date}</p>
-                <h2 className="docs-heading">{entry.version}</h2>
-                <p className="docs-text">{entry.note}</p>
-                {entry.sections.map((section) => (
-                  <div key={section.title} className="changelog-group">
-                    <h3 className="changelog-group-title">{section.title}</h3>
-                    <ul className="docs-list docs-list-bullets">
-                      {section.items.map((item) => (
-                        <li className="docs-list-item" key={item}>
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+            {Object.entries(
+              getEntries(site.siteName).reduce<Record<string, Entry[]>>((groups, entry) => {
+                (groups[entry.date] ??= []).push(entry);
+                return groups;
+              }, {})
+            ).map(([date, entries]) => (
+              <section className="docs-section" key={date}>
+                <p className="docs-section-kicker">{date}</p>
+                {entries.map((entry) => (
+                  <div className="changelog-day-entry" key={entry.version}>
+                    <h2 className="docs-heading">{entry.version}</h2>
+                    <p className="docs-text">{entry.note}</p>
+                    {entry.sections.map((section) => (
+                      <div key={section.title} className="changelog-group">
+                        <h3 className="changelog-group-title">{section.title}</h3>
+                        <ul className="docs-list docs-list-bullets">
+                          {section.items.map((item) => (
+                            <li className="docs-list-item" key={item}>
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                 ))}
               </section>
