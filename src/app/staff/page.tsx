@@ -46,7 +46,8 @@ export default async function StaffPage() {
     PERMISSIONS.APPLICATIONS_FORMS,
   ].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
 
-  let pendingApplicationCount = 0;\n  let onHoldApplicationCount = 0;
+  let pendingApplicationCount = 0;
+  let onHoldApplicationCount = 0;
   if (canApplications && db) {
     const [pendingResult, holdResult] = await Promise.all([
       db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
