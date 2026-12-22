@@ -12,7 +12,8 @@ export async function GET() {
   const permissions = access.permissions;
   const canViewApplications = permissions.some((p) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW].includes(p as typeof PERMISSIONS.APPLICATIONS_MANAGE));
   const canViewUpdates = isOwner(session.userId) || permissions.includes(PERMISSIONS.UPDATES_MANAGE);
-  let applicationsPending = 0;\n  let applicationsOnHold = 0;
+  let applicationsPending = 0;
+  let applicationsOnHold = 0;
   if (canViewApplications) {
     const db = createAdminClient();
     if (db) {
