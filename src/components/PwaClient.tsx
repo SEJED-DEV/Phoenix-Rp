@@ -22,8 +22,17 @@ export function PwaClient() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
+    if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+    void navigator.serviceWorker.register("/sw.js", {
+      scope: "/",
+      updateViaCache: "none",
+    }).then(() => {
+      void clientLog("pwa.service_worker.ready");
+    }).catch((error: unknown) => {
+      void clientLog("pwa.service_worker.error", {
+        message: error instanceof Error ? error.message : String(error),
+      });
+    });
   }, []);
 
   useEffect(() => {
