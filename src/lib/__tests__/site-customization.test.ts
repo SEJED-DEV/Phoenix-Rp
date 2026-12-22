@@ -301,6 +301,29 @@ describe("site customization normalization", () => {
     ]);
   });
 
+  it("respects explicit external-tab choices and infers them when omitted", () => {
+    const result = normalizeSiteCustomization({
+      navLinks: [
+        { label: "External default", href: "https://example.com" },
+        { label: "Same tab", href: "https://example.org", external: false },
+      ],
+    }, fallback);
+    expect(result.navLinks).toEqual([
+      { label: "External default", href: "https://example.com", external: true },
+      { label: "Same tab", href: "https://example.org", external: false },
+    ]);
+  });
+
+  it("warns when a configurable destination contains an unsafe URL", () => {
+    const result = normalizeSiteCustomizationSection("links", {
+      discordUrl: "javascript:alert(1)",
+    }, fallback);
+    expect(result.values.discordUrl).toBe(fallback.discordUrl);
+    expect(result.warnings).toContain(
+      "Discord invite was not changed because the URL is invalid or uses an unsupported scheme."
+    );
+  });
+
   it("caps the taskbar at eight usable links", () => {
     const navLinks = Array.from({ length: 9 }, (_, index) => ({
       label: `Link ${index + 1}`,
