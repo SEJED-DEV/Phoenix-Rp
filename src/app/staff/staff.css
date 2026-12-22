@@ -425,3 +425,46 @@
 .logs-application-answer h2{font-size:16px;margin:8px 0 10px}
 .logs-application-answer>p:last-child{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
 @media(max-width:900px){.logs-source-grid{grid-template-columns:1fr}.logs-applicant-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Custom Discord/FiveM log channel dropdown. */
+.logs-channel-field { display:grid; gap:9px; }
+.logs-channel-field > span { color:var(--ink-muted); font-size:11px; font-weight:650; }
+.logs-channel-menu { position:relative; width:100%; }
+.logs-channel-trigger {
+  display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%;
+  min-height:46px; padding:0 14px; border:1px solid var(--line-strong); border-radius:12px;
+  background:color-mix(in srgb,var(--bg-soft) 72%,var(--bg-elev)); color:var(--ink);
+  font:inherit; font-size:13px; text-align:left; cursor:pointer;
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.logs-channel-trigger:hover,.logs-channel-menu.is-open .logs-channel-trigger {
+  border-color:color-mix(in srgb,var(--accent) 58%,var(--line-strong));
+  background:var(--bg-elev);
+}
+.logs-channel-trigger:focus-visible,.logs-channel-option:focus-visible {
+  outline:2px solid var(--accent-strong); outline-offset:2px;
+}
+.logs-channel-trigger-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.logs-channel-caret { flex:0 0 auto; color:var(--ink-muted); transition:transform .18s ease; }
+.logs-channel-menu.is-open .logs-channel-caret { transform:rotate(180deg); }
+.logs-channel-popover {
+  position:absolute; z-index:60; top:calc(100% + 8px); left:0; right:0;
+  display:grid; gap:3px; max-height:280px; overflow-y:auto; padding:6px;
+  border:1px solid var(--line-strong); border-radius:14px;
+  background:var(--bg-elev); box-shadow:0 24px 55px -18px rgba(0,0,0,.65);
+  animation:logs-channel-pop .16s ease;
+}
+@keyframes logs-channel-pop { from { opacity:0; transform:translateY(-4px) scale(.99); } to { opacity:1; transform:none; } }
+.logs-channel-option {
+  display:flex; align-items:center; gap:9px; width:100%; min-height:38px; padding:8px 10px;
+  border:0; border-radius:9px; background:transparent; color:var(--ink-muted);
+  font:inherit; font-size:12px; text-align:left; cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+.logs-channel-option:hover { background:var(--bg-soft); color:var(--ink); }
+.logs-channel-option.is-active { background:var(--accent-soft); color:var(--ink); }
+.logs-channel-hash { color:var(--ink-faint); font-weight:750; }
+.logs-channel-option>span:nth-child(2) { flex:1; }
+.logs-channel-check { color:var(--accent-strong); font-size:11px; }
+.logs-channel-error { overflow-wrap:anywhere; }
