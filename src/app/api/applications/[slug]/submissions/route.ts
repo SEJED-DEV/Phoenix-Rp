@@ -27,6 +27,8 @@ export async function POST(request: Request, context: Ctx) {
     return NextResponse.json({ error: eligibility.reason, message: eligibility.message }, { status });
   }
 
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 256 * 1024) return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
   const body = (await request.json().catch(() => ({}))) as unknown;
   const parsed = validateApplicationAnswers(form, body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
