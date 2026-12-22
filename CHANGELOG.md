@@ -1,6 +1,7 @@
 ## 2026-12-22 — Daily updates
 
 - Added explicit stage-level diagnostics to member-directory scans, separating Discord fetches from Supabase directory reads/writes and role-assignment operations. Sanitized nested network causes are now included in server logs and incident metadata.
+- Supabase member-directory snapshot reads now retry thrown transient network failures up to two times with bounded backoff (three attempts total). Structured Supabase query errors and non-network exceptions are not retried; the final failure retains its cause for incident diagnostics.
 - Discord member-directory page fetches now retry transient network failures with bounded backoff and retain safe nested network cause details (error name, cause, system code, and syscall) for server incidents.
 - The Errors Center now offers **Copy all incidents**, exporting every stored incident in paginated batches up to a 20,000-record safety limit.
 - Bulk export uses the existing full-access authorization and no-store response policy.
