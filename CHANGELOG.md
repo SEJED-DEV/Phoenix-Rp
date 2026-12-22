@@ -2,7 +2,7 @@
 
 - Enforced a server-side minimum score of 70/100 for application approvals; the API calculates the total from the current form rubric instead of trusting a client-provided total.
 - Prevented applicants from reviewing their own submissions, including the locked Owner account.
-- Restricted approval of staff-member applications to reviewers who hold every permission in the staff permission registry.
+- Restricted approval of staff-member applications to the locked Owner or a reviewer with an Admin role and every permission in the staff permission registry.
 - Updated the review interface to show the approval threshold, disable approval below 70, and explain self-review and staff-applicant restrictions.
 - Made the shared staff workspace refresh its active route automatically every 20 seconds while visible, and on window focus/tab visibility changes, without a full browser reload.
 - Updated the standalone user guide, developer guide, and README with the new rules and refresh behavior.
