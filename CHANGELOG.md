@@ -1,3 +1,8 @@
+## 2026-12-23 — Discord log renderer build fix
+
+- Fixed TypeScript narrowing in the Components V2 renderer by rendering nested layout nodes only when they expose child nodes. Leaf media and link components remain rendered by their dedicated branches.
+- Updated the in-site staff log documentation. This is a source-only fix; production has not been deployed or restarted.
+
 ## 2026-12-23 — Unified Logs workspace
 
 - Renamed the staff navigation item and website audit page from Activity Logs to Logs.
