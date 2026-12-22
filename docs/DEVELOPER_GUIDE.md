@@ -59,7 +59,7 @@ Application review is enforced in both the UI and the server endpoint:
 
 - `PATCH /api/staff/applications/submissions/[id]` rejects any reviewer whose Discord ID matches the applicant's ID. This applies even to the locked Owner.
 - The server calculates the score from the form's current rubric fields and submitted per-field scores; it does not trust a client-supplied total. An approval requires at least 70 points.
-- If the applicant currently has staff panel access, approval additionally requires the reviewer to hold every permission in `ALL_PERMISSIONS`. This check is performed server-side using current role assignments.
+- If the applicant currently has staff panel access, approval additionally requires the locked Owner or a reviewer with an Admin-named role and every permission in `ALL_PERMISSIONS`. This check is performed server-side using current role assignments.
 - The review UI disables approval below 70/100, prevents self-review actions, and explains the staff-applicant restriction. These client checks are usability only; the API remains authoritative.
 - A failed authorization or score check returns an explicit 4xx error and does not update the submission, send notifications, or send a Discord DM.
 
