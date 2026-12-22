@@ -4,6 +4,54 @@ import { LOCKED_OWNER_DISCORD_ID, PERMISSIONS, type PermissionKey } from "./cons
 export type StaffRole = { id: string; name: string; color: string; icon: string; description: string; locked: boolean; is_system: boolean; permissions: PermissionKey[] };
 
 type RoleNameRow = { id: string; name: string };
+async function syncDiscordRoleAssignments(db: NonNullable<ReturnType<typeof createAdminClient>>, discordId: string, accessToken?: string) {
+  const guildId = process.env.DISCORD_GUILD_ID?.trim();
+  if (!guildId || !accessToken) return;
+  try {
+    const response = await fetch(`https://discord.com/api/v10/users/@me/guilds/${encodeURIComponent(guildId)}/member`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    // A failed lookup must never revoke previously synced access.
+    if (!response.ok) return;
+    const member = await response.json() as { roles?: unknown };
+    const discordRoleIds = Array.isArray(member.roles)
+      ? member.roles.filter((id): id is string => typeof id === "string")
+      : [];
+    const { data: mappings, error: mappingsError } = await db
+      .from("staff_roles").select("id,discord_role_id").not("discord_role_id", "is", null);
+    if (mappingsError) return;
+    const discordRoleSet = new Set(discordRoleIds);
+    const desiredRoleIds = new Set(
+      ((mappings ?? []) as { id: string; discord_role_id: string | null }[])
+        .filter((role) => !!role.discord_role_id && discordRoleSet.has(role.discord_role_id))
+        .map((role) => role.id)
+    );
+    const { data: existing, error: existingError } = await db
+      .from("staff_user_roles").select("role_id")
+      .eq("discord_id", discordId).eq("assignment_source", "discord");
+    if (existingError) return;
+    const existingIds = new Set(((existing ?? []) as { role_id: string }[]).map((row) => row.role_id));
+    const additions = [...desiredRoleIds]
+      .filter((roleId) => !existingIds.has(roleId))
+      .map((role_id) => ({ discord_id: discordId, role_id, assignment_source: "discord" }));
+    if (additions.length) {
+      const { error } = await db.from("staff_user_roles").upsert(additions, {
+        onConflict: "discord_id,role_id", ignoreDuplicates: true,
+      });
+      if (error) return;
+    }
+    for (const roleId of existingIds) {
+      if (desiredRoleIds.has(roleId)) continue;
+      await db.from("staff_user_roles").delete()
+        .eq("discord_id", discordId).eq("role_id", roleId).eq("assignment_source", "discord");
+    }
+  } catch {
+    // Discord role sync is best-effort; login remains available during outages.
+  }
+}
+
 type UserRoleJoinRow = {
   role_id: string;
   staff_roles: {
@@ -19,7 +67,7 @@ type UserRoleJoinRow = {
   } | null;
 };
 
-export async function upsertProfile(input: { discordId: string; username: string; avatar: string }) {
+export async function upsertProfile(input: { discordId: string; username: string; avatar: string; accessToken?: string }) {
   const db = createAdminClient();
   if (!db) return { ok: false as const, reason: "no_db" as const };
   const now = new Date().toISOString();
@@ -44,8 +92,11 @@ export async function upsertProfile(input: { discordId: string; username: string
   // ensure at least User role
   const { data: existing } = await db.from("staff_user_roles").select("role_id").eq("discord_id", input.discordId);
   if ((!existing || existing.length === 0) && userRoleId) {
-    await db.from("staff_user_roles").insert({ discord_id: input.discordId, role_id: userRoleId });
+    await db.from("staff_user_roles").insert({ discord_id: input.discordId, role_id: userRoleId, assignment_source: "manual" });
   }
+
+  // Imported Discord roles are synchronized on login; manual assignments remain separate.
+  await syncDiscordRoleAssignments(db, input.discordId, input.accessToken);
 
   // welcome notification once
   const { data: welcome } = await db.from("notifications").select("id").eq("discord_id", input.discordId).eq("kind", "welcome").limit(1).maybeSingle();
