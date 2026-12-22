@@ -1,3 +1,9 @@
+## 2026-12-23 — Desktop-only Activity Logs
+
+- Restricted the `/staff/logs` explorer to desktop and laptop browsers. Mobile user agents receive a clear desktop-only explanation and a return link to the Staff Workspace instead of mounting the interactive log explorer or loading its audit data.
+- Preserved the existing signed-in staff permission check and left other staff pages, login behavior, routes, and APIs unchanged. The user-agent check is a device-experience gate, not a security boundary.
+- Updated the in-site user guide. Source changes are committed to GitHub `main`; production has not been deployed or restarted.
+
 ## 2026-12-23 — Custom responsive navigation and account menus
 
 - Rebuilt the public mobile navigation as a first-party disclosure panel instead of relying on the browser's native `details/summary` behavior. The panel uses the configured navigation links, indicates the current route, includes the theme selector, and closes on navigation, outside interaction, or Escape.
