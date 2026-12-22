@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  requireApplicationManage: vi.fn(),
+  requireApplicationPermission: vi.fn(),
+  requireApplicationAnyPermission: vi.fn(),
   createAdminClient: vi.fn(),
   listForms: vi.fn(),
   listFormCounts: vi.fn(),
@@ -9,7 +10,10 @@ const mocks = vi.hoisted(() => ({
   logEvent: vi.fn(async () => undefined),
 }));
 
-vi.mock("@/lib/staff/application-access", () => ({ requireApplicationManage: mocks.requireApplicationManage }));
+vi.mock("@/lib/staff/application-access", () => ({
+  requireApplicationPermission: mocks.requireApplicationPermission,
+  requireApplicationAnyPermission: mocks.requireApplicationAnyPermission,
+}));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.createAdminClient }));
 vi.mock("@/lib/applications-db", () => ({
   listForms: mocks.listForms,
@@ -23,7 +27,9 @@ import { GET, POST } from "../route";
 describe("/api/staff/applications", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireApplicationManage.mockResolvedValue({ ok: true, session: { userId: "u1", username: "Admin" }, userAgent: "ua" });
+    const gate = { ok: true, session: { userId: "u1", username: "Admin" }, userAgent: "ua" };
+    mocks.requireApplicationPermission.mockResolvedValue(gate);
+    mocks.requireApplicationAnyPermission.mockResolvedValue(gate);
     mocks.createAdminClient.mockReturnValue({});
     mocks.listForms.mockResolvedValue([{ id: "f1", slug: "whitelist" }]);
     mocks.listFormCounts.mockResolvedValue({ f1: { pending: 2, approved: 1, denied: 0 } });
@@ -31,7 +37,7 @@ describe("/api/staff/applications", () => {
   });
 
   it("returns 404 when permission gate fails", async () => {
-    mocks.requireApplicationManage.mockResolvedValue({ ok: false, response: new Response("not found", { status: 404 }) });
+    mocks.requireApplicationAnyPermission.mockResolvedValue({ ok: false, response: new Response("not found", { status: 404 }) });
     const res = await GET(new Request("http://localhost/api/staff/applications"));
     expect(res.status).toBe(404);
   });
