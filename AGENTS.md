@@ -24,3 +24,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
   - `/docs` (`src/app/docs/page.tsx`, `src/components/DocsContent.tsx`) must always include both **User guide** (simple, non-technical) and **Developer docs** (technical/code-level) views.
   - `/privacy` and `/terms` must reflect actual data handling and current terms.
 - When adding/changing features, routes, env vars, schema, or integrations, update README + CHANGELOG + in-site docs/privacy/terms in the same change.
+
+
+## Owner-directed Git workflow
+
+- Work directly on the existing `main` branch for this repository. Do not create temporary, feature, design, or experiment branches, and do not open pull requests unless the repository owner explicitly asks for them.
+- Commit approved changes directly to `main` and push to `origin main`.
+- Every commit must have a descriptive subject and a meaningful multi-line body. The body should read like a release note: summarize the purpose, then list the important fixes, features, behavior changes, and affected areas. Never use placeholder messages such as `update`, `fix`, or `changes` by themselves.
+- Do not delete or rewrite `main`. Branch cleanup is performed only when the owner explicitly requests it.
