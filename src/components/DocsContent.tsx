@@ -131,6 +131,7 @@ function UserDocs({ site }: { site: SiteConfig }) {
         <div className="docs-cards">
           <div className="docs-card"><h3 className="docs-card-title">Overview</h3><p className="docs-card-text">Shows the current Discord community snapshot, your assigned roles, recently active members, pending application activity, and shortcuts to the tools your permissions allow you to use. Staff pages refresh their server-rendered data automatically about every 20 seconds while visible and when you return to the tab.</p></div>
           <div className="docs-card"><h3 className="docs-card-title">Activity logs</h3><p className="docs-card-text">Lets authorized staff search and filter recorded actions. Use the filters to narrow results; available export actions use the active filters.</p></div>
+          <div className="docs-card"><h3 className="docs-card-title">Errors &amp; incidents</h3><p className="docs-card-text">A full-permission-only diagnostic center that automatically records supported browser errors, failed application API responses, and fatal rendering errors. Each incident has a copy action that includes the recorded activity from the 60 seconds immediately before its latest occurrence. Secret-like values are redacted from reports.</p></div>
           <div className="docs-card"><h3 className="docs-card-title">Application Center</h3><p className="docs-card-text">Authorized reviewers can open submissions, read answers, apply review scores, and record a decision. Approval requires 70/100 or higher; self-review is blocked, and staff applicants can only be approved by the locked Owner or an Admin with every staff permission. Reviewers can place applications on hold while arranging a conversation. Applicants receive in-site status notifications, and reviewers can optionally send a Discord DM. Form managers can edit questions and eligibility rules when those permissions are assigned.</p></div>
           <div className="docs-card"><h3 className="docs-card-title">Roles &amp; access</h3><p className="docs-card-text">Authorized managers can assign website permissions to staff roles, choose from an expanded icon library, and enable, disable, or delete eligible roles. Disabled roles remain assigned for record keeping but no longer grant permissions. Protected Owner/User roles and the last active admin-capable role cannot be disabled. Application permissions remain separate capabilities.</p></div>
           <div className="docs-card"><h3 className="docs-card-title">Site configuration</h3><p className="docs-card-text">The owner and authorized settings managers can update supported public-site content and navigation. Each settings section has its own save action; check the confirmation message after saving.</p></div>
@@ -481,6 +482,13 @@ journalctl -u phoenix-rp.service -f`}</code></pre>
           <code className="docs-code">export const instant = false</code> to allow blocking prerender. The
           <code className="docs-code">src/proxy.ts</code> file (successor of <code className="docs-code">middleware.ts</code>) refreshes the Supabase session.
         </p>
+      </section>
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">Diagnostics / security</p>
+        <h2 className="docs-heading">Error monitoring and incident reports</h2>
+        <p className="docs-text">The browser monitor captures uncaught runtime errors, unhandled promise rejections, and same-origin API responses with HTTP 500 or higher. The Next.js root error boundary reports fatal rendering failures. Incidents are stored in the Supabase <code className="docs-code">error_incidents</code> table. The Errors Center and its APIs require every permission in <code className="docs-code">ALL_PERMISSIONS</code>, checked server-side.</p>
+        <p className="docs-text">Copying an incident includes recorded audit events from the 60 seconds before its latest occurrence. It cannot reconstruct actions that were never logged. Sensitive values must not be included in diagnostic metadata. Apply migration <code className="docs-code">20261222000800_error_incident_logger.sql</code> before using persistent incident storage. See <code className="docs-code">docs/ERROR_MONITORING.md</code> for the operational details.</p>
       </section>
 
       <section className="docs-section">
