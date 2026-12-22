@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { clientLog } from "@/lib/client-log";
 import { categoryForAction, filterLogRows, labelForAction, summarizeDetails, type LogFilters, type LogRow } from "@/lib/logs";
@@ -250,6 +251,7 @@ function FragmentRow({ row, expanded, onToggle }: { row: LogRow; expanded: boole
               <div><span>Discord ID</span><code>{row.discord_id || "—"}</code></div>
               <div><span>User agent</span><code>{row.user_agent || "—"}</code></div>
               <div><span>Details</span><pre>{JSON.stringify(Object.fromEntries(Object.entries(row.details ?? {}).map(([key, value]) => [key.replace(/[_-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()), value])), null, 2)}</pre></div>
+              {row.action.startsWith("application.") && typeof row.details?.submissionId === "string" && typeof row.details?.slug === "string" ? <div><span>Application</span><Link className="btn btn-secondary btn-small" href={`/staff/applications/${encodeURIComponent(row.details.slug)}/submissions/${encodeURIComponent(row.details.submissionId)}`}>Open submitted application</Link></div> : null}
             </div>
           </td>
         </tr>
