@@ -3,7 +3,8 @@ import { getFormBySlug, hasPendingSubmission, updateSubmissionReview, type Appli
 
 function makeDb(result: unknown) {
   const maybeSingle = vi.fn(async () => ({ data: result, error: null }));
-  const eq3 = vi.fn(() => ({ maybeSingle }));
+  const inFilter = vi.fn(() => ({ maybeSingle }));
+  const eq3 = vi.fn(() => ({ maybeSingle, in: inFilter }));
   const eq2 = vi.fn(() => ({ eq: eq3, maybeSingle }));
   const eq = vi.fn(() => ({ eq: eq2, maybeSingle }));
   const select = vi.fn(() => ({ eq, maybeSingle }));
@@ -13,7 +14,7 @@ function makeDb(result: unknown) {
   const from = vi.fn(() => ({ select, update }));
   return {
     db: { from } as unknown as ApplicationDb,
-    calls: { select, eq, eq2, eq3, update, updateEq },
+    calls: { select, eq, eq2, eq3, inFilter, update, updateEq },
   };
 }
 
@@ -28,12 +29,13 @@ describe("applications-db", () => {
     expect(await getFormBySlug(empty.db, "missing")).toBeNull();
   });
 
-  it("checks pending submissions by status=pending", async () => {
+  it("checks pending and on-hold submissions by status", async () => {
     const stub = makeDb({ id: "s1" });
     await hasPendingSubmission(stub.db, "form1", "user1");
     expect(stub.calls.eq).toHaveBeenCalledWith("form_id", "form1");
     expect(stub.calls.eq2).toHaveBeenCalledWith("discord_id", "user1");
-    expect(stub.calls.eq3).toHaveBeenCalledWith("status", "pending");
+    expect(stub.calls.eq3).toHaveBeenCalledWith("status", ["pending", "on_hold"]);
+    expect(stub.calls.inFilter).toHaveBeenCalledWith("status", ["pending", "on_hold"]);
   });
 
   it("writes review fields and reviewed_at", async () => {
