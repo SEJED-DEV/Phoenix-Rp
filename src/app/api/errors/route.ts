@@ -46,6 +46,8 @@ function fingerprintFor(source: string, message: string, route: string, stack: s
 }
 
 export async function POST(request: Request) {
+  const contentLength = Number(request.headers.get("content-length") || "0");
+  if (contentLength > 16384) return NextResponse.json({ ok: false }, { status: 413 });
   const rawBody = await request.text();
   if (rawBody.length > 16384) return NextResponse.json({ ok: false }, { status: 413 });
 
