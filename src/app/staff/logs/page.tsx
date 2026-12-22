@@ -4,80 +4,51 @@ import { headers } from "next/headers";
 import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { LogsExplorer } from "@/components/LogsExplorer";
-import { categoryForAction, countBy, filterLogRows, type LogRow } from "@/lib/logs";
 
-export default async function StaffLogsPage() {
-  const session = await getSession();
+export const metadata = { title: "Logs" };
+
+type Props = { searchParams: Promise<{ user?: string }> };\n\nexport default async function StaffLogsPage({ searchParams }: Props) {
+  const query = await searchParams;\n  const userQuery = typeof query.user === "string" && /^\\d{15,22}$/.test(query.user) ? `?user=${encodeURIComponent(query.user)}` : "";\n  const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
   if (!session || !access?.permissions.includes(PERMISSIONS.PANEL_ACCESS)) notFound();
 
-  // Keep the heavy audit-log explorer desktop-only. This is a presentation
-  // restriction, not a replacement for the existing server-side permission check.
   const requestHeaders = await headers();
   const userAgent = requestHeaders.get("user-agent") ?? "";
   const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile|Opera Mini/i.test(userAgent);
 
   if (isMobileDevice) {
-    return (
-      <main className="staff-page">
-        <div className="container section-stack staff-page-inner">
-          <section className="card cc-panel" style={{ maxWidth: 680, margin: "48px auto", padding: 32, textAlign: "center" }}>
-            <p className="section-kicker">Desktop workspace</p>
-            <h1 className="page-title">Activity logs are <span className="text-accent">desktop only</span></h1>
-            <p className="page-lead" style={{ margin: "14px auto 22px" }}>
-              The Activity Logs explorer is currently available on desktop and laptop browsers only.
-              Open Phoenix RP on a computer to search, filter, inspect, and export audit records.
-            </p>
-            <Link className="btn btn-primary" href="/staff">Return to Staff Workspace</Link>
-          </section>
-        </div>
-      </main>
-    );
+    return <main className="staff-page"><div className="container section-stack staff-page-inner">
+      <section className="card cc-panel" style={{ maxWidth: 680, margin: "48px auto", padding: 32, textAlign: "center" }}>
+        <p className="section-kicker">Desktop workspace</p>
+        <h1 className="page-title">Logs are <span className="text-accent">desktop only</span></h1>
+        <p className="page-lead" style={{ margin: "14px auto 22px" }}>Open Phoenix RP on a computer to access Discord, FiveM, and website logs.</p>
+        <Link className="btn btn-primary" href="/staff">Return to Staff Workspace</Link>
+      </section>
+    </div></main>;
   }
 
-  const db = createAdminClient();
-  let rows: LogRow[] = [];
-  if (db) {
-    const { data } = await db
-      .from("audit_logs")
-      .select("id,discord_id,username,action,page,user_agent,details,created_at")
-      .order("created_at", { ascending: false })
-      .limit(2000);
-    rows = ((data ?? []) as unknown as LogRow[]).map((row) => ({
-      ...row,
-      details: row.details && typeof row.details === "object" ? row.details : {},
-    }));
-  }
-
-  const actions = Array.from(new Set(rows.map((row) => row.action))).sort();
-  const categories = Array.from(new Set(rows.map((row) => categoryForAction(row.action)))).sort();
-  const counts = { actions: countBy(rows, "action"), categories: countBy(rows, "category") };
-  const initialRows = filterLogRows(rows, { q: "", action: "all", category: "all", user: "all", from: "", to: "", sort: "newest" });
-
-  return (
-      <main className="staff-page">
-        <div className="container section-stack staff-page-inner">
-          <section className="cc-hero">
-            <div>
-              <p className="eyebrow"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff / Control Center</Link></p>
-              <h1 className="page-title">Activity <span className="text-accent">logs</span></h1>
-              <p className="page-lead">Every recorded action in one place. Search, filter, sort, inspect details, and export.</p>
-            </div>
-          </section>
-          {!db ? (
-            <section className="card cc-panel"><p className="panel-muted">Database is not configured.</p></section>
-          ) : (
-            <LogsExplorer
-              initialRows={initialRows}
-              initialActions={actions}
-              initialCategories={categories}
-              initialCounts={counts}
-              isOwner={session.userId === "985444871722631199"}
-            />
-          )}
-        </div>
-      </main>
-    );
+  return <main className="staff-page"><div className="container section-stack staff-page-inner">
+    <section className="cc-hero"><div>
+      <p className="eyebrow"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff / Control Center</Link></p>
+      <h1 className="page-title"><span className="text-accent">Logs</span></h1>
+      <p className="page-lead">Choose a log source to continue. You will make this choice each time you open Logs.</p>
+    </div></section>
+    <section className="logs-source-grid" aria-label="Choose log source">
+      <Link href="/staff/logs/discord" className="card cc-panel logs-source-card">
+        <p className="section-kicker">Community activity</p><h2 className="card-title">Discord Logs</h2>
+        <p className="panel-muted">Messages and moderation events collected by the Discord logging channels.</p>
+        <span className="btn btn-secondary">Open Discord Logs</span>
+      </Link>
+      <Link href="/staff/logs/fivem" className="card cc-panel logs-source-card">
+        <p className="section-kicker">Game server</p><h2 className="card-title">FiveM Logs</h2>
+        <p className="panel-muted">Anti-cheat bans, warnings, kicks, aimbot, and silent-aim events.</p>
+        <span className="btn btn-secondary">Open FiveM Logs</span>
+      </Link>
+      <Link href={"/staff/logs/website" + userQuery} className="card cc-panel logs-source-card">
+        <p className="section-kicker">Website activity</p><h2 className="card-title">Website Logs</h2>
+        <p className="panel-muted">Staff actions and recorded website audit events, with search and export tools.</p>
+        <span className="btn btn-secondary">Open Website Logs</span>
+      </Link>
+    </section>
+  </div></main>;
 }
