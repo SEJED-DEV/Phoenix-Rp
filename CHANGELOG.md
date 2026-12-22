@@ -1,3 +1,8 @@
+## 2026-12-22 — Global server error capture and Discord role clarity
+
+- Added a Next.js `onRequestError` instrumentation handler that records unhandled server request/render/action errors in the Error Center with sanitized route, error, stack, and request context metadata. Existing browser, route-boundary, and root-boundary reporting remains in place.
+- Updated member role controls and success messages to clearly state that assignment/removal applies to both Phoenix website access and the mapped Discord role.
+
 ## 2026-12-22 — Error Center quiet-period resolution
 
 - Unresolved incidents are automatically marked resolved once 48 hours pass without another occurrence, based on `last_seen_at`; the sweep runs when the owner opens or refreshes the Errors Center.
