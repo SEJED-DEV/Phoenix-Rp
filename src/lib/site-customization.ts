@@ -11,6 +11,10 @@ export type SiteCustomizationValues = Pick<
   | "maintenanceTitle"
   | "maintenanceMessage"
   | "maintenanceEta"
+  | "discordUrl"
+  | "connectUrl"
+  | "loginUrl"
+  | "botInviteUrl"
   | "navLinks"
   | "contextMenuItems"
   | "heroLineOne"
@@ -47,6 +51,10 @@ type SiteCustomizationInput = {
   maintenanceTitle?: unknown;
   maintenanceMessage?: unknown;
   maintenanceEta?: unknown;
+  discordUrl?: unknown;
+  connectUrl?: unknown;
+  loginUrl?: unknown;
+  botInviteUrl?: unknown;
   navLinks?: unknown;
   contextMenu?: unknown;
   heroLineOne?: unknown;
@@ -104,6 +112,13 @@ function safeHref(value: unknown) {
   return "";
 }
 
+function normalizeUrl(value: unknown, fallback: string, allowEmpty: boolean) {
+  if (typeof value !== "string") return fallback;
+  const trimmed = value.trim();
+  if (!trimmed && allowEmpty) return "";
+  return safeHref(trimmed) || fallback;
+}
+
 function slug(value: string) {
   return (
     value
@@ -126,7 +141,7 @@ function normalizeNavLinks(value: unknown, fallback: NavLinkItem[]) {
     })
     .filter((item): item is NavLinkItem => item !== null)
     .slice(0, 8);
-  return links.length ? links : fallback;
+  return links;
 }
 
 function normalizeContextMenu(value: unknown, fallback: ContextMenuItem[]) {
@@ -152,7 +167,7 @@ function normalizeContextMenu(value: unknown, fallback: ContextMenuItem[]) {
     })
     .filter((item): item is ContextMenuItem => item !== null)
     .slice(0, 10);
-  return items.length ? items : fallback;
+  return items;
 }
 
 function normalizeContentItems(
@@ -192,6 +207,10 @@ export function normalizeSiteCustomization(
       500
     ),
     maintenanceEta: pickString(input.maintenanceEta, fallback.maintenanceEta, 80),
+    discordUrl: normalizeUrl(input.discordUrl, fallback.discordUrl, false),
+    connectUrl: normalizeUrl(input.connectUrl, fallback.connectUrl, false),
+    loginUrl: normalizeUrl(input.loginUrl, fallback.loginUrl, false),
+    botInviteUrl: normalizeUrl(input.botInviteUrl, fallback.botInviteUrl, true),
     navLinks: normalizeNavLinks(input.navLinks, fallback.navLinks),
     contextMenuItems: normalizeContextMenu(input.contextMenu, fallback.contextMenuItems),
     heroLineOne: pickString(input.heroLineOne, fallback.heroLineOne, 80),
@@ -230,6 +249,7 @@ export function normalizeSiteCustomization(
 
 export const SITE_CUSTOMIZATION_SECTIONS = [
   "maintenance",
+  "links",
   "nav",
   "context",
   "landing",
@@ -243,6 +263,7 @@ export const SECTION_VALUE_KEYS: Record<
   readonly (keyof SiteCustomizationValues)[]
 > = {
   maintenance: ["maintenanceTitle", "maintenanceMessage", "maintenanceEta"],
+  links: ["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"],
   nav: ["navLinks"],
   context: ["contextMenuItems"],
   landing: [
@@ -278,6 +299,12 @@ export const SECTION_DB_COLUMNS = {
     maintenanceTitle: "maintenance_title",
     maintenanceMessage: "maintenance_message",
     maintenanceEta: "maintenance_eta",
+  },
+  links: {
+    discordUrl: "discord_url",
+    connectUrl: "connect_url",
+    loginUrl: "login_url",
+    botInviteUrl: "bot_invite_url",
   },
   nav: { navLinks: "nav_links" },
   context: { contextMenuItems: "context_menu" },
@@ -426,8 +453,8 @@ function listWarnings(
       const warnings = indexes.map(
         (index) => `Nav link ${index + 1} was skipped: a label and safe URL are required.`
       );
-      if (sameItems(normalized.navLinks, fallback.navLinks) && (itemCount === 0 || indexes.length === itemCount)) {
-        warnings.push("Navigation links were reset to defaults because none were valid.");
+      if (indexes.length > 0 && itemCount > 0 && indexes.length === itemCount) {
+        warnings.push("All navigation links were invalid; the saved navigation is now empty.");
       }
       return warnings;
     }
@@ -438,8 +465,8 @@ function listWarnings(
       const warnings = indexes.map(
         (index) => `Quick menu item ${index + 1} was skipped: a label and URL/action are required.`
       );
-      if (sameItems(normalized.contextMenuItems, fallback.contextMenuItems) && (itemCount === 0 || indexes.length === itemCount)) {
-        warnings.push("Quick menu items were reset to defaults because none were valid.");
+      if (indexes.length > 0 && itemCount > 0 && indexes.length === itemCount) {
+        warnings.push("All quick menu items were invalid; the saved menu is now empty.");
       }
       return warnings;
     }
