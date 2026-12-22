@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireApplicationManage } from "@/lib/staff/application-access";
+import { requireApplicationPermission } from "@/lib/staff/application-access";
+import { PERMISSIONS } from "@/lib/staff/constants";
 import { getSubmission, updateSubmissionReview } from "@/lib/applications-db";
 import { validateReviewInput, type ApplicationField, type ApplicationForm } from "@/lib/applications";
 import { logEvent } from "@/lib/audit";
@@ -23,7 +24,7 @@ function mapForm(row: FormRow): ApplicationForm {
 }
 
 export async function PATCH(request: Request, context: Ctx) {
-  const gate = await requireApplicationManage(request);
+  const gate = await requireApplicationPermission(request, PERMISSIONS.APPLICATIONS_REVIEW);
   if (!gate.ok) return gate.response;
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
