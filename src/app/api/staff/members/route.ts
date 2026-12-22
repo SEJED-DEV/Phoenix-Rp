@@ -42,9 +42,12 @@ export async function GET(request: Request) {
       : discordPage.error === "discord_not_configured" ? 503
       : discordPage.error === "discord_rate_limited" ? 429
       : 502;
+    const retryAfterMs = "retryAfterMs" in discordPage && typeof discordPage.retryAfterMs === "number"
+      ? discordPage.retryAfterMs
+      : undefined;
     return NextResponse.json(
-      { error: discordPage.error, retryAfterMs: "retryAfterMs" in discordPage ? discordPage.retryAfterMs : undefined },
-      { status, headers: "retryAfterMs" in discordPage ? { "Retry-After": String(Math.ceil(discordPage.retryAfterMs / 1000)) } : undefined }
+      { error: discordPage.error, retryAfterMs },
+      { status, headers: retryAfterMs !== undefined ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } : undefined }
     );
   }
 
@@ -154,8 +157,8 @@ export async function PATCH(request: Request) {
 
   if (action === "assign") {
     const { error } = await db.from("staff_user_roles").upsert(
-      { discord_id: discordId, role_id: roleId },
-      { onConflict: "discord_id,role_id", ignoreDuplicates: true }
+      { discord_id: discordId, role_id: roleId, assignment_source: "manual" },
+      { onConflict: "discord_id,role_id" }
     );
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   } else {
