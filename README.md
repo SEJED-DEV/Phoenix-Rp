@@ -134,15 +134,10 @@ The reference host runs this app as a **systemd** service and exposes it through
 # one command on a fresh Linux host (installs Node if missing, builds, starts systemd, enables automatic updates)
 APP_PORT=3010 bash scripts/setup-host.sh
 
-# manual equivalent
-cd /opt/phoenix-rp
-npm install --legacy-peer-deps
-npm run build
-systemctl enable --now phoenix-rp.service   # unit template: scripts/phoenix-rp.service
-
-# checks
+# monitor the app and automatic release timer
 curl -sI http://127.0.0.1:3010 | head -1
-journalctl -u phoenix-rp.service -f
+systemctl list-timers phoenix-rp-auto-update.timer --no-pager
+journalctl -u phoenix-rp-auto-update.service -n 50 --no-pager
 ```
 
 Routing a hostname to the app:
