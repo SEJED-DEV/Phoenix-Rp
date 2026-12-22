@@ -28,6 +28,8 @@ export default async function Icon() {
     }
   }
 
+  // Keep the fallback entirely CSS-based so image generation never needs
+  // to download a font for a text or symbol glyph.
   return new ImageResponse(
     (
       <div
@@ -39,12 +41,17 @@ export default async function Icon() {
           justifyContent: "center",
           borderRadius: 14,
           background: "#141210",
-          color: "#e6905f",
-          fontSize: 44,
-          fontWeight: 800,
         }}
       >
-        ✦
+        <div
+          style={{
+            width: 25,
+            height: 25,
+            borderRadius: 5,
+            background: "#e6905f",
+            transform: "rotate(45deg)",
+          }}
+        />
       </div>
     ),
     size
