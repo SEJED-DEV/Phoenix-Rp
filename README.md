@@ -1,221 +1,182 @@
-# Tunisian Phoenix RP — Website
+<div align="center">
 
-Official website for **[Tunisian Phoenix RP](https://phoenixrp.online)**, a Tunisian FiveM roleplay community.
+# Tunisian Phoenix RP
 
-> Born from fire, built by the community.
+### The official website for a community-built FiveM roleplay experience.
 
-This app is a Next.js (App Router) + TypeScript site with Supabase-backed theme persistence and public site settings. It includes the public landing page, Discord login, staff control center, owner-only settings, in-site docs/privacy/terms/changelog pages, and an owner-controlled maintenance screen.
+[![Website](https://img.shields.io/badge/Website-phoenixrp.online-e34b42?style=for-the-badge)](https://phoenixrp.online)
+[![Next.js](https://img.shields.io/badge/Next.js-16-111111?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Database-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
 
-**Created by [Sejed](https://sejed.dev) (sejed.dev).**  
-Repository: https://github.com/SEJED-DEV/Phoenix-Rp
+**Born from fire, built by the community.**
 
-## What’s in the site
+[Visit the website](https://phoenixrp.online) · [Read the user guide](./docs/USER_GUIDE.md) · [Self-hosting guide](./HOSTING.md) · [Report an issue](https://github.com/SEJED-DEV/Phoenix-Rp/issues)
 
-- **Landing page (`/`)** — full-viewport cinematic hero over the configured community video, a cinematic split-screen tour with numbered itinerary and join/connect CTAs, DB-driven server spec strip, about section, four roleplay paths, a three-step onboarding, and a join card.
-- **Apply Center (`/apply`, `/apply/whitelist`)** - DB-driven application hub with the exact Season III whitelist character form (12 bilingual questions, 100-point rubric), Discord login and configurable role eligibility, one pending application per form, and a staff Application Center (`/staff/applications`) to edit forms/eligibility and score, approve, or deny submissions. Approval is final and does not automatically assign Discord roles or send DMs.
-- **Docs (`/docs`)** — a detailed, user-first manual for accounts, navigation, applications, notifications, staff tools, and troubleshooting, with a separate **Developer docs** view for technical details.
-- **Changelog (`/changelog`)** — on-site summary of notable changes.
-- **404 (`not-found`)** — first-party responsive Phoenix RP not-found page with community branding and clear recovery links.
-- **Dynamic site settings** — all public site data lives in the single-row `site_settings` Supabase table: name/short name, canonical URL, tagline, Discord/connect/login URLs, logo/favicon, hero video/poster, banner, server specs, footer year, metadata title/description/keywords, shared UI labels (JSONB), every landing-page heading/caption/CTA, the four city paths, three onboarding steps and tour itinerary (JSONB), taskbar links and quick-menu items (JSONB), maintenance copy, and optional bot info. Safe fallback defaults keep the site running before Supabase is configured. The dynamic `/icon` route uses the configured uploaded logo and resolves relative media against the deployed application URL. Only the legal footer sentence structure is fixed; its year and community name are configurable.
-- **Privacy (`/privacy`)** and **Terms (`/terms`)** — kept up to date with actual behavior.
-- **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
-- **Page transitions** — App Router navigation fades and blurs between pages via a named `page-swap` React `ViewTransition` in `src/app/template.tsx` with opacity/filter-only CSS (so fixed chrome stays anchored), a `.page-transition` no-JS fallback, and a broad reduced-motion override.
-- **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and an owner-configured right-click quick menu on desktop. Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
-- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, `/staff/applications` Application Center, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. The owner-only `/staff/updates` center checks GitHub releases, displays incoming commits and changed files, and requires the owner to explicitly approve every production deployment. Pushing to GitHub never triggers a deployment or restart. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
+</div>
 
-## Tech stack
+---
 
-- Next.js 16 (App Router, `src/` directory, Turbopack)
-- React 19 + TypeScript
-- Supabase (`@supabase/supabase-js`, `@supabase/ssr`)
-- CSS theme tokens + CSS Modules
+## About
+
+Tunisian Phoenix RP is a community website built for a FiveM roleplay server. It brings the public community experience, applications, account features, and staff operations together in one responsive web application.
+
+The project is built with Next.js, React, TypeScript, and Supabase. Its site content and visual identity can be managed through the owner settings interface, while production releases remain under explicit owner approval.
+
+## Features
+
+### Public website
+- Cinematic landing page with configurable hero media, community information, server details, and calls to action.
+- Responsive navigation for desktop and mobile.
+- Configurable site name, logo, favicon, metadata, page copy, navigation links, and community destinations.
+- Theme preferences with Phoenix, light, dark, and system modes.
+- Branded documentation, changelog, privacy, terms, and not-found pages.
+
+### Accounts and applications
+- Discord OAuth sign-in and profile page.
+- Public application hub with configurable application forms and eligibility rules.
+- Whitelist application flow with staff review.
+- Application status and review tools for authorised staff.
+
+### Staff workspace
+- Permission-based staff control center.
+- Role and permission management.
+- Application review and moderation tools.
+- Audit/activity logs.
+- Site customisation and owner settings.
+- Owner-only production Update Center with commit review and explicit approval before deployment.
+
+### Notifications and installability
+- In-app notifications for supported account activity and release announcements.
+- Optional browser push notifications when Web Push credentials are configured and the visitor has granted permission.
+- Web app manifest and service worker for supported installable-browser experiences.
+
+## Technology
+
+| Area | Technology |
+|---|---|
+| Framework | Next.js App Router |
+| UI | React |
+| Language | TypeScript |
+| Database and server-side data | Supabase |
+| Authentication | Discord OAuth |
+| Browser push | Web Push / VAPID |
+| Testing | Vitest and Testing Library |
+| Runtime | Node.js |
 
 ## Getting started
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Create your env file:
-   ```bash
-   copy .env.example .env.local
-   ```
-   Set:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-3. Create the DB table (Supabase SQL editor): run [`supabase/schema.sql`](./supabase/schema.sql).
-4. Run the dev server:
-   ```bash
-   npm run dev
-   ```
-   Open http://localhost:3000.
+### Requirements
 
-## Guides
+- Node.js compatible with the version used by the project.
+- npm.
+- A Supabase project for database-backed features.
+- A Discord application for Discord sign-in.
 
-- [User Guide](./docs/USER_GUIDE.md) — how players, applicants, and staff use the website and its features.
-- [Self-Hosting Guide](./HOSTING.md) — complete steps to deploy an independent copy on your own Linux server, Supabase project, and hostname. It does not depend on the Phoenix RP production domain or infrastructure.
-- [Developer Guide](./docs/DEVELOPER_GUIDE.md) — architecture, code, APIs, and development workflow.
+### 1. Clone the repository
 
-## Project structure
+```bash
+git clone https://github.com/SEJED-DEV/Phoenix-Rp.git
+cd Phoenix-Rp
+npm install
+```
+
+### 2. Configure environment variables
+
+Create a local environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+Then configure the values required for the features you intend to use. Never commit `.env.local`, OAuth secrets, service-role keys, encryption keys, or VAPID private keys.
+
+Common configuration groups include:
+
+- **Supabase:** project URL, public/anonymous key, and server-side service-role key.
+- **Discord OAuth:** client ID, client secret, and callback URL.
+- **Session security:** a strong session secret and encryption key.
+- **Browser push (optional):** VAPID public key, private key, and subject.
+- **Discord server integration (optional):** bot token and guild ID.
+
+Use [`.env.example`](./.env.example) as the authoritative list of supported variable names and [`HOSTING.md`](./HOSTING.md) for deployment configuration. Keep all private values server-side.
+
+### 3. Set up the database
+
+1. Create a Supabase project.
+2. Apply the SQL schema and migrations in `supabase/` to that project.
+3. Configure the matching Supabase environment variables.
+4. Keep the service-role key private; it must never be exposed to browser code.
+
+The repository contains database schema and migration definitions only. It does not include a copy of the production database, production credentials, or a hosted Supabase instance.
+
+### 4. Start the development server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Useful commands
+
+```bash
+npm run dev       # Start the local development server
+npm run build     # Create a production build
+npm run start     # Start the production server
+npm run test      # Run the test suite
+npm run lint      # Run lint checks
+```
+
+## Project layout
 
 ```text
 src/
-  app/
-    page.tsx                 # Landing page
-    layout.tsx               # Root layout, fonts, metadata, theme boot
-    globals.css              # Theme tokens + base styles
-    api/theme/route.ts       # Theme preference API (GET/POST)
-    icon.tsx                 # Dynamic favicon from site settings
-    apply/page.tsx           # Public Apply Center hub
-    apply/[slug]/page.tsx    # Database-driven application form route\n    apply/whitelist/page.tsx # Whitelist application form
-    staff/applications/page.tsx # Staff Application Center
-    docs/page.tsx            # In-site docs (user/dev toggle)
-    changelog/page.tsx       # On-site changelog
-    not-found.tsx            # First-party branded 404 page
-    privacy/page.tsx         # Privacy policy
-    terms/page.tsx           # Terms of service
-  components/
-    SiteHeader.tsx           # Fixed floating pill header + desktop login dropdown
-    SiteConfigProvider.tsx   # Client site config context
-    MobileNav.tsx            # Fixed mobile bottom bar + menu
-    ThemeSwitcher.tsx        # Theme dropdown (radiogroup popover)
-    HeroVideo.tsx            # Hero loop, fades, poster fallback, autoplay retry
-    ContextMenu.tsx          # Custom desktop right-click menu
-    Reveal.tsx               # Scroll reveal observer
-    SiteFooter.tsx           # Footer
-    DocsContent.tsx          # User guide + developer docs content
-    PublicSiteFrame.tsx      # Shared header/footer for every public route
-  lib/
-    theme.ts                 # Theme types/constants
-    site.ts                  # Server-side site settings reader
-    site-config.ts           # Site config types, defaults, placeholders
-    supabase/                # Supabase client/server/middleware helpers
+  app/             Next.js routes, pages, and API handlers
+  components/      Shared interface and feature components
+  lib/             Authentication, permissions, data access, and utilities
 supabase/
-  schema.sql                 # theme_preferences + site_settings tables + RLS
-  migrations/                # Incremental SQL migrations
+  migrations/      Incremental database migrations
+  schema.sql       Consolidated database schema
+public/
+  deployment-status/  Static deployment-status page
+  sw.js               Service worker
+docs/
+  USER_GUIDE.md       Guide for website users
+  DEVELOPER_GUIDE.md  Technical project documentation
+scripts/           Development, database, and hosting scripts
 ```
 
-## Theme persistence
+## Documentation
 
-- Themes: `phoenix` (default), `light`, `dark`, `system`.
-- Stored in Supabase table `public.theme_preferences` (keyed by a random `visitor_id`) when Supabase env is configured.
-- `/api/theme` reads/writes the preference; the client also keeps a local copy for fast loading.
-- If Supabase env is missing/placeholder, the site runs normally and theme falls back to browser cookie/local storage.
-- See `/docs` (Developer tab) for details.
+- **[User Guide](./docs/USER_GUIDE.md)** — using the website, accounts, applications, notifications, and staff features.
+- **[Developer Guide](./docs/DEVELOPER_GUIDE.md)** — application structure, implementation details, and development workflow.
+- **[Self-Hosting Guide](./HOSTING.md)** — deployment requirements and instructions for running an independent installation.
+- **[Changelog](./CHANGELOG.md)** — notable project changes.
 
-## Site settings
+## Security and responsible configuration
 
-- Run `supabase/schema.sql` (or the migrations in `supabase/migrations/`) in your Supabase project, then edit the single `site_settings` row.
-- `site_url` is the canonical URL and the base used to resolve relative favicon/logo paths; `metadata_*` fields control the page title suffix, description prefix and keywords.
-- `ui_labels` is a JSONB object of shared navigation/action labels (Login, Join Discord, Docs, back to top, etc.), so header, footer and menus stay in sync.
-- `paths` and `steps` are JSONB arrays of `{ "title": "...", "description": "..." }`; the app reads them directly, so no code edit is needed to change the copy.
-- Text fields may use `{site}` (full name) and `{short}` (short name) placeholders; changing `site_name` propagates everywhere those placeholders are used.
-- Bot info (`bot_title`, `bot_description`, `bot_invite_url`) is optional. The main public site does not publish bot details, so no bot values are hardcoded; the block appears only when you set them.
-- `nav_links` and `context_menu` are JSONB arrays for the taskbar and desktop quick menu; both are validated and only allow safe internal/HTTPS-style destinations.
-- `tour_kicker`, `tour_title`, `tour_subtitle`, and `tour_items` drive the split-screen tour section; `maintenance_enabled`, `maintenance_title`, `maintenance_message`, and `maintenance_eta` drive the coming-back-soon screen. Locked owner/settings managers can still browse while maintenance is on. `SITE_MAINTENANCE=1|0` on the server overrides the DB flag in either direction.
-- The owner edits these through `/staff/settings` → **Site Customise**. Discord bot connection details come from server-only `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID`; the UI shows only connection status and role names, never token/guild values.
-- Admin changes require an update to the database row or the owner settings UI — no redeploy.
+- Do not commit secrets, database exports, user data, private keys, or production environment files.
+- Use a separate Supabase project and Discord application for development or self-hosted deployments.
+- Configure OAuth callback URLs and allowed origins for your own domain.
+- Use HTTPS in production.
+- Restrict server-side credentials to trusted server code.
+- Review database migrations before applying them to an existing database.
+- Report security vulnerabilities privately to the project maintainer rather than publishing exploit details in an issue.
 
-## Scripts
+## Production releases
 
-- `npm run dev` — start dev server
-- `npm run build` — production build
-- `npm run start` — run production server
-- `npm run test` — Vitest test suite
-- `npm run lint` — lint
+Pushing code to GitHub does **not** automatically deploy this application. The production Update Center presents incoming changes for review, and the authorised owner must explicitly approve the exact release before deployment begins.
 
-## Production deployment
-
-Releases are never deployed automatically. The owner reviews incoming commits in `/staff/updates` and explicitly approves each production deployment. See [HOSTING.md](./HOSTING.md#owner-approved-production-deployments) for the approval and deployment lifecycle.
-
-The reference host runs this app as a **systemd** service and exposes it through its own reverse proxy/tunnel. Production deployments are started only after explicit owner approval in the Update Center. Each installation must configure its own domain, tunnel, database, and credentials; the self-hosting guide does not depend on the reference host.
-
-```bash
-# one command on a fresh Linux host (installs Node if missing, builds, and starts systemd)
-APP_PORT=3010 bash scripts/setup-host.sh
-
-# monitor the app
-curl -sI http://127.0.0.1:3010 | head -1
-journalctl -u phoenix-rp.service -n 50 --no-pager
-```
-
-Routing a hostname to the app:
-
-```bash
-cloudflared tunnel route dns <tunnel-name> <hostname>   # creates the CNAME for the tunnel
-# then add to ~/.cloudflared/config.yml:
-#   - hostname: <hostname>
-#     service: http://127.0.0.1:3010
-pm2 restart tunnel    # only if cloudflared is managed by PM2
-```
-
-Notes:
-
-- Never stop or reconfigure unrelated services to free a port — pick another port (`APP_PORT=3011`).
-- This build enables **Cache Components**; cookie-reading routes declare `export const instant = false` (see `src/app/layout.tsx`). The Supabase session refresh lives in `src/proxy.ts` (the `middleware.ts` convention is deprecated in Next 16).
-- Supabase is optional at runtime; without env values the theme falls back to cookie/localStorage.
-- Before deploying, apply new migrations in `supabase/migrations/` in order (including `20261221000000_site_settings_updated_at.sql`, `20261221000001_role_sort_order.sql`, `20261221000002_application_center.sql`, and `20261221000003_application_permissions.sql`) to the local Supabase instance. To migrate legacy whitelist rows once, run `python3 scripts/import-whitelist-applications.py --dry-run` then without `--dry-run` with `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`) and `SUPABASE_SERVICE_ROLE_KEY` exported. `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, and the optional `SITE_MAINTENANCE` override belong only in server-side `.env.local`.
-
-## APISIX (security gateway / reverse proxy)
-
-For hosting behind an APISIX gateway (WAF, rate limit, IP rules, logging), use:
-
-```bash
-# 1) Install APISIX quickstart (Docker)
-curl -sL https://run.api7.ai/apisix/quickstart | sh
-
-# 2) Verify
-curl -sI http://127.0.0.1:9080 | grep Server
-
-# 3) Get admin key
-docker exec apisix-quickstart cat /usr/local/apisix/conf/config.yaml | grep -A3 "admin_key"
-```
-
-Then configure GeoIP/WAF plugins and create a route pointing upstream to the app (e.g. `127.0.0.1:3010` for Next.js). See the full APISIX Admin API route example in the project notes/docs; keep admin key secret and restrict exposed ports on the VPS firewall.
+This approval requirement is intentional: a GitHub push alone must never cause an unexpected production restart or downtime.
 
 ## Community
 
-- Discord and connect links are configured in the `site_settings` table (no hardcoded community links in the app).
-- Website: https://phoenixrp.online
+- **Website:** [phoenixrp.online](https://phoenixrp.online)
+- **Support:** [Sejed.dev Support](https://sejed.dev)
 
-## Tests
+## Credits and license
 
-```bash
-npm run test
-```
+Created and maintained by **[Sejed TRABELSSI](https://sejed.dev)**.
 
-Tests use Vitest + Testing Library (`jsdom`) and cover theme/env logic and core page rendering.
-
-## Creator / License
-
-- Creator: **[Sejed](https://sejed.dev)** (https://sejed.dev)
-- License: see [LICENSE](./LICENSE) (private/use allowed with attribution to Sejed / sejed.dev).
-
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Please keep `README.md`, `CHANGELOG.md`, and the in-site `/docs` + `/privacy`/`/terms` pages updated with any behavior changes.
-
-
-## Staff panel / auth / notifications (next.phoenixrp.online)
-
-- Discord login routes: `/api/auth/login`, `/api/auth/callback`, `/api/auth/logout`, `/api/auth/me`
-- Staff Control Center: `/staff` (requires `panel.access`; non-staff/non-logged-in users get 404)
-- Owner settings: `/staff/settings` (owner-only gear on `/staff`; manages DB roles/permissions)
-- Roles API/UI: `/api/staff/roles` + `/staff/settings` (Owner locked/first, User default/non-deletable, owner-only reorder via up/down controls + `POST /api/staff/roles/reorder`, at least one admin-capable role required)
-- Activity logs: `/staff/logs` (search/filter/sort/export audit logs)
-- Application Center: `/apply` hub, `/apply/whitelist` public form, `/staff/applications` (form editing, eligible Discord roles, 100-point review scoring, final approve/deny)
-- Profile: `/profile` (push notification device settings; not shown inside staff panel)
-- Notifications: header bell + `/api/notifications*`
-- Push: `/api/push/subscribe`, `/api/push/test` (requires VAPID keys)
-- PWA: `/manifest.webmanifest` + `public/sw.js` + install prompt
-
-### Required env (server)
-- `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`
-- `SESSION_SECRET`
-- `SUPABASE_SERVICE_ROLE_KEY` (for staff/notifications DB writes)
-- `ENCRYPTION_KEY` (AES-GCM for sensitive stored values)
-- `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (for push)
-- `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` (optional; live Discord server stats on `/staff`)
-
-### DB migrations
-Apply migrations in `supabase/migrations/` (including staff panel, role icons/audit logs, tour section, and staff role active-state migrations) to the local/self-hosted Supabase DB before using staff features.
+See [LICENSE](./LICENSE) for the terms governing use, modification, and distribution. Third-party packages and assets remain subject to their respective licenses.
