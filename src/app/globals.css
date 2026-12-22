@@ -1790,8 +1790,8 @@ main[id] {
   position: relative;
   z-index: 1;
 }
-.staff-workspace > .site-header,
-.staff-workspace > .site-footer { display: none !important; }
+.staff-content > .site-header,
+.staff-content > .site-footer { display: none !important; }
 .staff-sidebar {
   width: 252px;
   min-width: 252px;
