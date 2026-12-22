@@ -94,7 +94,6 @@ export function MembersManager() {
       {loading ? <div className="members-empty">Loading member directory…</div> : filtered.length ? (
         <div className="members-list">
           {filtered.map((member) => {
-            const self = capabilities ? false : false;
             const selectedRole = selectedRoles[member.discordId] || "";
             const canEditTarget = !member.isStaff || !!capabilities?.manageStaff;
             return (
