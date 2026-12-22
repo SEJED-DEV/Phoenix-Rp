@@ -1,3 +1,11 @@
+## 2026-12-23 — Unified Logs workspace
+
+- Renamed the staff navigation item and website audit page from Activity Logs to Logs.
+- Made the `/staff/logs` landing page a mandatory source selector on every visit; the selection is never persisted. Staff choose Discord Logs, FiveM Logs, or Website Logs.
+- Added Discord message browsing for the seven channels in the Discord server's Cortex Logs category and FiveM anti-cheat browsing for the five channels in its Fivem Logs category. Messages are fetched server-side with the existing bot credential, staff permission checks, channel allow-listing, and cursor-based pagination; the bot token is never sent to the browser.
+- Kept existing website audit search, filters, and exports under Website Logs. Application audit entries now link to an individual, permission-protected submission page.
+- Updated the in-site user guide. Production has not been deployed or restarted.
+
 ## 2026-12-23 — Desktop-only Activity Logs
 
 - Restricted the `/staff/logs` explorer to desktop and laptop browsers. Mobile user agents receive a clear desktop-only explanation and a return link to the Staff Workspace instead of mounting the interactive log explorer or loading its audit data.
