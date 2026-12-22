@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 APP_DIR="${PHOENIX_APP_DIR:-/opt/phoenix-rp}"
+APP_PORT="${PHOENIX_APP_PORT:-3010}"
 NODE_USER="${PHOENIX_UPDATE_USER:-root}"
 
 if [[ "$(id -u)" -ne 0 ]]; then
@@ -33,6 +34,7 @@ Type=oneshot
 User=$NODE_USER
 WorkingDirectory=$APP_DIR
 Environment=PHOENIX_APP_DIR=$APP_DIR
+Environment=PHOENIX_APP_PORT=$APP_PORT
 ExecStart=/usr/bin/flock -n /var/lock/phoenix-rp-update.lock /usr/bin/env bash $APP_DIR/scripts/auto-update-production.sh
 Nice=10
 IOSchedulingClass=best-effort
