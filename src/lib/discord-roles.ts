@@ -123,6 +123,7 @@ export type DiscordRoleMember = {
   username: string;
   displayName: string;
   avatar: string;
+  roleIds?: string[];
 };
 
 export type DiscordGuildMember = {
@@ -187,6 +188,7 @@ export async function fetchDiscordGuildMembersPage(after?: string | null) {
 
       const batch = await response.json() as Array<{
         user?: { id?: string; username?: string; global_name?: string | null; avatar?: string | null };
+        roles?: string[];
       }>;
       const members = batch.flatMap((entry): DiscordGuildMember[] => {
         const user = entry.user;
@@ -197,6 +199,7 @@ export async function fetchDiscordGuildMembersPage(after?: string | null) {
           username,
           displayName: user.global_name || username,
           avatar: memberAvatar(user.id, user.avatar),
+          roleIds: Array.isArray(entry.roles) ? entry.roles.filter((roleId): roleId is string => typeof roleId === "string") : [],
         }];
       });
 
@@ -217,4 +220,49 @@ export async function fetchDiscordGuildMembersPage(after?: string | null) {
   }
 
   return { ok: false as const, error: "discord_rate_limited", retryAfterMs: 1000, members: [] as DiscordGuildMember[] };
+}
+
+
+/**
+ * Fetch every member holding a Discord role. Pagination is sequential and uses
+ * the same Discord-provided rate-limit reset information as the full directory.
+ */
+export async function fetchDiscordRoleMembers(roleId: string) {
+  const members: DiscordRoleMember[] = [];
+  const seen = new Set<string>();
+  let after: string | null = null;
+
+  while (true) {
+    const page = await fetchDiscordGuildMembersPage(after);
+    if (!page.ok) {
+      return {
+        ok: false as const,
+        error: page.error,
+        ...( "retryAfterMs" in page ? { retryAfterMs: page.retryAfterMs } : {}),
+        members: [] as DiscordRoleMember[],
+      };
+    }
+
+    for (const member of page.members) {
+      if (member.roleIds?.includes(roleId)) {
+        members.push({
+          id: member.id,
+          username: member.username,
+          displayName: member.displayName,
+          avatar: member.avatar,
+        });
+      }
+    }
+
+    const nextAfter = page.nextAfter || null;
+    if (!nextAfter) break;
+    if (seen.has(nextAfter) || nextAfter === after) {
+      return { ok: false as const, error: "discord_pagination_loop", members: [] as DiscordRoleMember[] };
+    }
+    seen.add(nextAfter);
+    after = nextAfter;
+    if (page.waitMs > 0) await wait(page.waitMs);
+  }
+
+  return { ok: true as const, error: null, members };
 }
