@@ -117,7 +117,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "role_not_assignable" }, { status: 400 });
   }
   if (action === "assign" && !isOwner(auth.session.userId)
-    && role.permissions.some((permission) => !auth.access.permissions.includes(permission))) {
+    && role.permissions.some((permission) => !auth.access.permissions.includes(permission as (typeof PERMISSIONS)[keyof typeof PERMISSIONS]))) {
     return NextResponse.json({ error: "role_exceeds_actor_access" }, { status: 403 });
   }
 
