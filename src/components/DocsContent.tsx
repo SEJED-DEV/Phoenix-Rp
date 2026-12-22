@@ -47,162 +47,128 @@ function UserDocs({ site }: { site: SiteConfig }) {
   return (
     <div className="docs-body">
       <section className="docs-section">
-        <p className="docs-section-kicker">Welcome</p>
-        <h2 className="docs-heading">What is {site.siteName}?</h2>
+        <p className="docs-section-kicker">01 / Start here</p>
+        <h2 className="docs-heading">Welcome to {site.siteName}</h2>
         <p className="docs-text">
-          {site.siteName} is a FiveM roleplay community built on passion,
-          authenticity, and the spirit of Tunisia. It&apos;s a place where you
-          can create a character, join a living city, and write your own story
-          with other players.
+          This guide explains how to use the Phoenix RP website, sign in, manage your account,
+          submit applications, and access staff tools when they are assigned to you. You do not
+          need technical knowledge to use the website.
         </p>
         <p className="docs-text">
-          Whether you want to protect the city, save lives, build a business,
-          or take risks in the underground — there&apos;s a place for you here.
+          The website is the community hub. Discord is used for announcements and communication,
+          while FiveM is where you join the roleplay server. Keep your Discord account secure and
+          use the same account whenever you sign in to the website.
         </p>
       </section>
 
       <section className="docs-section">
-        <p className="docs-section-kicker">Getting started</p>
-        <h2 className="docs-heading">How to join</h2>
+        <p className="docs-section-kicker">02 / Your account</p>
+        <h2 className="docs-heading">Sign in with Discord</h2>
         <ol className="docs-list">
-          <li className="docs-list-item">
-            <strong>Join our Discord.</strong> This is where the community lives.
-            Use the &ldquo;Join the Discord&rdquo; button on the home page or the Discord
-            option in the Login menu.
-          </li>
-          <li className="docs-list-item">
-            <strong>Read the rules and get ready.</strong> Take a moment to
-            understand how the city works so everyone has a good experience.
-          </li>
-          <li className="docs-list-item">
-            <strong>Connect to the server.</strong> Open FiveM and connect using{" "}
-            <code className="docs-code">{site.connectCode}</code>.
-          </li>
+          <li className="docs-list-item"><strong>Open the account control.</strong> On desktop, use the Login button in the floating header. On a phone, use the Login with Discord control in the bottom bar.</li>
+          <li className="docs-list-item"><strong>Authorize Phoenix RP.</strong> Discord displays the identity information requested by the website. Review the prompt and approve it to continue.</li>
+          <li className="docs-list-item"><strong>Return to the website.</strong> Your Discord name and avatar appear in the account control when sign-in succeeds.</li>
+          <li className="docs-list-item"><strong>Use the account menu.</strong> Select your avatar/name to open the menu. It contains Profile and Logout; Staff Panel appears for staff members, and Owner Settings appears for the owner.</li>
         </ol>
+        <p className="docs-text">
+          Signing in does not automatically make an account staff or grant extra permissions.
+          Staff access is assigned by the community owner through the staff role system.
+        </p>
       </section>
 
       <section className="docs-section">
-        <p className="docs-section-kicker">Choose your path</p>
-        <h2 className="docs-heading">Life in the city</h2>
+        <p className="docs-section-kicker">03 / Navigation</p>
+        <h2 className="docs-heading">Find your way around</h2>
+        <ul className="docs-list docs-list-bullets">
+          <li className="docs-list-item"><strong>Desktop header.</strong> The floating navigation stays available while you browse. Use its links to visit the configured site sections. The account control is on the right.</li>
+          <li className="docs-list-item"><strong>Mobile bottom bar.</strong> On phones, the navigation is moved to a fixed bar at the bottom of the screen. It includes your account control (or Discord login), notifications when signed in, and the menu button.</li>
+          <li className="docs-list-item"><strong>Mobile account menu.</strong> Tap your avatar/name to open the same account actions available on desktop: Profile, Staff Panel when authorized, Owner Settings for the owner, and Logout. Tap outside the menu to close it.</li>
+          <li className="docs-list-item"><strong>Menu links.</strong> The menu button opens the site's configured navigation links and the theme selector. Some links may open Discord or another external service in a new tab.</li>
+          <li className="docs-list-item"><strong>Footer.</strong> The footer contains community links, documentation, changelog, privacy information, and terms.</li>
+        </ul>
+      </section>
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">04 / Personal settings</p>
+        <h2 className="docs-heading">Profile, themes, and notifications</h2>
+        <h3 className="docs-card-title">Your profile</h3>
+        <p className="docs-text">
+          Open the account menu and choose <strong>Profile</strong> to review your signed-in account
+          and notification preferences. Your displayed name and avatar come from Discord.
+        </p>
+        <h3 className="docs-card-title">Choose a theme</h3>
+        <ul className="docs-list docs-list-bullets">
+          <li className="docs-list-item"><strong>Phoenix:</strong> the default branded appearance.</li>
+          <li className="docs-list-item"><strong>Light:</strong> a brighter interface.</li>
+          <li className="docs-list-item"><strong>Dark:</strong> a neutral dark interface.</li>
+          <li className="docs-list-item"><strong>System:</strong> follows your device's appearance preference.</li>
+        </ul>
+        <p className="docs-text">On desktop, open the theme control in the header. On mobile, open the bottom-bar menu and use the Theme selector. Your preference is saved for the browser and, when the database is available, synchronized with your website preference.</p>
+        <h3 className="docs-card-title">Notifications</h3>
+        <p className="docs-text">The notification bell opens your website notifications. Open Profile to manage push notifications for the current device. Your browser may ask permission before it can display notifications; choose Allow only if you want them. If you previously blocked permission, change it in your browser's site settings.</p>
+      </section>
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">05 / Applications</p>
+        <h2 className="docs-heading">How to submit an application</h2>
+        <ol className="docs-list">
+          <li className="docs-list-item"><strong>Open the Apply Center.</strong> Choose Apply from the website navigation or visit <a className="docs-link" href="/apply">/apply</a>.</li>
+          <li className="docs-list-item"><strong>Choose an available form.</strong> Each card explains what the application is for. Forms that are closed or unavailable cannot be submitted.</li>
+          <li className="docs-list-item"><strong>Sign in with Discord.</strong> Applications are linked to your Discord account so staff can identify the submission.</li>
+          <li className="docs-list-item"><strong>Check eligibility.</strong> Some forms require specific Discord roles. Depending on the rules configured for that form, you may need at least one allowed role, every required role, and must not have any excluded role. If you are not eligible, the form explains that it cannot be submitted.</li>
+          <li className="docs-list-item"><strong>Answer every question carefully.</strong> Read the wording and any instructions before submitting. Do not submit jokes, copied answers, or information that is not yours.</li>
+          <li className="docs-list-item"><strong>Submit once and wait.</strong> The system prevents more than one pending submission per form. If you already have a pending application, wait for staff to review it instead of submitting another.</li>
+        </ol>
+        <h3 className="docs-card-title">What happens after submission?</h3>
+        <p className="docs-text">Your application is stored for the staff team to review. Staff may score answers, request internal review, approve, or deny the submission according to the form's process. A final decision is made by staff. Approval does not automatically assign a Discord role, send a direct message, or guarantee an in-game position unless the staff team separately confirms it.</p>
+        <p className="docs-text">If the form says you are ineligible, check that you are signed in to the correct Discord account and that you have the required server roles. If you believe the role information is incorrect, contact staff through the official Discord server.</p>
+      </section>
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">06 / Staff workspace</p>
+        <h2 className="docs-heading">Using the Staff Panel</h2>
+        <p className="docs-text">The Staff Panel is only visible to accounts that have been granted staff access. Open your account menu and select Staff Panel, or visit <a className="docs-link" href="/staff">/staff</a> after signing in. The panel has its own navigation and does not use the public site's desktop header or mobile bottom bar.</p>
         <div className="docs-cards">
-          {site.paths.map((path) => (
-            <div className="docs-card" key={path.title}>
-              <h3 className="docs-card-title">{path.title}</h3>
-              <p className="docs-card-text">{path.description}</p>
-            </div>
-          ))}
+          <div className="docs-card"><h3 className="docs-card-title">Overview</h3><p className="docs-card-text">Shows the current Discord community snapshot, your assigned roles, recently active members, and shortcuts to the tools your permissions allow you to use.</p></div>
+          <div className="docs-card"><h3 className="docs-card-title">Activity logs</h3><p className="docs-card-text">Lets authorized staff search and filter recorded actions. Use the filters to narrow results; available export actions use the active filters.</p></div>
+          <div className="docs-card"><h3 className="docs-card-title">Application Center</h3><p className="docs-card-text">Authorized reviewers can open submissions, read answers, apply review scores, and record a decision. Form managers can edit questions and eligibility rules when those permissions are assigned.</p></div>
+          <div className="docs-card"><h3 className="docs-card-title">Roles &amp; access</h3><p className="docs-card-text">Authorized managers can assign website permissions to staff roles. Application permissions are separate capabilities, so viewing submissions, reviewing them, editing questions, changing eligibility, and managing forms can be granted independently.</p></div>
+          <div className="docs-card"><h3 className="docs-card-title">Site configuration</h3><p className="docs-card-text">The owner and authorized settings managers can update supported public-site content and navigation. Each settings section has its own save action; check the confirmation message after saving.</p></div>
+          <div className="docs-card"><h3 className="docs-card-title">Deployment Center</h3><p className="docs-card-text">Owner-only tool for reviewing the latest GitHub release and deploying it to the production server. A deployment may briefly interrupt the website. Follow the live deployment status page after confirming an update.</p></div>
         </div>
+        <p className="docs-text">You may not see every section listed above. Navigation items and API actions are restricted by your assigned permissions. If a tool is missing, ask the owner to review your role rather than attempting to access another staff member's account.</p>
       </section>
 
       <section className="docs-section">
-        <p className="docs-section-kicker">Website settings</p>
-        <h2 className="docs-heading">Themes</h2>
-        <p className="docs-text">
-          You can change how the website looks using the theme switcher. On phones
-          it lives inside the bottom-bar menu; on larger screens it stays in the
-          top bar. There are four options:
-        </p>
+        <p className="docs-section-kicker">07 / Updates and community</p>
+        <h2 className="docs-heading">Changelog, maintenance, and the 404 page</h2>
         <ul className="docs-list docs-list-bullets">
-          <li className="docs-list-item">
-            <strong>Phoenix</strong> — the default branded look (warm and dark).
-          </li>
-          <li className="docs-list-item">
-            <strong>Light</strong> — a bright, clean look.
-          </li>
-          <li className="docs-list-item">
-            <strong>Dark</strong> — a neutral dark look.
-          </li>
-          <li className="docs-list-item">
-            <strong>System</strong> — follows your device&apos;s light/dark setting automatically.
-          </li>
-        </ul>
-        <p className="docs-text">
-          Your choice is saved in a small database record tied to a random browser
-          ID, so it stays the same after cookies are cleared (as long as you use the
-          same browser profile). We also save it in your browser for speed.
-        </p>
-      </section>
-
-      <section className="docs-section">
-        <p className="docs-section-kicker">Website settings</p>
-        <h2 className="docs-heading">Moving around the site</h2>
-        <ul className="docs-list docs-list-bullets">
-          <li className="docs-list-item">
-            <strong>Floating menu bar.</strong> The bar at the top stays visible
-            while you scroll (it floats over the page) and doesn&apos;t take extra layout space.
-            On phones, navigation moves to a fixed bottom bar with a Discord login
-            button and a menu.
-          </li>
-          <li className="docs-list-item">
-            <strong>Login menu.</strong> On larger screens, the Login button opens a
-            dropdown with Discord login and Join Discord items. On phones, the
-            bottom bar has a direct Discord login button and the theme selector is
-            inside the menu.
-          </li>
-          <li className="docs-list-item">
-            <strong>Background video.</strong> The home page plays a short,
-            silent city clip behind the title. If autoplay is blocked, it retries
-            after your first interaction and a still image shows instead.
-          </li>
-          <li className="docs-list-item">
-            <strong>Account &amp; notifications.</strong> After Discord sign-in, your profile photo opens a menu
-            (Profile, Staff Panel for staff, Owner Settings for the owner, Logout). The bell shows notifications. Push notification settings live on{" "}
-            <a className="docs-link" href="/profile">/profile</a>.
-          </li>
-          <li className="docs-list-item">
-            <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord server stats and activity logs.
-            Logs use friendly action labels and per-user chips; the active filters also control CSV/JSON exports. The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
-            In Site Customise, each section saves on its own; if a value is unsafe or empty, the page tells you what was changed and the site updates right away.
-          </li>
-          <li className="docs-list-item">
-            <strong>Apply Center.</strong> Start at <a className="docs-link" href="/apply">/apply</a> and choose the
-            Whitelist application (<a className="docs-link" href="/apply/whitelist">/apply/whitelist</a>). Sign in with
-            Discord first; depending on staff configuration, an eligible Discord role may also be required. The Season III
-            character application has 12 questions (English and Arabic) scored against a 100-point rubric. You may have
-            only one pending application per form. Staff review decisions are final, and approval does not automatically
-            assign a Discord role or send a DM/announcement.
-          </li>
-          <li className="docs-list-item">
-            <strong>Page transitions.</strong> Moving between pages uses a subtle fade and blur so fixed navigation stays put.
-            If your device requests reduced motion, the animations are turned off.
-          </li>
-          <li className="docs-list-item">
-            <strong>Tour &amp; maintenance.</strong> The “Take the tour” section is a split-screen preview with Discord and connect buttons.
-            If the owner turns maintenance on, visitors see a coming-back-soon screen with custom copy; the owner and settings managers can still browse.
-          </li>
-          <li className="docs-list-item">
-            <strong>Changelog &amp; missing pages.</strong> See{" "}
-            <a className="docs-link" href="/changelog">/changelog</a> for updates.
-            If you open a bad link, a themed desert 404 page helps you get back home.
-          </li>
-          <li className="docs-list-item">
-            <strong>Right-click menu.</strong> On a computer, right-click anywhere
-            for the site&apos;s configured quick shortcuts. The owner can change these
-            in Site Customise. Right-clicking inside a text field keeps the normal
-            browser menu so copy and paste still work.
-          </li>
-          <li className="docs-list-item">
-            <strong>Scrollbar.</strong> The scrollbar picks up the colors of your
-            chosen theme.
-          </li>
+          <li className="docs-list-item"><strong>Changelog:</strong> visit <a className="docs-link" href="/changelog">/changelog</a> to read about site and application changes.</li>
+          <li className="docs-list-item"><strong>Maintenance:</strong> during planned maintenance, the public site may show a notice explaining that it is temporarily unavailable. Check the official Discord for updates.</li>
+          <li className="docs-list-item"><strong>Page not found:</strong> if a link is outdated or typed incorrectly, the custom 404 page offers links back to the homepage and help documentation.</li>
+          <li className="docs-list-item"><strong>Join the city:</strong> use the community's Discord and FiveM connect links shown on the homepage. Your server connect address is <code className="docs-code">{site.connectCode}</code>.</li>
         </ul>
       </section>
 
       <section className="docs-section">
-        <p className="docs-section-kicker">Staff updates</p>
-        <h2 className="docs-heading">Application updates</h2>
-        <p className="docs-text">Staff see a notice when the live application is behind GitHub main or when the production server checkout contains unpublished local changes. The owner can review incoming commit messages and changed files in the owner-only Application Update Center. Automatic updates are blocked while local modifications or local-only commits exist; those changes must be pushed on a feature branch and submitted as a pull request first. A clean update builds the production app and restarts the Phoenix systemd service. If the build or health check fails, the updater attempts to restore the previous commit and rebuild it. For help, contact the team through <a className="docs-link" href="https://discord.gg/pun3PXXDuE" target="_blank" rel="noopener noreferrer">Phoenix RP Discord</a>.</p>
+        <p className="docs-section-kicker">08 / Troubleshooting</p>
+        <h2 className="docs-heading">Common questions</h2>
+        <h3 className="docs-card-title">Discord login did not return to the site</h3>
+        <p className="docs-text">Make sure pop-ups and redirects are not blocked, complete the Discord authorization, and return to the same browser where you started. If the issue repeats, sign out of Discord in that browser and try again. Never share your Discord password or authorization code with staff.</p>
+        <h3 className="docs-card-title">My account menu or navigation is missing</h3>
+        <p className="docs-text">Refresh the page once and check that the page has finished loading. On mobile, the account menu opens by tapping your avatar/name in the bottom bar; the three-line menu button is a separate navigation menu.</p>
+        <h3 className="docs-card-title">I cannot submit an application</h3>
+        <p className="docs-text">Confirm that the form is open, that you are signed in with the correct Discord account, and that you meet the displayed role requirements. If you already have a pending submission, wait for staff to finish reviewing it.</p>
+        <h3 className="docs-card-title">Notifications are not appearing</h3>
+        <p className="docs-text">Check browser notification permission, device focus/do-not-disturb settings, and the push notification settings on your Profile page. Some browsers do not support every push feature.</p>
+        <h3 className="docs-card-title">A staff tool says access is unavailable</h3>
+        <p className="docs-text">Staff tools are permission-controlled. Contact the owner if you believe you should have access. Do not repeatedly retry an action that your account is not authorized to perform.</p>
       </section>
 
       <section className="docs-section">
-        <p className="docs-section-kicker">Need help?</p>
-        <h2 className="docs-heading">Contact &amp; community</h2>
-        <p className="docs-text">
-          The fastest way to get help is to contact Sejed TRABELSSI:{" "}
-          <a className="docs-link" href="https://sejed.dev" target="_blank" rel="noopener noreferrer">
-            sejed.dev</a>
-          .
-        </p>
+        <p className="docs-section-kicker">09 / Help</p>
+        <h2 className="docs-heading">Contact the community</h2>
+        <p className="docs-text">For application questions, eligibility issues, account access, or general community support, contact the team through the official <a className="docs-link" href={site.discordUrl} target="_blank" rel="noopener noreferrer">Phoenix RP Discord server</a>. For website and technical support, visit <a className="docs-link" href="https://sejed.dev" target="_blank" rel="noopener noreferrer">sejed.dev</a>.</p>
       </section>
     </div>
   );
