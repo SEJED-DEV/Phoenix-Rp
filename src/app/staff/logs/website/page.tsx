@@ -8,7 +8,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { LogsExplorer } from "@/components/LogsExplorer";
 import { categoryForAction, countBy, filterLogRows, type LogRow } from "@/lib/logs";
 
-export default async function StaffLogsPage() {
+export const metadata = { title: "Website Logs" };
+
+export default async function WebsiteLogsPage() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
   if (!session || !access?.permissions.includes(PERMISSIONS.PANEL_ACCESS)) notFound();
