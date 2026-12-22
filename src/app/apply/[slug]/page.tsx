@@ -5,8 +5,6 @@ import { getFormBySlug } from "@/lib/applications-db";
 import { checkApplyEligibility } from "@/lib/applications-access";
 import { ApplicationForm } from "@/components/ApplicationForm";
 
-export const dynamicParams = true;
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   return { title: `Apply — ${slug.replaceAll("-", " ")}` };
