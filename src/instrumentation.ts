@@ -12,7 +12,7 @@ type RequestErrorContext = {
 };
 
 function fingerprint(source: string, message: string, route: string, stack: string) {
-  const value = [source, message, route, stack.split("\\n").slice(0, 3).join("\\n")].join("|");
+  const value = [source, message, route, stack.split("\n").slice(0, 3).join("\n")].join("|");
   let hash = 2166136261;
   for (let index = 0; index < value.length; index += 1) {
     hash ^= value.charCodeAt(index);
