@@ -32,6 +32,8 @@ PSQL=(psql "$PHOENIX_DATABASE_URL" -X -v ON_ERROR_STOP=1 -q)
     version text primary key,
     applied_at timestamptz not null default now()
   );
+  alter table public.phoenix_schema_migrations enable row level security;
+  revoke all on table public.phoenix_schema_migrations from public, anon, authenticated, service_role;
 "
 
 applied_count=$("${PSQL[@]}" -Atc "select count(*) from public.phoenix_schema_migrations;")
