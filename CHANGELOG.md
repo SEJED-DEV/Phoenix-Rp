@@ -141,6 +141,9 @@
 
 ## 2026-12-22
 
+- Corrected the Discord Logs configuration check to report a missing bot token separately from a mismatched configured guild ID; the fixed channel allow-list continues to target Phoenix RP guild `1537457377689866431`.
+- Replaced the native channel `select` with an accessible custom dropdown matching the staff interface, including outside-click and Escape dismissal, active-channel indication, and clear configuration/permission errors.
+
 - Member profiles now show only the three most recent role-history actions to keep the profile compact. The **Check more** link opens Activity Logs with that member’s Discord ID preselected, and the user filter can be cleared or changed normally.
 
 - Expanded Discord member role diagnostics: failed Discord role API calls now create server-side Error Center incidents containing the HTTP status, Discord error code/message, operation, target/role identifiers, and sanitized network exception details. Browser API-failure reports now capture structured error codes and incident correlation IDs without collecting role-change reasons or full request bodies.
