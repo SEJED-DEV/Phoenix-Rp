@@ -186,16 +186,12 @@ main() {
   build_app
   start_app_systemd
   health_check
-  if [[ -f "$APP_DIR/scripts/install-auto-update.sh" ]] && need_cmd systemctl; then
-    echo "==> Enabling automatic GitHub main-branch deployments..."
-    $SUDO env PHOENIX_APP_DIR="$APP_DIR" PHOENIX_APP_PORT="$APP_PORT" bash "$APP_DIR/scripts/install-auto-update.sh"
-  fi
   echo ""
   echo "==> Done."
   echo "App should be running on: http://<server-ip>:$APP_PORT"
   echo "Logs: journalctl -u phoenix-rp.service -f"
   echo "Tunnel: add ingress -> http://127.0.0.1:$APP_PORT, then restart cloudflared."
-  echo "Automatic updates: enabled by phoenix-rp-auto-update.timer (checks GitHub main approximately every two minutes)."
+  echo "Production releases are detected in the owner Update Center and require explicit approval before deployment."
 }
 
 main "$@"
