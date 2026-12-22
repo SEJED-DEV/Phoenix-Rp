@@ -54,11 +54,11 @@ No separate worker, queue, or third-party monitoring service is required. The ex
 
 ## Discord member-directory sync diagnostics
 
-The `POST /api/staff/members` scan workflow records server-side incidents for failed `scan_start`, `scan_page`, and `scan_complete` operations. Each record includes a sanitized exception and stack when available, a safe operation name, actor identity, and a correlation ID. The browser receives a generic `sync_failed` response and the incident ID; raw database or Discord exception text is not returned.
+The `POST /api/staff/members` scan workflow records server-side incidents for failed `scan_start`, `scan_page`, and `scan_complete` operations. Page failures now carry an explicit stage: `discord_fetch`, `directory_snapshot_save`, `directory_read`, `directory_upsert`, `role_events_insert`, `role_assignments_sync`, `role_mapping_read`, `role_assignments_read`, `role_assignments_delete`, or `role_assignments_upsert`. This separates Discord API failures from Supabase reads and writes. Thrown network exceptions retain a sanitized nested cause snapshot (error name/message and available system code/syscall); structured database errors retain the stage and sanitized message. The browser receives a generic failure response and incident ID, never raw server exception details.
 
 A server-recorded incident is automatically resolved only when the same operation succeeds for the same scan. A successful page from another scan, a page from a different stage, or an unrelated API request cannot resolve it. Client-side HTTP failure records remain separate from server operation records.
 
-Diagnostic metadata never includes the scan UUID, cursor, request body, Discord tokens, cookies, or authorization headers. The server logs the correlation ID and sanitized error for operational investigation.
+Diagnostic metadata never includes the scan UUID, cursor, request body, Discord tokens, cookies, authorization headers, or response payloads. The server logs the correlation ID, stage, and sanitized network details for operational investigation.
 
 ## Runtime and hosting
 
