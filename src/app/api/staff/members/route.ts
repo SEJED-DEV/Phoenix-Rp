@@ -293,10 +293,31 @@ export async function PATCH(request: Request) {
   if (selfTarget && !auth.access.permissions.includes(PERMISSIONS.MEMBERS_SELF_MANAGE)) {
     return NextResponse.json({ error: "self_management_forbidden" }, { status: 403 });
   }
-  const [{ data: profile }, targetAccess, roles] = await Promise.all([
+  const [{ data: existingProfile }, targetAccess, roles] = await Promise.all([
     db.from("profiles").select("discord_id,username").eq("discord_id", discordId).maybeSingle(),
     getUserAccess(discordId), listStaffRoles(db),
   ]);
+  let profile = existingProfile;
+  if (!profile && action === "assign") {
+    // A saved Discord directory record is sufficient to provision a minimal Phoenix
+    // profile for role assignment. A null last_login_at distinguishes this from OAuth login.
+    const { data: directoryMember, error: directoryError } = await db.from("discord_member_directory")
+      .select("discord_id,username,avatar").eq("discord_id", discordId).maybeSingle();
+    if (directoryError) return NextResponse.json({ error: "member_lookup_failed" }, { status: 500 });
+    if (directoryMember) {
+      const { error: provisionError } = await db.from("profiles").upsert({
+        discord_id: directoryMember.discord_id,
+        username: directoryMember.username || directoryMember.discord_id,
+        avatar: directoryMember.avatar || "",
+        last_login_at: null,
+      }, { onConflict: "discord_id", ignoreDuplicates: true });
+      if (provisionError) return NextResponse.json({ error: "profile_provision_failed" }, { status: 500 });
+      const { data: provisionedProfile, error: profileReadError } = await db.from("profiles")
+        .select("discord_id,username").eq("discord_id", discordId).maybeSingle();
+      if (profileReadError) return NextResponse.json({ error: "profile_lookup_failed" }, { status: 500 });
+      profile = provisionedProfile;
+    }
+  }
   if (!profile) return NextResponse.json({ error: "member_not_found" }, { status: 404 });
   if (!selfTarget && targetAccess.isStaff && !auth.access.permissions.includes(PERMISSIONS.MEMBERS_STAFF_MANAGE)) {
     return NextResponse.json({ error: "staff_management_forbidden" }, { status: 403 });
