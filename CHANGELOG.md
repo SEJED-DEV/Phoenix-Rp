@@ -2,6 +2,17 @@
 
 ## 2026-12-22
 
+- Centralized the public header, mobile bottom bar, account dropdown, and footer in a shared root frame so application pages, dynamic application forms, documentation, profile, legal pages, and the custom 404 receive consistent public navigation. Staff routes keep their dedicated workspace navigation.
+- Added database-driven `/apply/[slug]` routing so every active form listed by the Apply Center can open its own application page, not only the legacy whitelist form.
+- Replaced the old 404 scene with a first-party responsive Phoenix RP not-found page, using the configured community logo and direct links back to the homepage and documentation.
+- Refreshed the Staff Operations overview with live Discord metrics, permission-aware quick actions, recent member activity, and a clear account-access summary. Removed the Audit/recent-event preview from the overview; the dedicated Activity Logs page remains available.
+- Expanded the public User Guide with detailed instructions for Discord sign-in, desktop/mobile navigation, account menus, profiles, themes, notifications, applications, role eligibility, staff modules, deployment status, and troubleshooting. Added a standalone `docs/USER_GUIDE.md`.
+- Added `HOSTING.md`, a complete independent self-hosting manual covering Linux prerequisites, Supabase, Discord OAuth, secrets, migrations, systemd, reverse proxies/tunnels, verification, updates, backups, and security. Linked it from the README without assuming the Phoenix RP production domain or infrastructure.
+- Fixed dynamic icon asset resolution so relative uploaded logo/favicon paths resolve against `NEXT_PUBLIC_SITE_URL` first, matching the deployed app and navbar instead of a potentially different canonical host.
+- Fixed the owner deployment API's same-origin validation behind Cloudflare/reverse proxies by checking forwarded/host headers, and redirect accepted update requests to the live `/deployment-status/` page.
+- Documented the repository's main-only workflow: changes are committed directly to `main`, no branches or pull requests are created unless the owner asks, and commits require detailed release-note-style descriptions.
+
+
 - Added an owner-only Application Update Center with GitHub `main` comparison, missing-commit summaries, server working-tree/local-commit detection, and a guarded systemd update/build/restart workflow. Staff see update notices; local server changes block automatic deployment until they are handled through a pull request.
 - Updated the Application Update Center troubleshooting destination to Sejed.dev Support (`https://sejed.dev/support`).
 
