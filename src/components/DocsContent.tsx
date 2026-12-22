@@ -80,10 +80,10 @@ function UserDocs({ site }: { site: SiteConfig }) {
         <p className="docs-section-kicker">03 / Navigation</p>
         <h2 className="docs-heading">Find your way around</h2>
         <ul className="docs-list docs-list-bullets">
-          <li className="docs-list-item"><strong>Desktop header.</strong> The floating navigation stays available while you browse. Use its links to visit the configured site sections. The account control is on the right.</li>
+          <li className="docs-list-item"><strong>Desktop header.</strong> The floating navigation stays available while you browse. Configured links show the active section, and the account control opens a custom dropdown with the actions allowed for your account.</li>
           <li className="docs-list-item"><strong>Mobile bottom bar.</strong> On phones, the navigation is moved to a fixed bar at the bottom of the screen. It includes your account control (or Discord login), notifications when signed in, and the menu button.</li>
-          <li className="docs-list-item"><strong>Mobile account menu.</strong> Tap your avatar/name to open the same account actions available on desktop: Profile, Staff Panel when authorized, Owner Settings for the owner, and Logout. Tap outside the menu to close it.</li>
-          <li className="docs-list-item"><strong>Menu links.</strong> The menu button opens the site's configured navigation links and the theme selector. Some links may open Discord or another external service in a new tab.</li>
+          <li className="docs-list-item"><strong>Mobile account menu.</strong> Tap your avatar/name to open the same account actions available on desktop: Profile, Staff Panel when authorized, Owner Settings for the owner, and Logout. Tap outside or press Escape to close it.</li>
+          <li className="docs-list-item"><strong>Menu links.</strong> The custom navigation panel opens the site's configured links and theme selector. It highlights the current page, closes after navigation, and supports Escape and outside-click dismissal. Some links may open Discord or another external service in a new tab.</li>
           <li className="docs-list-item"><strong>Footer.</strong> The footer contains community links, documentation, changelog, privacy information, and terms.</li>
         </ul>
       </section>
