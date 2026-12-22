@@ -76,6 +76,7 @@ export async function GET() {
       manageStaff: auth.access.permissions.includes(PERMISSIONS.MEMBERS_STAFF_MANAGE),
       manageSelf: auth.access.permissions.includes(PERMISSIONS.MEMBERS_SELF_MANAGE),
       legacy: auth.access.permissions.includes(PERMISSIONS.MEMBERS_MANAGE),
+      actorDiscordId: auth.session.userId,
     },
   });
 }
