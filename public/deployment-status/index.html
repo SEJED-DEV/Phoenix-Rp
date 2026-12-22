@@ -25,16 +25,17 @@ main{width:min(760px,100%)}.brand{display:flex;align-items:center;gap:12px;margi
 <li data-stage="checking"><span class="step-icon">2</span><span>Checking production files</span></li>
 <li data-stage="pulling"><span class="step-icon">3</span><span>Pulling the latest release</span></li>
 <li data-stage="installing"><span class="step-icon">4</span><span>Installing dependencies</span></li>
-<li data-stage="building"><span class="step-icon">5</span><span>Building Phoenix RP</span></li>
-<li data-stage="restarting"><span class="step-icon">6</span><span>Restarting the application</span></li>
-<li data-stage="health"><span class="step-icon">7</span><span>Verifying production health</span></li>
+<li data-stage="migrating"><span class="step-icon">5</span><span>Applying database migrations</span></li>
+<li data-stage="building"><span class="step-icon">6</span><span>Building Phoenix RP</span></li>
+<li data-stage="restarting"><span class="step-icon">7</span><span>Restarting the application</span></li>
+<li data-stage="health"><span class="step-icon">8</span><span>Verifying production health</span></li>
 </ul>
 <div class="message" id="message">Waiting for the updater to publish its first status.</div>
 <div class="meta"><span id="updated">Last checked —</span><span>Auto-refreshes every 2 seconds</span></div>
 <div class="actions"><a class="btn primary hidden" id="return" href="/">Return to Phoenix RP</a><a class="btn" href="/staff/updates">Staff update center</a></div>
 </section></main>
 <script>
-const order=["preparing","checking","pulling","installing","building","restarting","health"];
+const order=["preparing","checking","pulling","installing","migrating","building","restarting","health"];
 const $=id=>document.getElementById(id);
 function render(data){
  const state=data.state||"queued",stage=data.stage||"preparing",progress=Number(data.progress)||0;
