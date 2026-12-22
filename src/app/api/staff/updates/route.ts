@@ -44,6 +44,23 @@ async function inspect(force = false) {
     return {...value,job:await readJob()};
   }
 }
+async function cacheMaintenanceBranding() {
+  try {
+    const port = process.env.PHOENIX_APP_PORT || "3010";
+    const response = await fetch(`http://127.0.0.1:${port}/icon`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    const contentType = response.headers.get("content-type") || "";
+    if (!response.ok || !contentType.startsWith("image/")) return;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (!bytes.length || bytes.length > 5 * 1024 * 1024) return;
+    await writeFile("/var/lib/phoenix-rp-updater/site-logo", bytes, { mode: 0o644 });
+    await writeFile("/var/lib/phoenix-rp-updater/site-logo.type", contentType, { mode: 0o644 });
+  } catch {
+    // Keep the last known-good cached logo; the maintenance screen has a fallback.
+  }
+}
 async function readJob() {
   try { const v=JSON.parse(await readFile(statusFile,"utf8")); return typeof v.state==="string"?v:null; } catch { return null; }
 }
@@ -78,6 +95,7 @@ export async function POST(request:Request) {
     const script=join(process.cwd(),"scripts","update-production.sh");
     await access(script);
     await mkdir("/var/lib/phoenix-rp-updater",{recursive:true});
+    await cacheMaintenanceBranding();
     await writeFile(statusFile,JSON.stringify({state:"queued",stage:"preparing",progress:1,message:"Deployment request accepted. Waiting for the production updater to start.",updatedAt:new Date().toISOString()}));
     await run("systemd-run",["--quiet","--unit=phoenix-rp-update","--collect","--property=Type=oneshot","--property=EnvironmentFile=-/etc/phoenix-rp/update.env","--working-directory="+process.cwd(),"/usr/bin/env","bash",script],{timeout:12000,maxBuffer:262144});
     cache=null;
