@@ -25,6 +25,12 @@ if [[ ! -d "$MIGRATIONS_DIR" ]]; then
   echo "Migration directory is missing: $MIGRATIONS_DIR"
   exit 22
 fi
+if ! command -v flock >/dev/null 2>&1; then
+  echo "The flock utility is required to prevent concurrent database migrations."
+  exit 24
+fi
+exec 9>/var/lock/phoenix-rp-migrations.lock
+flock -n 9 || { echo "Another Phoenix RP database migration is already running."; exit 25; }
 
 PSQL=(psql "$PHOENIX_DATABASE_URL" -X -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -c "
@@ -46,7 +52,7 @@ if [[ "$applied_count" == "0" ]]; then
     for file in "$MIGRATIONS_DIR"/*.sql; do
       [[ -f "$file" ]] || continue
       version="$(basename "$file" .sql)"
-      [[ "$version" =~ ^[0-9]{14}_.+ ]] || { echo "Invalid migration filename: $file"; exit 23; }
+      [[ "$version" =~ ^[0-9]{14}_[A-Za-z0-9_-]+$ ]] || { echo "Invalid migration filename: $file"; exit 23; }
       if [[ "$version" < "20261222000100_" ]]; then
         "${PSQL[@]}" -c "insert into public.phoenix_schema_migrations(version) values ('$version') on conflict do nothing;"
       fi
