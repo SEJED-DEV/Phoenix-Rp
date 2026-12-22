@@ -91,6 +91,7 @@ export async function GET(request: Request) {
       roles: memberRoles.map((role) => ({ id: role.id, name: role.name, color: role.color, icon: role.icon })),
       isStaff: memberRoles.some((role) => role.is_active && role.permissions.includes(PERMISSIONS.PANEL_ACCESS)),
       isProtected: discordMember.id === LOCKED_OWNER_DISCORD_ID,
+      isRegistered: !!profile,
     };
   });
 

@@ -202,8 +202,10 @@ export async function fetchDiscordGuildMembersPage(after?: string | null) {
 
       const lastId = batch.length ? batch[batch.length - 1]?.user?.id : undefined;
       const nextAfter = batch.length === 1000 && lastId && lastId !== after ? lastId : null;
-      const remaining = Number(response.headers.get("x-ratelimit-remaining"));
-      const resetAfter = Number(response.headers.get("x-ratelimit-reset-after"));
+      const remainingHeader = response.headers.get("x-ratelimit-remaining");
+      const resetAfterHeader = response.headers.get("x-ratelimit-reset-after");
+      const remaining = remainingHeader === null ? Number.NaN : Number(remainingHeader);
+      const resetAfter = resetAfterHeader === null ? Number.NaN : Number(resetAfterHeader);
       const waitMs = Number.isFinite(remaining) && remaining <= 0 && Number.isFinite(resetAfter)
         ? Math.max(0, Math.ceil(resetAfter * 1000) + 150)
         : 0;

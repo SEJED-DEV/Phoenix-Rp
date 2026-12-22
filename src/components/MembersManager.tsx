@@ -11,6 +11,7 @@ type Member = {
   roles: { id: string; name: string; color: string; icon: string | null }[];
   isStaff: boolean;
   isProtected?: boolean;
+  isRegistered?: boolean;
 };
 type Role = { id: string; name: string; color: string; permissions: string[] };
 type Capabilities = { view: boolean; assign: boolean; remove: boolean; manageStaff: boolean; manageSelf: boolean; legacy: boolean; actorDiscordId: string };
@@ -84,7 +85,6 @@ export function MembersManager() {
         const pageMembers = data.members || [];
         collected.push(...pageMembers);
         pages += 1;
-        setMembers([...collected]);
         if (data.roles) setRoles(data.roles);
         if (data.capabilities) setCapabilities(data.capabilities);
         setScanProgress({ count: collected.length, pages, waiting: false, complete: false });
@@ -103,10 +103,12 @@ export function MembersManager() {
         }
       }
 
+      setMembers(collected);
       setScanProgress({ count: collected.length, pages, waiting: false, complete: true });
       setVisibleLimit(100);
       setMessage(`Server scan complete: ${collected.length.toLocaleString()} members checked across ${pages.toLocaleString()} Discord page(s).`);
     } catch (error) {
+      setMembers(collected);
       setMessage(error instanceof Error
         ? `Scan stopped after ${collected.length.toLocaleString()} members: ${error.message}`
         : "The Discord member scan failed.");
@@ -196,7 +198,7 @@ export function MembersManager() {
             {visibleMembers.map((member) => {
               const selectedRole = selectedRoles[member.discordId] || "";
               const isSelf = member.discordId === capabilities?.actorDiscordId;
-              const canEditTarget = !member.isProtected && (isSelf ? !!capabilities?.manageSelf : (!member.isStaff || !!capabilities?.manageStaff));
+              const canEditTarget = member.isRegistered !== false && !member.isProtected && (isSelf ? !!capabilities?.manageSelf : (!member.isStaff || !!capabilities?.manageStaff));
               return (
                 <article className="member-card" key={member.discordId}>
                   <div className="member-identity">
@@ -214,6 +216,7 @@ export function MembersManager() {
                     <button type="button" className="btn btn-primary btn-small" disabled={!capabilities?.assign || !canEditTarget || busy === member.discordId || !selectedRole} onClick={() => void mutate(member, "assign")}>Assign</button>
                     <button type="button" className="btn btn-ghost btn-small" disabled={!capabilities?.remove || !canEditTarget || busy === member.discordId || !selectedRole || !member.roles.some((role) => role.id === selectedRole)} onClick={() => void mutate(member, "remove")}>Remove</button>
                   </div>
+                  {!member.isRegistered ? <p className="member-protected-note">This Discord member has not signed into Phoenix yet, so Phoenix staff roles cannot be assigned until an account is linked.</p> : null}
                   {member.isProtected ? <p className="member-protected-note">Protected Owner account. Role changes are disabled.</p> : null}
                   {isSelf && !capabilities?.manageSelf ? <p className="member-protected-note">Your own roles are protected unless the separate self-management permission is explicitly granted.</p> : null}
                   {member.isStaff && !isSelf && !capabilities?.manageStaff ? <p className="member-protected-note">Staff account · requires additional staff-management permission.</p> : null}
