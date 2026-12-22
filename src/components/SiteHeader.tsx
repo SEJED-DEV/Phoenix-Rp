@@ -13,7 +13,7 @@ import { clientLog } from "@/lib/client-log";
 
 export function SiteHeader() {
   const site = useSiteConfig();
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
