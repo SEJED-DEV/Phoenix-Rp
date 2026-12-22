@@ -14,6 +14,10 @@ const fallback: SiteCustomizationValues = {
   maintenanceTitle: DEFAULT_SITE_CONFIG.maintenanceTitle,
   maintenanceMessage: DEFAULT_SITE_CONFIG.maintenanceMessage,
   maintenanceEta: DEFAULT_SITE_CONFIG.maintenanceEta,
+  discordUrl: DEFAULT_SITE_CONFIG.discordUrl,
+  connectUrl: DEFAULT_SITE_CONFIG.connectUrl,
+  loginUrl: DEFAULT_SITE_CONFIG.loginUrl,
+  botInviteUrl: DEFAULT_SITE_CONFIG.botInviteUrl,
   navLinks: DEFAULT_SITE_CONFIG.navLinks,
   contextMenuItems: DEFAULT_SITE_CONFIG.contextMenuItems,
   heroLineOne: DEFAULT_SITE_CONFIG.heroLineOne,
@@ -49,6 +53,7 @@ describe("site customization normalization", () => {
   it("maps each section to only its own value keys and DB columns", () => {
     expect(SITE_CUSTOMIZATION_SECTIONS).toEqual([
       "maintenance",
+      "links",
       "nav",
       "context",
       "landing",
@@ -64,6 +69,8 @@ describe("site customization normalization", () => {
       maintenanceMessage: "maintenance_message",
       maintenanceEta: "maintenance_eta",
     });
+    expect(SECTION_VALUE_KEYS.links).toEqual(["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"]);
+    expect(SECTION_DB_COLUMNS.links).toEqual({ discordUrl: "discord_url", connectUrl: "connect_url", loginUrl: "login_url", botInviteUrl: "bot_invite_url" });
     expect(SECTION_VALUE_KEYS.nav).toEqual(["navLinks"]);
     expect(SECTION_DB_COLUMNS.nav).toEqual({ navLinks: "nav_links" });
     expect(SECTION_VALUE_KEYS.context).toEqual(["contextMenuItems"]);
@@ -144,8 +151,8 @@ describe("site customization normalization", () => {
     expect(result.warnings).toContain("Nav link 2 was skipped: a label and safe URL are required.");
 
     const cleared = normalizeSiteCustomizationSection("nav", { navLinks: [] }, fallback);
-    expect(cleared.values.navLinks).toEqual(DEFAULT_SITE_CONFIG.navLinks);
-    expect(cleared.warnings).toContain("Navigation links were reset to defaults because none were valid.");
+    expect(cleared.values.navLinks).toEqual([]);
+    expect(cleared.warnings).toEqual([]);
   });
 
   it("reports dropped quick menu items and fallback restoration as warnings", () => {
@@ -168,8 +175,8 @@ describe("site customization normalization", () => {
     expect(result.warnings).toContain("Quick menu item 3 was skipped: a label and URL/action are required.");
 
     const cleared = normalizeSiteCustomizationSection("context", { contextMenu: [] }, fallback);
-    expect(cleared.values.contextMenuItems).toEqual(DEFAULT_SITE_CONFIG.contextMenuItems);
-    expect(cleared.warnings).toContain("Quick menu items were reset to defaults because none were valid.");
+    expect(cleared.values.contextMenuItems).toEqual([]);
+    expect(cleared.warnings).toEqual([]);
   });
 
   it("reports dropped content items and fallback restoration as warnings", () => {
@@ -260,6 +267,22 @@ describe("site customization normalization", () => {
     expect(
       normalizeSiteCustomizationSection("nav", { heroLineOne: "Wrong section", navLinks: [] }, fallback).values
     ).not.toHaveProperty("heroLineOne");
+  });
+
+  it("normalizes configurable external destinations and permits clearing an optional bot invite", () => {
+    const result = normalizeSiteCustomization({
+      discordUrl: "https://discord.gg/example",
+      connectUrl: "fivem://connect/example",
+      loginUrl: "/api/auth/login",
+      botInviteUrl: "",
+    }, fallback);
+    expect(result.discordUrl).toBe("https://discord.gg/example");
+    expect(result.connectUrl).toBe("fivem://connect/example");
+    expect(result.loginUrl).toBe("/api/auth/login");
+    expect(result.botInviteUrl).toBe("");
+
+    const unsafe = normalizeSiteCustomization({ discordUrl: "javascript:alert(1)" }, fallback);
+    expect(unsafe.discordUrl).toBe(fallback.discordUrl);
   });
 
   it("drops navigation links with unsafe hrefs", () => {
