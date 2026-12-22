@@ -10,7 +10,7 @@ export function StaffUpdateCenter(){
  useEffect(()=>{void refresh();},[refresh]);
  useEffect(()=>{if(!status?.job||!["queued","running"].includes(status.job.state))return;const t=window.setInterval(()=>void refresh(),5000);return()=>window.clearInterval(t);},[status?.job,refresh]);
  useEffect(()=>{if(status?.job?.state==="success"){const t=window.setTimeout(()=>window.location.reload(),12000);return()=>window.clearTimeout(t);}},[status?.job?.state]);
- const update=async()=>{setBusy(true);setError("");try{const r=await fetch("/api/staff/updates",{method:"POST"});const p=await r.json();if(!r.ok)throw new Error(p.error||"Update could not start.");window.location.assign("/deployment-status");}catch(e){setError(e instanceof Error?e.message:"Update could not start.");setConfirmOpen(false);await refresh();setBusy(false);}};
+ const update=async()=>{setBusy(true);setError("");try{const r=await fetch("/api/staff/updates",{method:"POST"});const p=await r.json();if(!r.ok)throw new Error(p.error||"Update could not start.");window.location.assign(window.location.origin + "/deployment-status/");}catch(e){setError(e instanceof Error?e.message:"Update could not start.");setConfirmOpen(false);await refresh();setBusy(false);}};
  if(!status)return <main className="staff-update-page"><p>Checking the production application…</p></main>;
  const localWork=status.localChangesCount>0||status.ahead>0;const running=!!status.job&&["queued","running"].includes(status.job.state);
  const canUpdate=status.available&&status.branch==="main"&&status.behind>0&&!localWork&&!running;
