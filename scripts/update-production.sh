@@ -54,11 +54,19 @@ write_state "running" "pulling" 22 "Pulling the latest approved release from Git
 git merge --ff-only origin/main
 write_state "running" "installing" 38 "Installing production dependencies."
 npm install --legacy-peer-deps
-write_state "running" "building" 58 "Building the Phoenix RP production application."
+migration_changes="$(git diff --name-only "$PREVIOUS_SHA" HEAD -- 'supabase/migrations/*.sql')"
+if [[ -n "$migration_changes" ]]; then
+  write_state "running" "migrating" 53 "Applying approved database migrations before building Phoenix RP."
+  [[ -f "$APP_DIR/scripts/migrate-production.sh" ]] || { echo "Database migrations changed but the migration runner is missing."; exit 24; }
+  bash "$APP_DIR/scripts/migrate-production.sh"
+else
+  echo "No new SQL migration files in this release. Database migration step skipped."
+fi
+write_state "running" "building" 66 "Database is ready. Building the Phoenix RP production application."
 npm run build
-write_state "running" "restarting" 78 "Build complete. Restarting the Phoenix RP service."
+write_state "running" "restarting" 82 "Build complete. Restarting the Phoenix RP service."
 systemctl restart "$SERVICE"
-write_state "running" "health" 90 "Waiting for Phoenix RP to pass its production health check."
+write_state "running" "health" 92 "Waiting for Phoenix RP to pass its production health check."
 healthy=0
 for _ in $(seq 1 25); do
   code="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/" || true)"
