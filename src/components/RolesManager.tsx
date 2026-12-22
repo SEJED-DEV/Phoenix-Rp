@@ -205,12 +205,16 @@ export function RolesManager({
   const locked = !!selected && (selected.locked || selected.name === "Owner");
 
   return (
-    <div className="cc-grid">
-      <section className="card cc-panel">
+    <div className="cc-grid roles-admin">
+      <header className="roles-admin-hero">
+        <div><span className="roles-admin-eyebrow">ACCESS CONTROL / DIRECTORY</span><h2>Roles <span>&amp; permissions</span></h2><p>Shape your staff structure, define access boundaries, and keep Discord roles in sync.</p></div>
+        <div className="roles-admin-summary"><strong>{roles.length.toString().padStart(2, "0")}</strong><span>CONFIGURED ROLES</span><i>●</i><span>LIVE DIRECTORY</span></div>
+      </header>
+      <section className="card cc-panel roles-panel roles-list-panel">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <div>
-            <p className="section-kicker">Roles</p>
-            <h2 className="card-title" style={{ marginTop: 8 }}>Role list</h2>
+            <p className="section-kicker">DIRECTORY</p>
+            <h2 className="card-title" style={{ marginTop: 8 }}>All roles</h2>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost btn-small" onClick={() => { setSelectedId(""); setDraft({ ...emptyDraft }); setMsg(null); }}>New role</button>
@@ -282,9 +286,9 @@ export function RolesManager({
         ) : null}
       </section>
 
-      <section className="card cc-panel">
-        <p className="section-kicker">{selected ? "Edit role" : "Create role"}</p>
-        <h2 className="card-title" style={{ marginTop: 8 }}>{selected ? selected.name : "New role"}</h2>
+      <section className="card cc-panel roles-panel roles-editor-panel">
+        <p className="section-kicker">ROLE CONFIGURATION</p>
+        <div className="roles-editor-heading"><h2 className="card-title" style={{ marginTop: 8 }}>{selected ? selected.name : "New role"}</h2>{selected ? <span className={`roles-state ${selected.is_active === false ? "is-disabled" : "is-active"}`}>{selected.is_active === false ? "DISABLED" : "ACTIVE"}</span> : <span className="roles-state is-new">NEW ROLE</span>}</div>
         {locked ? <p className="panel-muted" style={{ marginTop: 8 }}>Owner role is locked and cannot be edited or removed.</p> : null}
         {selected?.is_active === false ? <p className="role-disabled-notice">This role is disabled. Its assigned members do not receive permissions from it.</p> : null}
         {selected?.name === "User" ? <p className="panel-muted" style={{ marginTop: 8 }}>User is the default role. It can be restyled but cannot be renamed or deleted. Keep at least one role with admin/staff permissions.</p> : null}
