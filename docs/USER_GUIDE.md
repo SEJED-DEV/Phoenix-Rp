@@ -93,7 +93,7 @@ The form checks the roles on the Discord account you used to sign in. If you bel
 
 The system prevents more than one pending submission per form. Wait for the staff team to review an existing pending application before trying again.
 
-Staff can review answers, apply scores, and record a final approval or denial. Approval does not automatically assign a Discord role, send a direct message, or guarantee an in-game position unless staff separately confirms those steps.
+Staff can review answers and apply rubric scores. Approval requires at least **70/100**; applications below that threshold cannot be approved. Applicants cannot review or decide their own submissions. If the applicant is a staff member, approval is restricted to reviewers who hold every staff permission. A reviewer may place an application on hold while arranging a conversation. Applicants receive website notifications when an application is submitted and when staff record a decision; staff may optionally send a separate Discord direct message. Approval does not automatically assign a Discord role or guarantee an in-game position.
 
 ## Using the Staff Panel
 
@@ -101,7 +101,7 @@ The Staff Panel is available only to accounts with the required staff permission
 
 ### Overview
 
-The overview displays the live Discord community snapshot, recently active members, your assigned roles, and shortcuts to the tools available to your account.
+The overview displays the Discord community snapshot, recently active members, your assigned roles, pending application activity, and shortcuts to the tools available to your account. Staff pages automatically refresh their server-rendered data in the background about every 20 seconds and when the tab becomes active again; you do not need to reload the browser to see new server-side activity.
 
 ### Activity logs
 
