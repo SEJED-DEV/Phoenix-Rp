@@ -7,7 +7,6 @@ import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { getSiteConfig } from "@/lib/site";
-import { notifyEveryoneReleaseDeployed, notifyStaffReleaseAvailable } from "@/lib/update-notifications";
 
 const run = promisify(execFile);
 const statusFile = "/var/lib/phoenix-rp-updater/status.json";
@@ -88,14 +87,6 @@ export async function GET(request: Request) {
     }
   }
   const status=await inspect(forceRefresh);
-  // Release announcements are generated from the same live status snapshot shown in Update Center.
-  // A pending SHA is staff-only; a successful updater state is announced to every registered account.
-  if (status.behind > 0 && status.remoteSha) {
-    await notifyStaffReleaseAvailable(status.remoteSha, status.behind).catch(() => undefined);
-  }
-  if (status.job?.state === "success" && status.currentSha) {
-    await notifyEveryoneReleaseDeployed(status.currentSha).catch(() => undefined);
-  }
   if(!isOwner(session.userId))return NextResponse.json({status:{available:status.available,behind:status.behind,ahead:status.ahead,localChangesCount:status.localChangesCount,serverAssetsCount:status.serverAssets?.length||0,error:status.error}},{headers:{"Cache-Control":"no-store"}});
   return NextResponse.json({status},{headers:{"Cache-Control":"no-store"}});
 }
