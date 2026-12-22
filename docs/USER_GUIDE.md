@@ -46,7 +46,7 @@ The desktop header navigation is replaced by a fixed bottom bar:
 - The menu button opens the configured navigation links and theme selector.
 - If you are signed out, the account area displays the Discord login action.
 
-The account menu and the navigation menu are separate controls. Tap outside an open account menu to close it.
+The account menu and the navigation menu are separate custom controls. The navigation menu highlights the current page, closes after a link is selected, and can be dismissed with Escape or by tapping outside. The theme selector is available inside the mobile navigation panel.
 
 ## Profile, themes, and notifications
 
