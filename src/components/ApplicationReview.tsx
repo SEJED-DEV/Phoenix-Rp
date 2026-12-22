@@ -6,11 +6,12 @@ import { calculateTotalScore, displayFieldLabel, type ApplicationForm, type Appl
 type Props = {
   form: ApplicationForm;
   submissions: ApplicationSubmission[];
+  canReview?: boolean;
 };
 
 type Filter = "all" | "pending" | "approved" | "denied";
 
-export function ApplicationReview({ form, submissions }: Props) {
+export function ApplicationReview({ form, submissions, canReview = true }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(submissions.find((s) => s.status === "pending")?.id ?? submissions[0]?.id ?? null);
   const [scores, setScores] = useState<Record<string, number>>({});
@@ -154,12 +155,12 @@ export function ApplicationReview({ form, submissions }: Props) {
                   ))}
                   <label className="app-admin-field">
                     <span>Review note</span>
-                    <textarea className="cc-input cc-textarea" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} rows={3} />
+                    <textarea className="cc-input cc-textarea" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} rows={3} disabled={!canReview} />
                   </label>
-                  <div className="app-admin-actions">
+                  {canReview ? <div className="app-admin-actions">
                     <button type="button" className="btn btn-primary" onClick={() => submit("approved")} disabled={busy}>Approve</button>
                     <button type="button" className="btn btn-secondary" onClick={() => submit("denied")} disabled={busy}>Deny</button>
-                  </div>
+                  </div> : <p className="panel-muted">You have view-only access to submissions.</p>}
                 </div>
               ) : (
                 <div className="app-admin-decision">
