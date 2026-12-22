@@ -1,8 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getSiteConfig, validSiteUrl } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
