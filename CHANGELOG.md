@@ -1,23 +1,23 @@
-## 2026-12-22 — Discord network diagnostics and bulk incident export
+## 2026-12-22 — Daily updates
 
 - Discord member-directory page fetches now retry transient network failures with bounded backoff and retain safe nested network cause details (error name, cause, system code, and syscall) for server incidents.
 - The Errors Center now offers **Copy all incidents**, exporting every stored incident in paginated batches up to a 20,000-record safety limit.
 - Bulk export uses the existing full-access authorization and no-store response policy.
 
-## 2026-12-22 — Expanded browser diagnostics
+### Expanded browser diagnostics
 
 - Client incidents now include a privacy-limited browser snapshot: locale/time zone, viewport/screen dimensions, pixel ratio, online and visibility state, service-worker control state, and navigation type.
 - The Errors Center now displays captured user-agent and sanitized diagnostic metadata alongside stack traces, with a focused hydration-mismatch hint for React error #418.
 - Staff incident list and initial page queries now load the metadata needed for investigation. No cookies, storage contents, full URLs, query strings, request bodies, or page content are collected.
 
-## 2026-12-22 — Errors Center hydration and release build fix
+### Errors Center hydration and release build fix
 
 - Fixed a missing comma in the in-site changelog data that prevented the latest `main` revision from compiling.
 - Fixed a hydration mismatch in the Errors Center by formatting incident timestamps deterministically in UTC instead of relying on server/browser locale and time-zone defaults.
 - Documented the React hydration failure mode and the safe timestamp-rendering rule.
 - This is a source correction only; production deployment still requires explicit owner approval in the Staff Update Center.
 
-## 2026-12-22 — Discord sync diagnostics and site-settings rendering
+### Discord sync diagnostics and site-settings rendering
 
 - Added server-side incident records for failed Discord member-directory scan stages, including the safe operation name, sanitized exception/stack, actor, and a correlation identifier. Browser responses now return a generic failure instead of exposing raw server exception text.
 - Added automatic recovery for server-recorded sync incidents only after the same scan and same operation succeeds; a successful page from another scan cannot resolve the incident.
@@ -26,7 +26,7 @@
 - Updated the in-site developer documentation and operational incident guide. Machine requirements and hosting compatibility remain unchanged: recommended 2 vCPU / 4 GB RAM / 40 GB SSD; Linux VPS is the reference deployment, with managed Node/container options requiring platform-specific scheduling changes.
 - Production remains unchanged. Deploy only after owner approval in the Staff Update Center.
 
-## 2026-12-22 — Owner Errors & Incident Center
+### Owner Errors & Incident Center
 
 - Added automatic capture for uncaught browser errors, unhandled promise rejections, Next.js root rendering failures, and same-origin API responses returning HTTP 500 or higher.
 - Added persistent Supabase incident records with deduplication, timestamps, source, route, severity, occurrence counts, and available signed-in actor context.
@@ -36,7 +36,7 @@
 - Added migration `20261222000800_error_incident_logger.sql`. Apply the repository migrations to existing Supabase installations before expecting incident persistence.
 - This release is committed to GitHub `main`; production remains unchanged until explicit owner approval in the Staff Update Center.
 
-## 2026-12-22 — Discord role directory, member history, and deployment documentation
+### Discord role directory, member history, and deployment documentation
 
 - Added a global Discord member/role directory sync with one shared lock, Discord rate-limit retries, manual owner-triggered scans, and a daily 24-hour scheduler.
 - Added Discord role import and login-time mapping into Phoenix site roles, while preserving manually assigned roles and respecting intentionally excluded role mappings.
@@ -46,7 +46,7 @@
 - Fixed the internal Discord sync route's Next.js Cache Components build incompatibility by removing the unsupported `dynamic = "force-dynamic"` route export. The route remains request-driven through its handlers.
 - The first attempted deployment of this feature set failed at the build stage and was rolled back. Migration `20261222000700_discord_role_sync_scheduler` was successfully applied and remains in the database; this changelog entry does not mean the release is deployed.
 
-## 2026-12-22 — Application review safeguards and live staff workspace
+### Application review safeguards and live staff workspace
 
 - Added a floating, translucent glass navigation rail for desktop staff workspaces (1200px and wider), retaining the existing collapsible rail, compact-screen layout, and mobile drawer/bottom navigation.
 - Corrected TypeScript nullability and permission-key narrowing in the application review and member-management APIs; made review context optional for embedded review components and aligned the approval test with the 70/100 rule.
@@ -58,7 +58,7 @@
 - Made the shared staff workspace refresh its active route automatically every 20 seconds while visible, and on window focus/tab visibility changes, without a full browser reload.
 - Updated the standalone user guide, developer guide, and README with the new rules and refresh behavior.
 
-## 2026-12-22 — Release notification cadence and approval proxy
+### Release notification cadence and approval proxy
 
 - Added durable Supabase state for staff release notices, with a 15-minute global dispatch cooldown and a 24-hour reminder cadence while a release remains pending.
 - Resolve pending reminders when a newer release supersedes the previous SHA, the owner starts deployment, or production catches up with GitHub main.
@@ -66,7 +66,7 @@
 - Added the release notification cooldown tables to the production migration and consolidated Supabase schema.
 - The deployment-status server is installed separately on the VPS; its logo rendering still needs a read-only inspection before its dynamic branding can be corrected safely.
 
-## 2026-12-22 — Phoenix Command Suite, profile, and notifications
+### Phoenix Command Suite, profile, and notifications
 
 - Replaced the staff workspace shell and visual system with a new command-suite layout, responsive navigation, animated page transitions, refreshed overview cards, and redesigned deployment center surfaces.
 - Rebuilt the member profile with a dedicated Discord identity header, role display, device notification settings, community shortcuts, and responsive layouts.
