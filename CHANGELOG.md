@@ -3,6 +3,7 @@
 ## 2026-12-22
 
 - Added an owner-only Application Update Center with GitHub `main` comparison, missing-commit summaries, server working-tree/local-commit detection, and a guarded systemd update/build/restart workflow. Staff see update notices; local server changes block automatic deployment until they are handled through a pull request.
+- Updated the Application Update Center troubleshooting destination to Sejed.dev Support (`https://sejed.dev/support`).
 
 ## 2026-12-21
 
