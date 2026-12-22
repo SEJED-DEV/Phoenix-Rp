@@ -122,7 +122,7 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
             <button type="button" key={action} className="logs-summary-chip" onClick={() => { update("action", action); void clientLog("staff.logs.filter.action", { action }); }}>
               <span className="logs-summary-chip-main">
                 <span className="logs-summary-label">{labelForAction(action)}</span>
-                <span className="logs-summary-raw">{action}</span>
+                
               </span>
               <strong>{count}</strong>
             </button>
@@ -161,7 +161,7 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
             <span>Log type</span>
             <select className="cc-input" value={filters.action} onChange={(e) => update("action", e.target.value)}>
               <option value="all">All log types</option>
-              {actions.map((action) => <option key={action} value={action}>{action}</option>)}
+              {actions.map((action) => <option key={action} value={action}>{labelForAction(action)}</option>)}
             </select>
           </label>
           <label className="cc-field">
@@ -225,7 +225,6 @@ function FragmentRow({ row, expanded, onToggle }: { row: LogRow; expanded: boole
         <td>{new Date(row.created_at).toLocaleString()}</td>
         <td>
           <div className="logs-action">{labelForAction(row.action)}</div>
-          <div className="logs-action-raw">{row.action}</div>
           {summarizeDetails(row.details) ? <div className="logs-action-summary">{summarizeDetails(row.details)}</div> : null}
         </td>
         <td><span className="logs-category">{categoryForAction(row.action)}</span></td>
@@ -242,7 +241,7 @@ function FragmentRow({ row, expanded, onToggle }: { row: LogRow; expanded: boole
             <div className="logs-detail">
               <div><span>Discord ID</span><code>{row.discord_id || "—"}</code></div>
               <div><span>User agent</span><code>{row.user_agent || "—"}</code></div>
-              <div><span>Details</span><pre>{JSON.stringify(row.details ?? {}, null, 2)}</pre></div>
+              <div><span>Details</span><pre>{JSON.stringify(Object.fromEntries(Object.entries(row.details ?? {}).map(([key, value]) => [key.replace(/[_-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()), value])), null, 2)}</pre></div>
             </div>
           </td>
         </tr>
