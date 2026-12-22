@@ -14,6 +14,8 @@ const form: FormType = {
   introAr: "مرحباً بك في Tunisian Phoenix RP!",
   active: true,
   allowedDiscordRoleIds: [],
+  excludedDiscordRoleIds: [],
+  requiredDiscordRoleIds: [],
   createdAt: "",
   updatedAt: "",
   fields: [
