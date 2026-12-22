@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createSession, setSessionCookie } from "@/lib/auth";
 import { getSiteUrl } from "@/lib/site-url";
@@ -8,6 +9,14 @@ import { logEvent } from "@/lib/audit";
 export async function GET(req: NextRequest) {
   const siteUrl = getSiteUrl(req.nextUrl.origin);
   const code = req.nextUrl.searchParams.get("code");
+  const returnedState = req.nextUrl.searchParams.get("state") || "";
+  const storedState = req.cookies.get("phoenix_discord_oauth_state")?.value || "";
+  const stateMatches = !!returnedState && !!storedState && Buffer.byteLength(returnedState) === Buffer.byteLength(storedState) && timingSafeEqual(Buffer.from(returnedState), Buffer.from(storedState));
+  if (!stateMatches) {
+    const response = NextResponse.redirect(new URL("/?error=oauth_state_invalid", siteUrl));
+    response.cookies.delete("phoenix_discord_oauth_state");
+    return response;
+  }
   if (!code) {
     return NextResponse.redirect(new URL("/?error=no_code", siteUrl));
   }
@@ -66,7 +75,9 @@ export async function GET(req: NextRequest) {
     });
 
     await setSessionCookie(token);
-    return NextResponse.redirect(new URL("/", siteUrl));
+    const response = NextResponse.redirect(new URL("/", siteUrl));
+    response.cookies.delete("phoenix_discord_oauth_state");
+    return response;
   } catch (error) {
     console.error("OAuth callback error:", error);
     return NextResponse.redirect(new URL("/?error=internal", siteUrl));
