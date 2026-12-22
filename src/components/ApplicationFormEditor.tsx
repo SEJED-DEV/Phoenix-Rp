@@ -64,13 +64,11 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
     setSaved(false);
   }
 
-  function toggleRole(roleId: string) {
-    setDraft((current) => ({
-      ...current,
-      allowedDiscordRoleIds: current.allowedDiscordRoleIds.includes(roleId)
-        ? current.allowedDiscordRoleIds.filter((id) => id !== roleId)
-        : [...current.allowedDiscordRoleIds, roleId],
-    }));
+  function toggleRole(rule: "allowedDiscordRoleIds" | "excludedDiscordRoleIds" | "requiredDiscordRoleIds", roleId: string) {
+    setDraft((current) => {
+      const selected = current[rule] ?? [];
+      return { ...current, [rule]: selected.includes(roleId) ? selected.filter((id) => id !== roleId) : [...selected, roleId] };
+    });
     setSaved(false);
   }
 
@@ -88,6 +86,8 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
           introAr: draft.introAr,
           active: draft.active,
           allowedDiscordRoleIds: draft.allowedDiscordRoleIds,
+          excludedDiscordRoleIds: draft.excludedDiscordRoleIds,
+          requiredDiscordRoleIds: draft.requiredDiscordRoleIds,
           fields: draft.fields,
         }),
       });
@@ -139,20 +139,13 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
       </label>
 
       <div className="app-admin-block">
-        <h3 className="app-admin-subtitle">Eligible Discord roles</h3>
-        <p className="panel-muted">Leave all unchecked to allow any logged-in Discord member to apply. When roles are selected, Discord lookup fails closed.</p>
-        {discordRoles.length === 0 ? (
-          <p className="panel-muted">No Discord roles available right now.</p>
-        ) : (
-          <div className="app-admin-roles">
-            {discordRoles.map((role) => (
-              <label key={role.id} className="app-admin-check">
-                <input type="checkbox" checked={draft.allowedDiscordRoleIds.includes(role.id)} onChange={() => toggleRole(role.id)} />
-                <span>{role.name}</span>
-              </label>
-            ))}
-          </div>
-        )}
+        <h3 className="app-admin-subtitle">Eligibility & access rules</h3>
+        <p className="panel-muted">Rules are checked against live Discord membership. A member must pass every configured rule.</p>
+        {discordRoles.length === 0 ? <p className="panel-muted">Discord roles are unavailable. Eligibility rules cannot be configured right now.</p> : <>
+          <div className="app-admin-role-rule"><div><strong>Eligible roles</strong><p className="panel-muted">Optional: member must have at least one selected role. Leave empty to allow everyone unless another rule blocks them.</p></div><div className="app-admin-roles">{discordRoles.map((role) => <label key={role.id} className="app-admin-check"><input type="checkbox" checked={draft.allowedDiscordRoleIds.includes(role.id)} onChange={() => toggleRole("allowedDiscordRoleIds", role.id)} /><span>{role.name}</span></label>)}</div></div>
+          <div className="app-admin-role-rule"><div><strong>Blocked roles</strong><p className="panel-muted">Anyone with one or more selected roles is prevented from applying.</p></div><div className="app-admin-roles">{discordRoles.map((role) => <label key={role.id} className="app-admin-check"><input type="checkbox" checked={(draft.excludedDiscordRoleIds ?? []).includes(role.id)} onChange={() => toggleRole("excludedDiscordRoleIds", role.id)} /><span>{role.name}</span></label>)}</div></div>
+          <div className="app-admin-role-rule"><div><strong>Required roles</strong><p className="panel-muted">Member must have every selected role, in addition to meeting the eligible-role rule.</p></div><div className="app-admin-roles">{discordRoles.map((role) => <label key={role.id} className="app-admin-check"><input type="checkbox" checked={(draft.requiredDiscordRoleIds ?? []).includes(role.id)} onChange={() => toggleRole("requiredDiscordRoleIds", role.id)} /><span>{role.name}</span></label>)}</div></div>
+        </>}
       </div>
 
       <div className="app-admin-block">
