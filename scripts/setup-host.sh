@@ -142,6 +142,7 @@ Type=simple
 WorkingDirectory=$APP_DIR
 Environment=NODE_ENV=production
 Environment=PORT=$APP_PORT
+Environment=PHOENIX_APP_PORT=$APP_PORT
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 ExecStart=$npm_bin run start -- --port $APP_PORT
 Restart=always
