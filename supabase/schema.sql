@@ -176,8 +176,10 @@ create table if not exists public.staff_roles (
   description text not null default '',
   is_system boolean not null default false,
   locked boolean not null default false,
+  sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+create index if not exists staff_roles_sort_order_idx on public.staff_roles (sort_order);
 
 create table if not exists public.staff_role_permissions (
   role_id uuid not null references public.staff_roles(id) on delete cascade,
