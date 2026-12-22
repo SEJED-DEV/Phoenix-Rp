@@ -1,3 +1,11 @@
+## 2026-12-23 — Custom responsive navigation and account menus
+
+- Rebuilt the public mobile navigation as a first-party disclosure panel instead of relying on the browser's native `details/summary` behavior. The panel uses the configured navigation links, indicates the current route, includes the theme selector, and closes on navigation, outside interaction, or Escape.
+- Refined public desktop navigation with clear active-route states and improved focus indicators. Public account and theme dropdowns now expose their controlled panels and restore focus when dismissed with Escape.
+- Added a matching custom account dropdown to the desktop staff workspace while retaining the existing mobile account actions, permission-filtered sidebar links, notification counts, and route destinations.
+- Improved staff navigation's current-page semantics and keyboard dismissal for the mobile workspace drawer. No route definitions, API authorization rules, role permissions, login/logout endpoints, or deployment behavior were changed.
+- Updated the standalone and in-site user guides. These are source changes on GitHub `main`; production has not been deployed or restarted.
+
 ## 2026-12-22 — Global server error capture and Discord role clarity
 
 - Added a Next.js `onRequestError` instrumentation handler that records unhandled server request/render/action errors in the Error Center with sanitized route, error, stack, and request context metadata. Existing browser, route-boundary, and root-boundary reporting remains in place.
