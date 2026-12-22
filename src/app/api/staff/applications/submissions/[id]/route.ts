@@ -74,7 +74,7 @@ export async function PATCH(request: Request, context: Ctx) {
           const channel = await channelResponse.json() as { id?: string };
           if (channel.id) {
             const dmResponse = await fetch(`https://discord.com/api/v10/channels/${channel.id}/messages`, {
-              method: "POST", headers, body: JSON.stringify({ content: message }),
+              method: "POST", headers, body: JSON.stringify({ content: message, allowed_mentions: { parse: [] } }),
             });
             discordDmSent = dmResponse.ok;
           }
