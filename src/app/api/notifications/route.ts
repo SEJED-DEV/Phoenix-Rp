@@ -6,9 +6,12 @@ import { syncUpdateNotifications } from "@/lib/update-notifications";
 type NotificationRow = { id: string; title: string; body: string; link: string; kind: string; read_at: string | null; created_at: string };
 
 export async function GET() {
+  // Release discovery is read-only and may run for signed-out visitors too,
+  // so a successful deployment can announce itself even when no staff member
+  // is currently signed in.
+  void syncUpdateNotifications().catch(() => undefined);
   const session = await getSession();
   if (!session) return NextResponse.json({ authenticated: false, items: [], unreadCount: 0 });
-  void syncUpdateNotifications().catch(() => undefined);
   const db = createAdminClient();
   if (!db) return NextResponse.json({ authenticated: true, items: [], unreadCount: 0, db: false });
   const { data } = await db
