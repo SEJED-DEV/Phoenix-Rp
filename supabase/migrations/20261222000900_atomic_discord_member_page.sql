@@ -14,6 +14,7 @@ declare
   member_roles text[];
   previous_roles text[];
   member_count integer := 0;
+  member_exists boolean;
   role_id text;
 begin
   if p_members is null or jsonb_typeof(p_members) <> 'array' then
@@ -31,7 +32,8 @@ begin
       from public.discord_member_directory
       where discord_id = member_id
       for update;
-    if not found then previous_roles := '{}'; end if;
+    member_exists := found;
+    if not member_exists then previous_roles := '{}'; end if;
 
     select coalesce(array_agg(value), '{}') into member_roles
       from jsonb_array_elements_text(coalesce(member->'roleIds', '[]'::jsonb));
@@ -60,7 +62,7 @@ begin
       last_role_sync_at = excluded.last_role_sync_at,
       last_scan_id = excluded.last_scan_id;
 
-    if found then
+    if member_exists then
       -- Role history is derived from the locked previous snapshot and is committed
       -- in the same transaction as the new snapshot and assignment set.
       for role_id in select unnest(member_roles) except select unnest(previous_roles)
