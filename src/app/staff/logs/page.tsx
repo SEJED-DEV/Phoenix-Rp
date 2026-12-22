@@ -7,13 +7,18 @@ import { PERMISSIONS } from "@/lib/staff/constants";
 
 export const metadata = { title: "Logs" };
 
-type Props = { searchParams: Promise<{ user?: string }> };\n\nexport default async function StaffLogsPage({ searchParams }: Props) {
-  const query = await searchParams;\n  const userQuery = typeof query.user === "string" && /^\\d{15,22}$/.test(query.user) ? `?user=${encodeURIComponent(query.user)}` : "";\n  const session = await getSession();
+type Props = { searchParams: Promise<{ user?: string }> };
+
+export default async function StaffLogsPage({ searchParams }: Props) {
+  const query = await searchParams;
+  const userQuery = typeof query.user === "string" && /^\d{15,22}$/.test(query.user)
+    ? `?user=${encodeURIComponent(query.user)}`
+    : "";
+  const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
   if (!session || !access?.permissions.includes(PERMISSIONS.PANEL_ACCESS)) notFound();
 
-  const requestHeaders = await headers();
-  const userAgent = requestHeaders.get("user-agent") ?? "";
+  const userAgent = (await headers()).get("user-agent") ?? "";
   const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|IEMobile|Opera Mini/i.test(userAgent);
 
   if (isMobileDevice) {
