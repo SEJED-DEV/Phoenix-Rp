@@ -15,7 +15,7 @@ type Props = {
   canManageMembers: boolean;
   canManageRoles: boolean;
   canManageSettings: boolean;
-  canManageUpdates: boolean;
+  canManageUpdates: boolean;\n  canViewUpdateLogs: boolean;
 };
 
 const groups: { label: string; hint: string; items: { href: string; label: string; icon: string; exact?: boolean; permission?: string }[] }[] = [
@@ -26,7 +26,7 @@ const groups: { label: string; hint: string; items: { href: string; label: strin
   { label: "Management", hint: "COMMUNITY", items: [
     { href: "/staff/applications", label: "Applications", icon: "inbox", permission: "applications" },
     { href: "/staff/members", label: "Manage members", icon: "users", permission: "members" },
-    { href: "/staff/updates/logs", label: "Deployment logs", icon: "activity", permission: "updates" },
+    { href: "/staff/updates/logs", label: "Deployment logs", icon: "activity", permission: "updateLogs" },
     { href: "/staff/updates", label: "Deployment center", icon: "rocket", permission: "updates" },
   ] },
   { label: "Administration", hint: "CONFIGURATION", items: [
@@ -51,7 +51,7 @@ function WorkspaceIcon({ name }: { name: string }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name] || paths.grid}</svg>;
 }
 
-export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageMembers, canManageRoles, canManageSettings, canManageUpdates }: Props) {
+export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageMembers, canManageRoles, canManageSettings, canManageUpdates, canViewUpdateLogs }: Props) {
   const pathname = usePathname();
   const site = useSiteConfig();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -97,7 +97,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
     || (permission === "members" && canManageMembers)
     || (permission === "roles" && canManageRoles)
     || (permission === "settings" && canManageSettings)
-    || (permission === "updates" && canManageUpdates);
+    || (permission === "updates" && canManageUpdates)\n    || (permission === "updateLogs" && canViewUpdateLogs);
   const activeItem = groups.flatMap((group) => group.items).find((item) => isActive(item.href, item.exact));
   const title = activeItem?.label || "Staff workspace";
 
