@@ -93,3 +93,34 @@ curl -I http://127.0.0.1:3012/
 The proxy serves the branded maintenance page while updater state is `queued` or `running`, and sends normal requests to the Next.js app otherwise. If the app is unexpectedly unreachable, it serves the maintenance page as a fallback. The updater API caches the currently uploaded site icon and site title before it marks the deployment as queued. The deployment-status URL remains independently routed to port `3011`.
 
 The `phoenixrp.online` main website route is deliberately unchanged. Do not change the Supabase containers, main website upstream, bot, or tunnel credentials.
+
+### First rollout of the maintenance screen
+
+After the new files have been pulled into `/opt/phoenix-rp` and the tunnel has been pointed to port `3012`, run:
+
+```bash
+bash /opt/phoenix-rp/scripts/bootstrap-production.sh
+```
+
+This first-time command caches the current site icon, marks the deployment as running, installs dependencies, applies pending migrations, builds the app, restarts the app service, and verifies local HTTP health. Later releases are handled from the Staff Update Center.
+
+### Creating a migration from Windows PowerShell
+
+Run from the root of your local Phoenix RP clone:
+
+```powershell
+$stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmmss")
+$name = "${stamp}_describe_your_change.sql"
+New-Item "supabase/migrations/$name" -ItemType File
+notepad "supabase/migrations/$name"
+```
+
+Write the SQL, review it, then publish it:
+
+```powershell
+git add supabase/migrations/
+git commit -m "Add database migration: describe your change"
+git push origin main
+```
+
+The production owner then uses **Staff → Updates → Update Phoenix RP**. Do not also paste the same migration into the Supabase SQL editor. Use a new timestamped file for each schema change; never edit a migration after it has been applied.
