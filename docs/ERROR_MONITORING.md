@@ -21,6 +21,10 @@ Each incident records its source, severity, message, stack when available, route
 
 Incident timestamps are rendered in an explicit UTC ISO-like format. Do not use environment-dependent `toLocaleString()` output during the initial render of client components: server and browser locale/time-zone differences can produce a React hydration mismatch (including minified React error #418).
 
+## Browser environment snapshot
+
+Client-side incidents include a limited environment snapshot: browser locale and time zone, viewport and screen dimensions, device pixel ratio, online/visibility state, service-worker support/control state, and navigation type. The incident card exposes this metadata alongside the user-agent string and stack trace. The snapshot deliberately excludes full URLs, query strings, cookies, storage contents, request bodies, and page content. It describes the browser at report time; it is not proof that a particular browser feature caused the failure.
+
 ## One-minute activity report
 
 Use **Copy incident + 60s activity** on an incident card. The copied JSON contains the incident and recorded audit events from the 60 seconds immediately before its latest occurrence. Activity entries include the recorded actor, action, page, timestamp, and sanitized details.
