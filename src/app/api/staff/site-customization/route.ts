@@ -40,7 +40,7 @@ export async function PATCH(request: Request) {
 
   const { data: current, error: readError } = await db
     .from("site_settings")
-    .select("maintenance_enabled,maintenance_title,maintenance_message,maintenance_eta,discord_url,connect_url,login_url,bot_invite_url,nav_links,context_menu,hero_line_one,hero_line_two,hero_lead,about_kicker,about_title,about_lead,about_text,city_kicker,city_title,city_subtitle,paths,steps_kicker,steps_title,steps_subtitle,steps,join_kicker,join_title,join_text,cta_discord_label,cta_connect_label,direct_connect_label,fact_status_label,fact_host_label,tour_kicker,tour_title,tour_subtitle,tour_items")
+    .select("maintenance_enabled,maintenance_title,maintenance_message,maintenance_eta,site_url,discord_url,connect_url,login_url,bot_invite_url,nav_links,context_menu,hero_line_one,hero_line_two,hero_lead,about_kicker,about_title,about_lead,about_text,city_kicker,city_title,city_subtitle,paths,steps_kicker,steps_title,steps_subtitle,steps,join_kicker,join_title,join_text,cta_discord_label,cta_connect_label,direct_connect_label,fact_status_label,fact_host_label,tour_kicker,tour_title,tour_subtitle,tour_items")
     .eq("id", true)
     .maybeSingle();
   if (readError) return NextResponse.json({ error: "site_settings_read_failed" }, { status: 400 });
@@ -51,6 +51,7 @@ export async function PATCH(request: Request) {
     maintenanceTitle: pickString(row.maintenance_title, DEFAULT_SITE_CONFIG.maintenanceTitle),
     maintenanceMessage: pickString(row.maintenance_message, DEFAULT_SITE_CONFIG.maintenanceMessage),
     maintenanceEta: pickString(row.maintenance_eta, DEFAULT_SITE_CONFIG.maintenanceEta),
+    siteUrl: pickString(row.site_url, DEFAULT_SITE_CONFIG.siteUrl),
     discordUrl: pickString(row.discord_url, DEFAULT_SITE_CONFIG.discordUrl),
     connectUrl: pickString(row.connect_url, DEFAULT_SITE_CONFIG.connectUrl),
     loginUrl: pickString(row.login_url, DEFAULT_SITE_CONFIG.loginUrl),
