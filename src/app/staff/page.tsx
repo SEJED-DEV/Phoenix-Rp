@@ -21,7 +21,7 @@ export default async function StaffPage() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
   const isStaff = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS);
-  if (!session || !isStaff) notFound();
+  if (!session || !access || !isStaff) notFound();
 
   const db = createAdminClient();
   let recent: { discord_id: string; username: string; avatar: string; last_login_at: string }[] = [];
