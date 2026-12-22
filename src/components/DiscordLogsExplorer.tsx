@@ -22,9 +22,15 @@ function ComponentNode({ node }: { node: RenderNode }) {
   if (node.type === "link" || node.type === "file") return <a className="logs-discord-attachment" href={node.url} target="_blank" rel="noreferrer">{node.label || (node.type === "file" ? "Open file" : "Open link")} ↗</a>;
   if (node.type === "thumbnail") return <a className="logs-v2-thumbnail" href={node.url} target="_blank" rel="noreferrer"><img src={node.url} alt={node.description || "Discord attachment"} loading="lazy" /></a>;
   if (node.type === "image") return <a className="logs-v2-image" href={node.url} target="_blank" rel="noreferrer"><img src={node.url} alt={node.description || "Discord media"} loading="lazy" /></a>;
-  if (node.type === "section") return <div className="logs-v2-section"><div>{node.children.map((child, index) => <ComponentNode node={child} key={index} />)}</div>{node.accessory ? <ComponentNode node={node.accessory} /> : null}</div>;
-  if (node.type === "row") return <div className="logs-v2-row">{node.children.map((child, index) => <ComponentNode node={child} key={index} />)}</div>;
-  return <div className="logs-v2-container">{node.children.map((child, index) => <ComponentNode node={child} key={index} />)}</div>;
+  if ("children" in node) {
+    const children = node.children.map((child, index) => <ComponentNode node={child} key={index} />);
+    if (node.type === "section") {
+      return <div className="logs-v2-section"><div>{children}</div>{node.accessory ? <ComponentNode node={node.accessory} /> : null}</div>;
+    }
+    if (node.type === "row") return <div className="logs-v2-row">{children}</div>;
+    return <div className="logs-v2-container">{children}</div>;
+  }
+  return null;
 }
 
 export function DiscordLogsExplorer({ source, channels }: { source: "discord" | "fivem"; channels: Channel[] }) {
