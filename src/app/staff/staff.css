@@ -92,3 +92,5 @@
 .ops-overview-foot{display:flex;justify-content:space-between;gap:12px;padding-top:10px;color:#656b75;font-size:9px;font-weight:800;letter-spacing:.16em}
 @media(max-width:1100px){.ops-overview-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-overview-columns{grid-template-columns:1fr}.ops-overview-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.ops-overview{padding:20px 14px 34px}.ops-overview-hero{display:grid;align-items:start;min-height:0;padding:25px 21px}.ops-overview-hero-side{justify-items:start;display:flex;flex-wrap:wrap}.ops-overview-hero-orbit{right:-80px;top:-95px}.ops-overview-metrics{gap:9px}.ops-overview-stat{padding:15px}.ops-overview-stat>strong{font-size:27px}.ops-overview-section-heading{align-items:flex-start;flex-direction:column;gap:7px}.ops-overview-card{padding:18px}.ops-overview-side{grid-template-columns:1fr}.ops-overview-foot{flex-direction:column;line-height:1.6}}
+
+.ops-brand-mark img{width:27px;height:27px;object-fit:contain;border-radius:7px}
