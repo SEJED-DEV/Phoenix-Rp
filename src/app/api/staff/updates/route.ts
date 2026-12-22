@@ -119,8 +119,8 @@ export async function POST(request:Request) {
     await access(script);
     await mkdir("/var/lib/phoenix-rp-updater",{recursive:true});
     await cacheMaintenanceBranding();
-    await writeFile(statusFile,JSON.stringify({state:"queued",stage:"preparing",progress:1,message:"Deployment request accepted. Waiting for the production updater to start.",updatedAt:new Date().toISOString()}));
     await run("flock",["-n","/var/lock/phoenix-rp-update.lock","-c","true"],{timeout:3000});
+    await writeFile(statusFile,JSON.stringify({state:"queued",stage:"preparing",progress:1,message:"Deployment request accepted. Waiting for the production updater to start.",updatedAt:new Date().toISOString()}));
     await run("systemd-run",["--quiet","--unit=phoenix-rp-update","--collect","--property=Type=oneshot","--property=EnvironmentFile=-/etc/phoenix-rp/update.env","--working-directory="+process.cwd(),"/usr/bin/flock","-n","/var/lock/phoenix-rp-update.lock","/usr/bin/env","bash",script],{timeout:12000,maxBuffer:262144});
     cache=null;
     return NextResponse.json({ok:true,message:"Update queued. The application will restart after the build completes."},{status:202});
