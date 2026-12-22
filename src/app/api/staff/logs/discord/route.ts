@@ -24,12 +24,73 @@ const SOURCES = {
 } as const;
 
 type Source = keyof typeof SOURCES;
+type RawComponent = {
+  type?: number;
+  content?: string;
+  components?: RawComponent[];
+  accessory?: RawComponent;
+  media?: { url?: string; proxy_url?: string; description?: string; content_type?: string };
+  items?: Array<{ media?: { url?: string; proxy_url?: string; description?: string } }>;
+  file?: { url?: string; filename?: string };
+  label?: string;
+  url?: string;
+  divider?: boolean;
+  spacing?: number;
+};
 type DiscordMessage = {
-  id: string; content?: string; timestamp?: string;
+  id: string; content?: string; timestamp?: string; flags?: number;
   author?: { id?: string; username?: string; global_name?: string | null; avatar?: string | null; bot?: boolean };
   embeds?: Array<{ title?: string; description?: string; color?: number; fields?: Array<{ name?: string; value?: string; inline?: boolean }> }>;
+  components?: RawComponent[];
   attachments?: Array<{ id?: string; filename?: string; url?: string; content_type?: string }>;
 };
+
+type RenderNode =
+  | { type: "text"; content: string }
+  | { type: "container" | "section" | "row"; children: RenderNode[]; accessory?: RenderNode | null }
+  | { type: "thumbnail" | "image" | "file" | "link"; url: string; label?: string; description?: string }
+  | { type: "separator" };
+
+function safeUrl(value?: string) {
+  if (!value) return "";
+  try { const parsed = new URL(value); return parsed.protocol === "https:" ? parsed.toString() : ""; }
+  catch { return ""; }
+}
+
+function renderComponent(component: RawComponent, depth = 0): RenderNode[] {
+  if (depth > 7) return [];
+  const children = Array.isArray(component.components)
+    ? component.components.flatMap((child) => renderComponent(child, depth + 1)).slice(0, 40)
+    : [];
+  switch (component.type) {
+    case 1: return [{ type: "row", children }];
+    case 2: {
+      const url = safeUrl(component.url);
+      return url ? [{ type: "link", url, label: component.label || "Open link" }] : [];
+    }
+    case 9: return [{
+      type: "section",
+      children,
+      accessory: component.accessory ? (renderComponent(component.accessory, depth + 1)[0] || null) : null,
+    }];
+    case 10: return component.content ? [{ type: "text", content: component.content }] : [];
+    case 11: {
+      const url = safeUrl(component.media?.url || component.media?.proxy_url);
+      return url ? [{ type: "thumbnail", url, description: component.media?.description || "" }] : [];
+    }
+    case 12: return (component.items || []).slice(0, 8).flatMap((item) => {
+      const url = safeUrl(item.media?.url || item.media?.proxy_url);
+      return url ? [{ type: "image" as const, url, description: item.media?.description || "" }] : [];
+    });
+    case 13: {
+      const url = safeUrl(component.file?.url);
+      return url ? [{ type: "file", url, label: component.file?.filename || "Open file" }] : [];
+    }
+    case 14: return component.divider === false ? [] : [{ type: "separator" }];
+    case 17: return [{ type: "container", children }];
+    default: return children;
+  }
+}
 
 export async function GET(request: Request) {
   const session = await getSession();
@@ -46,12 +107,10 @@ export async function GET(request: Request) {
   if (!channel) return NextResponse.json({ error: "invalid_channel" }, { status: 400 });
 
   const token = process.env.DISCORD_BOT_TOKEN?.trim();
-  if (!token) {
-    return NextResponse.json({ error: "discord_bot_token_missing" }, { status: 503 });
-  }
+  if (!token) return NextResponse.json({ error: "discord_bot_token_missing" }, { status: 503 });
 
   const before = url.searchParams.get("before");
-  if (before && !/^\\d{15,22}$/.test(before)) return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
+  if (before && !/^\d{15,22}$/.test(before)) return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
   const endpoint = new URL(`https://discord.com/api/v10/channels/${channel.id}/messages`);
   endpoint.searchParams.set("limit", "50");
   if (before) endpoint.searchParams.set("before", before);
@@ -68,6 +127,7 @@ export async function GET(request: Request) {
       id: message.id,
       content: typeof message.content === "string" ? message.content : "",
       timestamp: message.timestamp || null,
+      flags: message.flags || 0,
       author: {
         id: message.author?.id || "",
         name: message.author?.global_name || message.author?.username || "Unknown",
@@ -81,9 +141,12 @@ export async function GET(request: Request) {
         description: embed.description || "",
         fields: Array.isArray(embed.fields) ? embed.fields.slice(0, 12).map((field) => ({ name: field.name || "", value: field.value || "" })) : [],
       })) : [],
+      components: Array.isArray(message.components)
+        ? message.components.slice(0, 25).flatMap((component) => renderComponent(component))
+        : [],
       attachments: Array.isArray(message.attachments) ? message.attachments.slice(0, 8).map((item) => ({
         filename: item.filename || "Attachment",
-        url: item.url || "",
+        url: safeUrl(item.url),
       })) : [],
     }));
     return NextResponse.json({ channel: { id: channel.id, name: channel.name }, messages, hasMore: messages.length === 50 });
