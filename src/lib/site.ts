@@ -46,7 +46,10 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       .select("*")
       .eq("id", true)
       .maybeSingle();
-    if (error || !data) return DEFAULT_SITE_CONFIG;
+    if (error || !data) {
+      console.error("[Phoenix RP] Could not read site_settings from the authoritative store.", error);
+      return DEFAULT_SITE_CONFIG;
+    }
     const row = data as Record<string, unknown>;
     const customization = normalizeSiteCustomization(
       {
@@ -131,7 +134,8 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       botInviteUrl: pickString(row.bot_invite_url, DEFAULT_SITE_CONFIG.botInviteUrl),
       maintenanceEnabled: resolveMaintenanceEnabled(row.maintenance_enabled),
     };
-  } catch {
+  } catch (error) {
+    console.error("[Phoenix RP] Site configuration loader failed.", error);
     return DEFAULT_SITE_CONFIG;
   }
 }
