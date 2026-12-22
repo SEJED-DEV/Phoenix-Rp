@@ -15,6 +15,7 @@ export type RoleRow = {
   locked: boolean;
   is_system: boolean;
   is_active?: boolean;
+  discord_role_id?: string | null;
   sort_order: number;
   permissions: string[];
 };
@@ -137,14 +138,14 @@ export function RolesManager({
 
   async function viewDiscordMembers() {
     if (!selected) return;
-    const match = selected.description.match(/Imported from Discord role (\d{15,22})/);
-    if (!match) return;
+    const roleId = selected.discord_role_id || selected.description.match(/Imported from Discord role (\d{15,22})/)?.[1];
+    if (!roleId) return;
     setDiscordMembersBusy(true);
     setDiscordMembersError(null);
-    setDiscordMembersRoleId(match[1]);
+    setDiscordMembersRoleId(roleId);
     setDiscordMembers([]);
     try {
-      const response = await fetch(`/api/staff/roles/members?roleId=${encodeURIComponent(match[1])}`, { cache: "no-store" });
+      const response = await fetch(`/api/staff/roles/members?roleId=${encodeURIComponent(roleId)}`, { cache: "no-store" });
       const data = await response.json().catch(() => ({} as { error?: string; members?: typeof discordMembers }));
       if (!response.ok) {
         const messages: Record<string, string> = {
@@ -235,7 +236,7 @@ export function RolesManager({
   }
 
   const locked = !!selected && (selected.locked || selected.name === "Owner");
-  const importedDiscordRoleId = selected?.description.match(/Imported from Discord role (\d{15,22})/)?.[1] ?? null;
+  const importedDiscordRoleId = selected?.discord_role_id || selected?.description.match(/Imported from Discord role (\d{15,22})/)?.[1] || null;
 
   return (
     <div className="cc-grid roles-admin">
