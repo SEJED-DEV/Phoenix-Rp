@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
 import { logEvent } from "@/lib/audit";
 import {
@@ -118,5 +119,7 @@ export async function PATCH(request: Request) {
     // Auditing must not turn a confirmed settings write into a failed save response.
   }
 
+  revalidatePath("/", "layout");
+  revalidatePath("/staff/settings", "page");
   return NextResponse.json({ ok: true, warnings, values });
 }
