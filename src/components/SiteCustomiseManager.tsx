@@ -134,7 +134,10 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
     if (key === "nav") return { section: key, navLinks };
     if (key === "context") return { section: key, contextMenu };
     if (key === "landing") {
-      const { tourKicker: _tk, tourTitle: _tt, tourSubtitle: _ts, ...landingFields } = landing;
+      const landingFields = { ...landing } as Partial<LandingCopy>;
+      delete landingFields.tourKicker;
+      delete landingFields.tourTitle;
+      delete landingFields.tourSubtitle;
       return { section: key, ...landingFields, paths, steps };
     }
     return { section: key, tourKicker: landing.tourKicker, tourTitle: landing.tourTitle, tourSubtitle: landing.tourSubtitle, tourItems };

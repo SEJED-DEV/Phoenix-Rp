@@ -79,7 +79,8 @@ describe("RolesManager", () => {
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([url]) => url === "/api/staff/roles/reorder");
       expect(call).toBeDefined();
-      expect(JSON.parse((call as any)[1].body)).toEqual({ orderedIds: ["owner", "user", "admin"] });
+            const init = (call as [string, RequestInit])[1];
+      expect(JSON.parse(String(init.body))).toEqual({ orderedIds: ["owner", "user", "admin"] });
     });
   });
 });
