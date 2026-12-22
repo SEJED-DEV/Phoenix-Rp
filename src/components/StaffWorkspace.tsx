@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useSiteConfig } from "@/components/SiteConfigProvider";
@@ -54,6 +54,7 @@ function WorkspaceIcon({ name }: { name: string }) {
 
 export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageMembers, canManageRoles, canManageSettings, canManageUpdates, canViewUpdateLogs }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
   const site = useSiteConfig();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -78,6 +79,24 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
     const timer = window.setInterval(() => void check(), 120000);
     return () => { active = false; window.clearInterval(timer); };
   }, [canManageUpdates]);
+
+  // Refresh the active staff route without a full browser reload. This keeps server-rendered
+  // counts, submissions, member data, audit events, and settings state current.
+  useEffect(() => {
+    let active = true;
+    const refreshVisibleWorkspace = () => {
+      if (active && document.visibilityState === "visible") router.refresh();
+    };
+    const timer = window.setInterval(refreshVisibleWorkspace, 20000);
+    window.addEventListener("focus", refreshVisibleWorkspace);
+    document.addEventListener("visibilitychange", refreshVisibleWorkspace);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshVisibleWorkspace);
+      document.removeEventListener("visibilitychange", refreshVisibleWorkspace);
+    };
+  }, [router]);
 
   useEffect(() => { setMobileOpen(false); setProfileMenuOpen(false); }, [pathname]);
 
