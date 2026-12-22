@@ -22,7 +22,7 @@ async function inspect(force = false) {
   const checkedAt = new Date().toISOString();
   try {
     if (process.platform !== "linux") throw new Error("Automatic updates require the production Linux/systemd host.");
-    await git(["fetch", "--quiet", "origin", "main"]);
+    await git(["fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
     const [branch,currentSha,remoteSha,dirty,behind,ahead,log,diff,diffSummary] = await Promise.all([
       git(["branch","--show-current"]),git(["rev-parse","HEAD"]),git(["rev-parse","origin/main"]),
       git(["status","--porcelain=v1","--untracked-files=all"]),git(["rev-list","--count","HEAD..origin/main"]),
