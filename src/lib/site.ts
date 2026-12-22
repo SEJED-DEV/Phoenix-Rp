@@ -87,6 +87,7 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       DEFAULT_SITE_CONFIG
     );
     return {
+      ...customization,
       siteName: pickString(row.site_name, DEFAULT_SITE_CONFIG.siteName),
       siteShortName: pickString(row.site_short_name, DEFAULT_SITE_CONFIG.siteShortName),
       siteUrl: pickString(row.site_url, DEFAULT_SITE_CONFIG.siteUrl),
@@ -128,7 +129,6 @@ export async function getSiteConfig(): Promise<SiteConfig> {
       botTitle: pickString(row.bot_title, DEFAULT_SITE_CONFIG.botTitle),
       botDescription: pickString(row.bot_description, DEFAULT_SITE_CONFIG.botDescription),
       botInviteUrl: pickString(row.bot_invite_url, DEFAULT_SITE_CONFIG.botInviteUrl),
-      ...customization,
       maintenanceEnabled: resolveMaintenanceEnabled(row.maintenance_enabled),
     };
   } catch {
