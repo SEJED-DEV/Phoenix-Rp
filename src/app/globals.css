@@ -187,6 +187,24 @@ html.theme-switching *::after {
   to { opacity: 1; filter: blur(0); }
 }
 
+::view-transition-old(page-swap) {
+  animation: 150ms ease-in both page-swap-out;
+}
+
+::view-transition-new(page-swap) {
+  animation: 240ms ease-out 150ms both page-swap-in;
+}
+
+@keyframes page-swap-out {
+  from { opacity: 1; filter: blur(0); }
+  to { opacity: 0; filter: blur(2px); }
+}
+
+@keyframes page-swap-in {
+  from { opacity: 0; filter: blur(2px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
 /* subtle grain */
 body::before {
   content: "";
@@ -289,8 +307,10 @@ main[id] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
   }
 }
