@@ -107,8 +107,14 @@ export async function POST(request:Request) {
       const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
       const hostHeader = request.headers.get("host")?.split(",")[0].trim();
       const requestHost = new URL(request.url).host;
+      // The maintenance proxy is the trusted public ingress and forwards the
+      // original Host explicitly. Also allow the configured public app origin
+      // for installations whose upstream proxy normalizes Host differently.
+      const configuredHost = process.env.NEXT_PUBLIC_SITE_URL
+        ? new URL(process.env.NEXT_PUBLIC_SITE_URL).host
+        : "";
       const allowedHosts = new Set(
-        [forwardedHost, hostHeader, requestHost]
+        [forwardedHost, hostHeader, requestHost, configuredHost]
           .filter((value): value is string => Boolean(value))
           .map((value) => value.toLowerCase())
       );
