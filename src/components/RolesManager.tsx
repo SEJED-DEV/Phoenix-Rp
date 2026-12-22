@@ -60,6 +60,41 @@ export function RolesManager({
     }
   }
 
+  async function moveRole(index: number, delta: -1 | 1) {
+    const target = roles[index];
+    if (!target) return;
+    const nextIndex = index + delta;
+    if (nextIndex < 0 || nextIndex >= roles.length) return;
+    const next = [...roles];
+    const [item] = next.splice(index, 1);
+    next.splice(nextIndex, 0, item);
+    const orderedIds = next.map((r) => r.id);
+    setBusy(true);
+    setMsg(null);
+    void clientLog("staff.role.reorder.click", { id: target.id, delta });
+    try {
+      const res = await fetch("/api/staff/roles/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderedIds }),
+      });
+      const data = await res.json().catch(() => ({} as { error?: string }));
+      if (!res.ok) {
+        const errors: Record<string, string> = {
+          owner_not_first: "Owner must stay first.",
+          invalid_order: "Role order is invalid. Refresh and try again.",
+          admin_capability_required: "At least one role must keep panel access and role management.",
+        };
+        setMsg(errors[data.error || ""] || data.error || "Could not reorder roles.");
+        return;
+      }
+      setMsg("Role order saved.");
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function importDiscordRoles() {
     const ids = selectedDiscordIds.filter(Boolean);
     if (!ids.length) return;
@@ -171,18 +206,27 @@ export function RolesManager({
             </button>
           </div>
         </div>
-        <div className="cc-role-list">
-          {roles.map((r) => (
-            <button type="button" key={r.id} className={`cc-role-row ${selectedId === r.id ? "is-active" : ""}`} onClick={() => pick(r)}>
-              <span className="cc-role-icon" style={{ color: r.color, borderColor: `color-mix(in srgb, ${r.color} 35%, transparent)`, background: `color-mix(in srgb, ${r.color} 12%, transparent)` }}>
-                <RoleIcon name={r.icon || "user"} size={16} />
-              </span>
-              <span className="cc-role-row-main">
-                <span className="cc-role-row-name">{r.name}</span>
-                <span className="cc-role-row-meta">{r.permissions.length} perms{r.locked ? " · locked" : r.is_system ? " · system" : ""}</span>
-              </span>
-            </button>
-          ))}
+                <div className="cc-role-list">
+          {roles.map((r, index) => {
+            const ownerRole = r.locked || r.name === "Owner";
+            return (
+              <div key={r.id} className={`cc-role-row ${selectedId === r.id ? "is-active" : ""}`}>
+                <button type="button" className="cc-role-select" onClick={() => pick(r)}>
+                  <span className="cc-role-icon" style={{ color: r.color, borderColor: `color-mix(in srgb, ${r.color} 35%, transparent)`, background: `color-mix(in srgb, ${r.color} 12%, transparent)` }}>
+                    <RoleIcon name={r.icon || "user"} size={16} />
+                  </span>
+                  <span className="cc-role-row-main">
+                    <span className="cc-role-row-name">{r.name}</span>
+                    <span className="cc-role-row-meta">{r.permissions.length} perms{r.locked ? " • locked" : r.is_system ? " • system" : ""}</span>
+                  </span>
+                </button>
+                <div className="cc-role-order">
+                  <button type="button" className="cc-role-move" aria-label={`Move ${r.name} up`} disabled={busy || ownerRole || index === 0} onClick={(e) => { e.stopPropagation(); void moveRole(index, -1); }}>↑</button>
+                  <button type="button" className="cc-role-move" aria-label={`Move ${r.name} down`} disabled={busy || ownerRole || index === roles.length - 1} onClick={(e) => { e.stopPropagation(); void moveRole(index, 1); }}>↓</button>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         {importOpen ? (

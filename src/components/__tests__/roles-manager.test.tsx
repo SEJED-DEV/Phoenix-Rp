@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { RolesManager, type RoleRow } from "@/components/RolesManager";
 
@@ -14,6 +14,7 @@ const roles: RoleRow[] = [
     description: "",
     locked: true,
     is_system: true,
+    sort_order: 0,
     permissions: ["panel.access", "roles.manage"],
   },
   {
@@ -24,7 +25,8 @@ const roles: RoleRow[] = [
     description: "",
     locked: false,
     is_system: true,
-    permissions: ["panel.access"],
+    sort_order: 1,
+    permissions: ["panel.access", "roles.manage"],
   },
   {
     id: "user",
@@ -34,6 +36,7 @@ const roles: RoleRow[] = [
     description: "",
     locked: false,
     is_system: true,
+    sort_order: 2,
     permissions: [],
   },
 ];
@@ -61,5 +64,22 @@ describe("RolesManager", () => {
     expect(
       screen.getByRole("checkbox", { name: /moderator/i })
     ).toBeInTheDocument();
+  });
+
+  it("moves a role down through the reorder endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, roles }) });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<RolesManager initialRoles={roles} />);
+
+    expect(screen.getByRole("button", { name: "Move Owner up" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Move Owner down" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Move Admin down" }));
+
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(([url]) => url === "/api/staff/roles/reorder");
+      expect(call).toBeDefined();
+      expect(JSON.parse((call as any)[1].body)).toEqual({ orderedIds: ["owner", "user", "admin"] });
+    });
   });
 });
