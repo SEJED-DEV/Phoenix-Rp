@@ -97,7 +97,7 @@ begin
       where sr.discord_role_id = any(member_roles)
     on conflict (discord_id, role_id) do update
       set assignment_source = 'discord'
-      where public.staff_user_roles.assignment_source = 'discord';
+      where staff_user_roles.assignment_source = 'discord';
 
     member_count := member_count + 1;
   end loop;
