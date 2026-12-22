@@ -466,7 +466,7 @@ function urlWarnings(
   key: keyof SiteCustomizationValues,
   input: SiteCustomizationInput
 ): string[] {
-  if (!["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"].includes(key)) return [];
+  if (!["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"].includes(key as string)) return [];
   if (!Object.prototype.hasOwnProperty.call(input, key)) return [];
   const value = (input as Record<string, unknown>)[key];
   if (typeof value !== "string") return [];
