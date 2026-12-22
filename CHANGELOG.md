@@ -1,3 +1,9 @@
+## 2026-12-23 — Dedicated Discord and FiveM channel views
+
+- Replaced the single channel dropdown with a dedicated channel navigation grid in both Discord Logs and FiveM Logs. Each channel has a distinct selectable view and active-channel state; switching channels clears the previous channel's messages and resets its filters before loading the selected channel.
+- Preserved channel-scoped history, pagination, Components V2 rendering, and advanced filters. Updated the in-site staff documentation.
+- Source changes are committed to GitHub only; production has not been deployed or restarted.
+
 ## 2026-12-23 — Discord log renderer build fix
 
 - Fixed TypeScript narrowing in the Components V2 renderer by rendering nested layout nodes only when they expose child nodes. Leaf media and link components remain rendered by their dedicated branches.
