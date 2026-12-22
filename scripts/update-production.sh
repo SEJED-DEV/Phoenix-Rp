@@ -17,13 +17,13 @@ write_state(){
 }
 rollback_after_failure(){
   local code="$1"; trap - ERR
-  write_state "running" "rollback" 94 "Deployment failed. Attempting to restore the previous production version."
+  write_state "running" "rollback" 94 "A database migration, build, or health check failed. Attempting to restore the previous application version."
   if [[ -n "$PREVIOUS_SHA" ]]; then
     git -C "$APP_DIR" reset --hard "$PREVIOUS_SHA" || true
     (cd "$APP_DIR" && npm install --legacy-peer-deps && npm run build) || true
     systemctl restart "$SERVICE" || true
   fi
-  write_state "failed" "failed" 100 "Update failed. The previous version was restored where possible. Please contact Sejed.dev Support if the site remains unavailable."
+  write_state "failed" "failed" 100 "Update failed. The previous application version was restored where possible. Database changes that completed successfully remain applied. Contact Sejed.dev Support if the site remains unavailable."
   exit "$code"
 }
 trap 'rollback_after_failure "$?"' ERR
