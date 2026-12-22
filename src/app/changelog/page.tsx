@@ -19,6 +19,36 @@ type Entry = {
 function getEntries(siteName: string): Entry[] {
   return [
   {
+    version: "Discord Role Sync & Staff Directory Update",
+    date: "2026-12-22",
+    note: "A major staff administration update for importing Discord roles, synchronizing the member directory, and preserving role history.",
+    sections: [
+      {
+        title: "Added",
+        items: [
+          "Owner-only Manage Site Roles controls for importing supported Discord roles and starting a full member directory scan.",
+          "Login-time synchronization that maps imported Discord roles to Phoenix site roles while preserving manual assignments.",
+          "A daily directory scan, manual owner-triggered scans, one global scan lock, and Discord rate-limit-aware pagination.",
+          "Member role snapshots and append-only role history, including departure cleanup and controlled restoration.",
+          "A documented production machine profile and hosting compatibility guidance for VPS, Railway, Render, Fly.io, Vercel, and static hosts.",
+        ],
+      },
+      {
+        title: "Improved",
+        items: [
+          "The public user guide and developer documentation now explain role import, member synchronization, scan locking, history, and hosting requirements.",
+          "The internal Discord sync route no longer exports the route configuration that conflicts with Next.js Cache Components.",
+        ],
+      },
+      {
+        title: "Deployment note",
+        items: [
+          "The first production build attempt for this release failed and the updater restored the previous application revision. The scheduler database migration completed successfully and remains applied; this release is not considered deployed until a later owner-approved deployment succeeds.",
+        ],
+      },
+    ],
+  },
+  {
     version: "Phoenix RP — Public Navigation & Operations Patch",
     date: "2026-12-22",
     note: "A broad quality-of-life release focused on consistent navigation, staff operations, applications, documentation, and safer production updates.",
