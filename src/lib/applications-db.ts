@@ -26,7 +26,7 @@ type SubmissionRow = {
   username: string;
   answers: unknown;
   scores: unknown;
-  status: "pending" | "approved" | "denied";
+  status: "pending" | "approved" | "denied" | "on_hold";
   total_score: number | null;
   reviewer_id: string | null;
   reviewer_name: string | null;
@@ -166,7 +166,7 @@ export async function getSubmission(db: ApplicationDb, id: string): Promise<Appl
   return mapSubmission(res.data as unknown as SubmissionRow);
 }
 
-export async function updateSubmissionReview(db: ApplicationDb, id: string, patch: { status: "approved" | "denied"; scores: Record<string, number>; totalScore: number; reviewerId: string; reviewerName: string; reviewNote: string | null }): Promise<ApplicationSubmission | null> {
+export async function updateSubmissionReview(db: ApplicationDb, id: string, patch: { status: "approved" | "denied" | "on_hold"; scores: Record<string, number>; totalScore: number; reviewerId: string; reviewerName: string; reviewNote: string | null }): Promise<ApplicationSubmission | null> {
   const res = await db.from("application_submissions").update({
     status: patch.status,
     scores: patch.scores,
@@ -182,11 +182,11 @@ export async function updateSubmissionReview(db: ApplicationDb, id: string, patc
 
 export async function listFormCounts(db: ApplicationDb): Promise<Record<string, { pending: number; approved: number; denied: number }>> {
   const res = await db.from("application_submissions").select("form_id,status");
-  const out: Record<string, { pending: number; approved: number; denied: number }> = {};
+  const out: Record<string, { pending: number; approved: number; denied: number; on_hold: number }> = {};
   if (res.error) return out;
-  for (const row of (res.data ?? []) as Array<{ form_id: string; status: "pending" | "approved" | "denied" }>) {
-    const bucket = out[row.form_id] ?? { pending: 0, approved: 0, denied: 0 };
-    if (row.status === "pending" || row.status === "approved" || row.status === "denied") bucket[row.status] += 1;
+  for (const row of (res.data ?? []) as Array<{ form_id: string; status: "pending" | "approved" | "denied" | "on_hold" }>) {
+    const bucket = out[row.form_id] ?? { pending: 0, approved: 0, denied: 0, on_hold: 0 };
+    if (row.status === "pending" || row.status === "approved" || row.status === "denied" || row.status === "on_hold") bucket[row.status] += 1;
     out[row.form_id] = bucket;
   }
   return out;
