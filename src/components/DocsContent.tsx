@@ -303,8 +303,8 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
   updated_at timestamptz not null default now()
 );`}</code></pre>
         <p className="docs-text">
-          The site settings row also holds <code className="docs-code">site_url</code> (canonical URL and the base
-          used to resolve relative favicon/logo paths), metadata fields, a <code className="docs-code">ui_labels</code>{" "}
+          The site settings row also holds <code className="docs-code">site_url</code> (canonical URL); relative uploaded logo and favicon assets
+          resolve against <code className="docs-code">NEXT_PUBLIC_SITE_URL</code> first, metadata fields, a <code className="docs-code">ui_labels</code>{" "}
           JSONB object for shared navigation/action labels, <code className="docs-code">paths</code> and{" "}
           <code className="docs-code">steps</code> and <code className="docs-code">tour_items</code> JSONB arrays of titles/descriptions,
           <code className="docs-code">nav_links</code> / <code className="docs-code">context_menu</code> JSONB arrays for the taskbar and quick menu,
