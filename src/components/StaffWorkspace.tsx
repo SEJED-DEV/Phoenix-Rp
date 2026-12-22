@@ -15,7 +15,8 @@ type Props = {
   canManageMembers: boolean;
   canManageRoles: boolean;
   canManageSettings: boolean;
-  canManageUpdates: boolean;\n  canViewUpdateLogs: boolean;
+  canManageUpdates: boolean;
+  canViewUpdateLogs: boolean;
 };
 
 const groups: { label: string; hint: string; items: { href: string; label: string; icon: string; exact?: boolean; permission?: string }[] }[] = [
@@ -97,7 +98,8 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
     || (permission === "members" && canManageMembers)
     || (permission === "roles" && canManageRoles)
     || (permission === "settings" && canManageSettings)
-    || (permission === "updates" && canManageUpdates)\n    || (permission === "updateLogs" && canViewUpdateLogs);
+    || (permission === "updates" && canManageUpdates)
+    || (permission === "updateLogs" && canViewUpdateLogs);
   const activeItem = groups.flatMap((group) => group.items).find((item) => isActive(item.href, item.exact));
   const title = activeItem?.label || "Staff workspace";
 
