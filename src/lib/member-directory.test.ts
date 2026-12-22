@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { retryDirectoryRead } from "@/lib/member-directory";
+import { persistDiscordMemberPage, retryDirectoryRead } from "@/lib/member-directory";
 
 describe("retryDirectoryRead", () => {
   it("retries a transient fetch failure and returns the successful result", async () => {
@@ -46,5 +46,41 @@ describe("retryDirectoryRead", () => {
 
     await expect(retryDirectoryRead(operation)).rejects.toBe(failure);
     expect(operation).toHaveBeenCalledTimes(1);
+  });
+});
+
+
+describe("persistDiscordMemberPage", () => {
+  const member = {
+    id: "123456789012345678",
+    username: "member",
+    displayName: "Member",
+    avatar: "avatar-hash",
+    roleIds: ["234567890123456789"],
+  };
+  const scanId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+  it("sends the complete page and scan ID to the atomic database procedure", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: 1, error: null });
+    await expect(persistDiscordMemberPage({ rpc } as never, [member], scanId)).resolves.toBe(1);
+    expect(rpc).toHaveBeenCalledWith("apply_discord_member_page", { p_scan_id: scanId, p_members: [member] });
+  });
+
+  it("surfaces database transaction failures with a distinct stage", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { message: "connection lost" } });
+    await expect(persistDiscordMemberPage({ rpc } as never, [member], scanId))
+      .rejects.toThrow("directory_page_transaction: connection lost");
+  });
+
+  it("rejects an unexpected transaction row count", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: 0, error: null });
+    await expect(persistDiscordMemberPage({ rpc } as never, [member], scanId))
+      .rejects.toThrow("unexpected member count");
+  });
+
+  it("does not call the database for an empty page", async () => {
+    const rpc = vi.fn();
+    await expect(persistDiscordMemberPage({ rpc } as never, [], scanId)).resolves.toBe(0);
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
