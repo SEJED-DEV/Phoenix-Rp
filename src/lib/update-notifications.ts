@@ -1,4 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import * as webpush from "web-push";
+import { decryptString } from "@/lib/crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
@@ -31,6 +33,10 @@ async function publish(kind: string, title: string, body: string, link: string, 
   }
   if (!recipients.length) return;
 
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  const subject = process.env.VAPID_SUBJECT || "mailto:admin@phoenixrp.online";
+
   for (let offset = 0; offset < recipients.length; offset += 200) {
     const batch = recipients.slice(offset, offset + 200);
     const { data: existing, error: lookupError } = await db
@@ -43,7 +49,43 @@ async function publish(kind: string, title: string, body: string, link: string, 
     const rows = batch
       .filter((discordId) => !alreadyNotified.has(discordId))
       .map((discord_id) => ({ discord_id, title, body, link, kind }));
-    if (rows.length) await db.from("notifications").insert(rows);
+    if (!rows.length) continue;
+
+    const { error: insertError } = await db.from("notifications").insert(rows);
+    if (insertError || !publicKey || !privateKey) continue;
+
+    // Browser push is best-effort; the in-app inbox remains the durable source.
+    try {
+      webpush.setVapidDetails(subject, publicKey, privateKey);
+      const newRecipients = rows.map((row) => row.discord_id);
+      const { data: subscriptions } = await db
+        .from("push_subscriptions")
+        .select("discord_id,endpoint,p256dh_enc,auth_enc")
+        .in("discord_id", newRecipients);
+      for (const subscription of (subscriptions ?? []) as {
+        discord_id: string; endpoint: string; p256dh_enc: string; auth_enc: string;
+      }[]) {
+        try {
+          await webpush.sendNotification(
+            {
+              endpoint: subscription.endpoint,
+              keys: {
+                p256dh: decryptString(subscription.p256dh_enc),
+                auth: decryptString(subscription.auth_enc),
+              },
+            },
+            JSON.stringify({ title, body, url: link }),
+          );
+        } catch (error) {
+          const statusCode = (error as { statusCode?: number }).statusCode;
+          if (statusCode === 404 || statusCode === 410) {
+            await db.from("push_subscriptions").delete().eq("endpoint", subscription.endpoint);
+          }
+        }
+      }
+    } catch {
+      // Push delivery must never prevent the in-app notification from being stored.
+    }
   }
 }
 
@@ -59,8 +101,8 @@ export function notifyStaffReleaseAvailable(sha: string, commitCount: number) {
   if (!SHA_PATTERN.test(sha)) return Promise.resolve();
   return once("staff:" + sha, () => publish(
     "release_available:" + sha,
-    "Phoenix RP update awaiting approval",
-    commitCount + " new commit(s) are ready for review. Production will not change until the owner approves the release.",
+    "A new update is ready for staff review",
+    "There is a fresh Phoenix RP update waiting for review. Open the Staff Update Center to see what changed. Nothing goes live until the owner approves it.",
     "/staff/updates",
     "staff",
   ));
@@ -70,9 +112,9 @@ export function notifyEveryoneReleaseDeployed(sha: string) {
   if (!SHA_PATTERN.test(sha)) return Promise.resolve();
   return once("everyone:" + sha, () => publish(
     "release_deployed:" + sha,
-    "A new Phoenix RP update is live",
-    "The latest update has been deployed successfully. The site is back online with the newest changes.",
-    "/",
+    "The city just got an upgrade!",
+    "Phoenix RP has been updated successfully. The latest improvements are now live—come take a look.",
+    "/changelog",
     "everyone",
   ));
 }
