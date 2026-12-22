@@ -27,10 +27,12 @@ export async function notifyApplicationStaff(formTitle: string, slug: string, su
   if (pending.length) await db.from("notifications").insert(pending);
 }
 
-export async function notifyApplicant(discordId: string, status: "approved" | "denied" | "on_hold", formTitle: string, submissionId: string, note?: string | null) {
+export async function notifyApplicant(discordId: string, status: "submitted" | "approved" | "denied" | "on_hold", formTitle: string, submissionId: string, note?: string | null) {
   const db = createAdminClient();
   if (!db) return;
-  const copy = status === "approved"
+  const copy = status === "submitted"
+    ? { title: "Application submitted", body: `Your ${formTitle} application was submitted successfully and is waiting for staff review.` }
+    : status === "approved"
     ? { title: "Your application was approved", body: `Your ${formTitle} application has been approved.` }
     : status === "denied"
       ? { title: "Your application was not approved", body: `Your ${formTitle} application was declined.` }
