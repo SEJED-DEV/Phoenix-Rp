@@ -63,3 +63,9 @@ Diagnostic metadata never includes the scan UUID, cursor, request body, Discord 
 ## Runtime and hosting
 
 This change adds no worker, timer, or additional service. The existing deployment sizing remains recommended at **2 vCPU, 4 GB RAM, and 40 GB SSD** (or **4 vCPU and 8–16 GB RAM** when Supabase/PostgreSQL share the VPS). A Linux VPS remains the reference environment. Railway, Render, and Fly.io require platform-specific scheduling/deployment adjustments; Vercel requires background-worker separation for long-running Discord scans; static-only hosting is unsupported. See [HOSTING.md](../HOSTING.md).
+
+## Atomic Discord member page persistence
+
+The staff member scan now sends each fetched Discord page to the service-role-only PostgreSQL function `apply_discord_member_page`. Within one database transaction it locks and reads prior member snapshots, writes the current directory rows, appends role-change events, and reconciles only `assignment_source = 'discord'` staff-role assignments. Manual assignments are not removed by Discord reconciliation. If any step fails, PostgreSQL rolls back the entire page so a repeated page request cannot leave a partially updated directory. The server incident stage is `directory_page_transaction`.
+
+Apply `supabase/migrations/20261222000900_atomic_discord_member_page.sql` before deploying the application code. This migration adds no worker, timer, or hosting requirement. The existing sequential Discord pagination and global scan lease remain unchanged.
