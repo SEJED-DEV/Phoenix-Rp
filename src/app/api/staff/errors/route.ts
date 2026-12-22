@@ -17,10 +17,34 @@ export async function GET() {
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
 
-  const { data, error } = await db.from("error_incidents")
-    .select("id,source,severity,message,stack,route,actor_discord_id,actor_username,user_agent,environment,metadata,occurrences,first_seen_at,last_seen_at,created_at,resolved_at")
-    .order("last_seen_at", { ascending: false })
-    .limit(200);
-  if (error) return NextResponse.json({ error: "incident_query_failed" }, { status: 500 });
-  return NextResponse.json({ incidents: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+  const url = new URL(request.url);
+  const exportAll = url.searchParams.get("all") === "1";
+  const columns = "id,source,severity,message,stack,route,actor_discord_id,actor_username,user_agent,environment,metadata,occurrences,first_seen_at,last_seen_at,created_at,resolved_at";
+  if (!exportAll) {
+    const { data, error } = await db.from("error_incidents")
+      .select(columns)
+      .order("last_seen_at", { ascending: false })
+      .limit(200);
+    if (error) return NextResponse.json({ error: "incident_query_failed" }, { status: 500 });
+    return NextResponse.json({ incidents: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+  }
+
+  const incidents: Array<Record<string, unknown>> = [];
+  const pageSize = 500;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await db.from("error_incidents")
+      .select(columns)
+      .order("last_seen_at", { ascending: false })
+      .range(offset, offset + pageSize - 1);
+    if (error) return NextResponse.json({ error: "incident_export_failed" }, { status: 500 });
+    const batch = data ?? [];
+    incidents.push(...batch);
+    if (batch.length < pageSize) break;
+    if (incidents.length >= 20000) {
+      return NextResponse.json({ error: "incident_export_limit_exceeded", limit: 20000 }, { status: 413 });
+    }
+  }
+  return NextResponse.json({ incidents, exportedAt: new Date().toISOString(), total: incidents.length }, {
+    headers: { "Cache-Control": "no-store" },
+  });
 }
