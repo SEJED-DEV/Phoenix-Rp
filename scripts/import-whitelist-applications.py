@@ -21,15 +21,19 @@ BATCH_SIZE = 10
 
 
 def iso_timestamp(value):
-    """Normalise SQLite datetime strings to ISO UTC with a trailing Z."""
+    """Normalise SQLite/PostgREST datetime strings to ISO UTC with a trailing Z."""
     if value is None:
         return None
     text = str(value).strip()
     if not text:
         return None
-    text = text.replace("T", " ")
-    if text.endswith("Z"):
-        text = text[:-1]
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        pass
     for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
         try:
             dt = datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
