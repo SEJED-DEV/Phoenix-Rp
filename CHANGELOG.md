@@ -11,6 +11,9 @@
 
 - Added forward migration `20261222001000_fix_atomic_discord_member_page_role_id_ambiguity.sql` for already-migrated databases; the original migration is also corrected for fresh installations. Apply the forward migration before retrying production scans.
 
+- Fixed the `staff_user_roles_discord_id_fkey` failure: directory snapshots still include every Discord guild member, while automatic Phoenix role assignments are now inserted only when that member has a matching `profiles.discord_id`. Manual assignments and non-profile directory records remain untouched.
+- Added forward migration `20261222001100_fix_discord_member_profile_role_assignments.sql`; apply it before retrying production scans. Fresh installations also receive the corrected logic from the earlier atomic migrations.
+
 ## 2026-12-22 — Daily updates
 
 - Added explicit stage-level diagnostics to member-directory scans, separating Discord fetches from Supabase directory reads/writes and role-assignment operations. Sanitized nested network causes are now included in server logs and incident metadata.
