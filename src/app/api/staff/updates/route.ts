@@ -20,6 +20,7 @@ async function inspect(force = false) {
   if (force) cache = null;
   if (cache && Date.now() - cache.at < 45000) return { ...cache.value, job: await readJob() };
   const checkedAt = new Date().toISOString();
+  const autoUpdatesEnabled = await run("systemctl", ["is-active", "--quiet", "phoenix-rp-auto-update.timer"], { timeout: 5000 }).then(() => true).catch(() => false);
   try {
     if (process.platform !== "linux") throw new Error("Automatic updates require the production Linux/systemd host.");
     await git(["fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
@@ -36,11 +37,11 @@ async function inspect(force = false) {
     const localFiles = allLocalFiles.filter((file:string)=>!isServerAsset(file));
     const commits = log ? log.split("\n").map((line:string)=>{const [sha,subject,author,date]=line.split("\x1f");return {sha,subject,author,date};}).filter((c:any)=>/^[a-f0-9]{40}$/.test(c.sha)) : [];
     const changedFiles = diff ? diff.split("\n").map((line:string)=>{const [status,...parts]=line.split("\t");return {status,path:parts.join("\t")};}).filter((f:any)=>f.path) : [];
-    const value = {available:true,supported:true,branch,currentSha,remoteSha,behind:Number(behind)||0,ahead:Number(ahead)||0,localChangesCount:localFiles.length,localFiles,serverAssets,commits,changedFiles,diffSummary,checkedAt,error:null};
+    const value = {available:true,supported:true,autoUpdatesEnabled,branch,currentSha,remoteSha,behind:Number(behind)||0,ahead:Number(ahead)||0,localChangesCount:localFiles.length,localFiles,serverAssets,commits,changedFiles,diffSummary,checkedAt,error:null};
     cache={at:Date.now(),value};
     return {...value,job:await readJob()};
   } catch(error) {
-    const value={available:false,supported:process.platform==="linux",branch:"",currentSha:"",remoteSha:"",behind:0,ahead:0,localChangesCount:0,localFiles:[],serverAssets:[],commits:[],changedFiles:[],diffSummary:"",checkedAt,error:error instanceof Error?error.message.slice(0,300):"Unable to inspect the production checkout."};
+    const value={available:false,supported:process.platform==="linux",autoUpdatesEnabled,branch:"",currentSha:"",remoteSha:"",behind:0,ahead:0,localChangesCount:0,localFiles:[],serverAssets:[],commits:[],changedFiles:[],diffSummary:"",checkedAt,error:error instanceof Error?error.message.slice(0,300):"Unable to inspect the production checkout."};
     cache={at:Date.now(),value};
     return {...value,job:await readJob()};
   }
@@ -119,7 +120,8 @@ export async function POST(request:Request) {
     await mkdir("/var/lib/phoenix-rp-updater",{recursive:true});
     await cacheMaintenanceBranding();
     await writeFile(statusFile,JSON.stringify({state:"queued",stage:"preparing",progress:1,message:"Deployment request accepted. Waiting for the production updater to start.",updatedAt:new Date().toISOString()}));
-    await run("systemd-run",["--quiet","--unit=phoenix-rp-update","--collect","--property=Type=oneshot","--property=EnvironmentFile=-/etc/phoenix-rp/update.env","--working-directory="+process.cwd(),"/usr/bin/env","bash",script],{timeout:12000,maxBuffer:262144});
+    await run("flock",["-n","/var/lock/phoenix-rp-update.lock","-c","true"],{timeout:3000});
+    await run("systemd-run",["--quiet","--unit=phoenix-rp-update","--collect","--property=Type=oneshot","--property=EnvironmentFile=-/etc/phoenix-rp/update.env","--working-directory="+process.cwd(),"/usr/bin/flock","-n","/var/lock/phoenix-rp-update.lock","/usr/bin/env","bash",script],{timeout:12000,maxBuffer:262144});
     cache=null;
     return NextResponse.json({ok:true,message:"Update queued. The application will restart after the build completes."},{status:202});
   } catch(error) {
