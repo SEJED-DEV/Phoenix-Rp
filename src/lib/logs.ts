@@ -19,8 +19,26 @@ export type LogFilters = {
   sort: "newest" | "oldest";
 };
 
+const CATEGORY_LABELS: Record<string, string> = {
+  page: "Page activity",
+  nav: "Navigation",
+  header: "Account & navigation",
+  auth: "Sign-in & security",
+  staff: "Staff administration",
+  diag: "Diagnostics",
+  application: "Applications",
+  notification: "Notifications",
+  system: "System",
+};
+
 export function categoryForAction(action: string) {
-  return action.split(".")[0] || "other";
+  const key = action.split(".")[0] || "other";
+  return CATEGORY_LABELS[key] || humanize(key);
+}
+
+function humanize(value: string) {
+  const words = value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[._-]+/g, " ").trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "Other";
 }
 
 const ACTION_LABELS: Record<string, string> = {
@@ -38,6 +56,18 @@ const ACTION_LABELS: Record<string, string> = {
   "staff.role.reorder": "Reordered roles",
   "diag.insert": "Diagnostic test",
   "diag.client": "Client diagnostic",
+  "staff.logs.refresh": "Refreshed activity logs",
+  "staff.logs.export": "Exported activity logs",
+  "staff.logs.filter.action": "Filtered activity by action",
+  "staff.logs.filter.clear": "Cleared activity filters",
+  "staff.logs.row.expand": "Opened activity details",
+  "staff.role.create.click": "Started creating a role",
+  "staff.role.save.click": "Saved role changes",
+  "staff.role.delete.click": "Started deleting a role",
+  "staff.role.reorder.click": "Changed role order",
+  "staff.role.import-discord.click": "Started importing Discord roles",
+  "staff.logs.filter.category": "Filtered activity by category",
+  "staff.logs.filter.user": "Filtered activity by member",
 };
 
 export function labelForAction(action: string) {
@@ -45,9 +75,8 @@ export function labelForAction(action: string) {
   const parts = action.split(".").filter(Boolean);
   if (!parts.length) return action;
   const tail = parts.slice(1).join(" ").replace(/[-_]/g, " ").trim();
-  const head = parts[0].replace(/[-_]/g, " ");
-  const text = (tail ? `${head}: ${tail}` : head).toLowerCase();
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  const head = humanize(parts[0]);
+  return tail ? `${head}: ${humanize(tail)}` : head;
 }
 
 export function summarizeDetails(details: Record<string, unknown> | null | undefined) {
@@ -57,8 +86,8 @@ export function summarizeDetails(details: Record<string, unknown> | null | undef
   return entries
     .slice(0, 4)
     .map(([k, v]) => {
-      const key = k.replace(/[_-]/g, " ");
-      const value = typeof v === "boolean" ? (v ? "yes" : "no") : typeof v === "object" ? JSON.stringify(v) : String(v);
+      const key = humanize(k);
+      const value = typeof v === "boolean" ? (v ? "Yes" : "No") : typeof v === "object" ? JSON.stringify(v) : String(v);
       return `${key}: ${value}`;
     })
     .join(" · ");
