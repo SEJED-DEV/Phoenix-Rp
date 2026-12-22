@@ -1,3 +1,9 @@
+## 2026-12-22 — Expanded browser diagnostics
+
+- Client incidents now include a privacy-limited browser snapshot: locale/time zone, viewport/screen dimensions, pixel ratio, online and visibility state, service-worker control state, and navigation type.
+- The Errors Center now displays captured user-agent and sanitized diagnostic metadata alongside stack traces, with a focused hydration-mismatch hint for React error #418.
+- Staff incident list and initial page queries now load the metadata needed for investigation. No cookies, storage contents, full URLs, query strings, request bodies, or page content are collected.
+
 ## 2026-12-22 — Errors Center hydration and release build fix
 
 - Fixed a missing comma in the in-site changelog data that prevented the latest `main` revision from compiling.
