@@ -11,7 +11,7 @@ async function authorizeFullAccess() {
   return allowed ? { session } : null;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await authorizeFullAccess();
   if (!auth) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const db = createAdminClient();
