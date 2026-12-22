@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { ApplicationReview } from "@/components/ApplicationReview";
 import type { ApplicationForm, ApplicationSubmission } from "@/lib/applications";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+
 const form: ApplicationForm = {
   id: "f1", slug: "whitelist", title: "Character Application", subtitle: "", introEn: "", introAr: "",
   active: true, allowedDiscordRoleIds: [], excludedDiscordRoleIds: [], requiredDiscordRoleIds: [], createdAt: "", updatedAt: "",
@@ -25,6 +29,7 @@ describe("ApplicationReview", () => {
     const fetchMock = vi.fn<(url: RequestInfo | URL, init?: RequestInit) => Promise<{ ok: boolean; json: () => Promise<unknown> }>>();
     fetchMock.mockImplementation(async () => ({ ok: true, json: async () => ({ submission }) }));
     vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("confirm", vi.fn(() => false));
     render(<ApplicationReview form={form} submissions={[submission]} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Applicant/i }));
