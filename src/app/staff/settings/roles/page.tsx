@@ -29,11 +29,11 @@ export default async function StaffRolesSettingsPage() {
             <div>
               <p className="eyebrow">
                 <Link href="/staff/settings" style={{ color: "inherit", textDecoration: "none" }}>
-                  Staff / Settings
+                  Staff Control Center / Settings
                 </Link>
               </p>
               <h1 className="page-title">Roles & <span className="text-accent">Discord</span></h1>
-              <p className="page-lead">Manage staff roles, permissions, and Discord role imports. Bot credentials are never shown.</p>
+              <p className="page-lead">Control role identity, access permissions, active status, and Discord role imports. Disabled roles keep their assignments but stop granting permissions.</p>
             </div>
           </section>
 

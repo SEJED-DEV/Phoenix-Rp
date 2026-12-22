@@ -218,4 +218,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Please keep `README.md`, `CHANGELOG.md
 - `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` (optional; live Discord server stats on `/staff`)
 
 ### DB migrations
-Apply migrations in `supabase/migrations/` (including staff panel, role icons/audit logs, and tour section migrations) to the local/self-hosted Supabase DB before using staff features.
+Apply migrations in `supabase/migrations/` (including staff panel, role icons/audit logs, tour section, and staff role active-state migrations) to the local/self-hosted Supabase DB before using staff features.

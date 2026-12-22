@@ -21,11 +21,11 @@ export default async function StaffSiteCustomisePage() {
             <div>
               <p className="eyebrow">
                 <Link href="/staff/settings" style={{ color: "inherit", textDecoration: "none" }}>
-                  Staff / Settings
+                  Staff Control Center / Settings
                 </Link>
               </p>
               <h1 className="page-title">Site <span className="text-accent">Customise</span></h1>
-              <p className="page-lead">Edit maintenance copy, taskbar, quick menu, and landing/tour content. Changes save to the database.</p>
+              <p className="page-lead">Manage the live public-facing experience. Each section saves independently and refreshes the site configuration after a successful save.</p>
             </div>
           </section>
           <SiteCustomiseManager site={site} />

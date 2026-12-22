@@ -1,3 +1,12 @@
+## 2026-12-22 — Staff workspace and settings redesign
+
+- Rebuilt the staff workspace shell with refreshed responsive navigation, clearer page context, updated dashboard styling, and an improved mobile navigation experience.
+- Redesigned the owner settings hub and refreshed the visual system for settings, role management, and site customisation surfaces.
+- Expanded the role icon library and added role enable/disable controls alongside existing deletion.
+- Added a persisted active state for staff roles. Disabled roles remain assigned for auditability but no longer grant permissions; Owner and User remain protected, and the last active admin-capable role cannot be disabled.
+- Refined the public navigation pill with stronger glass translucency, blur, and contrast.
+- Added a Supabase migration for the role active-state column. Production still requires explicit owner approval in the Staff Update Center before deployment.
+
 # Changelog
 
 ## 2026-12-22
