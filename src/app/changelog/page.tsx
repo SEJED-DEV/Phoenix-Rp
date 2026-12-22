@@ -31,6 +31,9 @@ function getEntries(siteName: string): Entry[] {
           "A full-permission-only Errors Center with incident cards, technical details, and a copy action that includes the 60 seconds of recorded activity before the latest occurrence.",
           "Credential redaction and a best-effort diagnostics intake so reporting failures do not interrupt the original page.",
           "Migration 20261222000800_error_incident_logger.sql and dedicated monitoring documentation."
+          "Server-side Discord member scan diagnostics with sanitized exception details, safe operation labels, and correlation IDs.",
+          "Automatic recovery of server-recorded sync incidents only after the matching scan operation succeeds.",
+          "Request-time site settings reads under Next.js Cache Components to avoid Supabase fetches continuing after prerender completion."
         ]
       },
       {
