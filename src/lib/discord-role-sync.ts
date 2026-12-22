@@ -30,7 +30,7 @@ export async function importAllDiscordRoles(db: Db, sourceRoles?: DiscordRole[],
     .filter((role) => !isProtectedRoleName(role.name) && !excludedIds.has(role.id));
   const { data: existingData, error: existingError } = await db.from("staff_roles")
     .select("id,name,discord_role_id,sort_order");
-  if (existingError) throw new Error(`role_assignments_read: ${existingError.message}`);
+  if (existingError) throw new Error(`role_mapping_read: ${existingError.message}`);
   const existing = (existingData ?? []) as RoleRow[];
   const byDiscordId = new Map(existing.filter((role) => role.discord_role_id).map((role) => [role.discord_role_id!, role]));
   const byName = new Map(existing.map((role) => [role.name.toLowerCase(), role]));
@@ -180,7 +180,7 @@ export async function markDiscordMembersDeparted(db: Db, discordIds: string[]) {
   if (!discordIds.length) return;
   const { data, error } = await db.from("discord_member_directory")
     .select("discord_id,role_ids").eq("is_in_guild", true).in("discord_id", discordIds);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(`role_assignments_upsert: ${error.message}`);
   const rows = (data ?? []) as Array<{ discord_id: string; role_ids: string[] | null }>;
   if (!rows.length) return;
   const now = new Date().toISOString();
