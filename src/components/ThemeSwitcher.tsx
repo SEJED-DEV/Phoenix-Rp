@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTheme } from "./ThemeProvider";
 import type { Theme } from "@/lib/theme";
 
@@ -14,6 +14,8 @@ const ICONS: Record<Theme, string> = {
 export function ThemeSwitcher() {
   const { theme, setTheme, themes, labels } = useTheme();
   const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,7 +24,10 @@ export function ThemeSwitcher() {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
@@ -35,10 +40,12 @@ export function ThemeSwitcher() {
   return (
     <div className={`theme-menu${open ? " is-open" : ""}`} ref={rootRef}>
       <button
+        ref={triggerRef}
         type="button"
         className="theme-trigger"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={menuId}
         aria-label={`Theme: ${labels[theme]}`}
         onClick={() => setOpen((v) => !v)}
       >
@@ -52,7 +59,7 @@ export function ThemeSwitcher() {
       </button>
 
       {open && (
-        <div className="theme-popover" role="radiogroup" aria-label="Color theme">
+        <div id={menuId} className="theme-popover" role="radiogroup" aria-label="Color theme">
           {themes.map((t) => (
             <button
               key={t}
