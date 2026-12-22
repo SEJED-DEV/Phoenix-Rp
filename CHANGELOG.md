@@ -118,6 +118,8 @@
 
 ## 2026-12-22
 
+- Member profiles now show only the three most recent role-history actions to keep the profile compact. The **Check more** link opens Activity Logs with that member’s Discord ID preselected, and the user filter can be cleared or changed normally.
+
 - Expanded Discord member role diagnostics: failed Discord role API calls now create server-side Error Center incidents containing the HTTP status, Discord error code/message, operation, target/role identifiers, and sanitized network exception details. Browser API-failure reports now capture structured error codes and incident correlation IDs without collecting role-change reasons or full request bodies.
 
 - Production deployments remain owner-approved: GitHub pushes never automatically restart the live application, and every release requires an explicit approval in the Staff Update Center.
