@@ -4,6 +4,11 @@ export const PERMISSIONS = {
   PANEL_ACCESS: "panel.access",
   ROLES_MANAGE: "roles.manage",
   MEMBERS_MANAGE: "members.manage",
+  MEMBERS_VIEW: "members.view",
+  MEMBERS_ROLES_ASSIGN: "members.roles.assign",
+  MEMBERS_ROLES_REMOVE: "members.roles.remove",
+  MEMBERS_STAFF_MANAGE: "members.staff.manage",
+  MEMBERS_SELF_MANAGE: "members.self.manage",
   SETTINGS_MANAGE: "settings.manage",
   NOTIFICATIONS_MANAGE: "notifications.manage",
   APPLICATIONS_MANAGE: "applications.manage",
@@ -20,13 +25,18 @@ export const ALL_PERMISSIONS: PermissionKey[] = Object.values(PERMISSIONS);
 export const DEFAULT_ROLE_NAMES = ["Owner", "Admin", "User"] as const;
 
 export function isProtectedRoleName(name: string) {
-  return name === 'Owner' || name === 'User';
+  return name === "Owner" || name === "User";
 }
 
 export const PERMISSION_LABELS: Record<PermissionKey, string> = {
   "panel.access": "Open the Staff Center",
   "roles.manage": "Manage staff roles",
-  "members.manage": "Manage staff members",
+  "members.manage": "Legacy full member management",
+  "members.view": "View the member directory",
+  "members.roles.assign": "Assign roles to members",
+  "members.roles.remove": "Remove roles from members",
+  "members.staff.manage": "Manage other staff members",
+  "members.self.manage": "Manage your own roles",
   "settings.manage": "Change website settings",
   "notifications.manage": "Manage notifications",
   "applications.manage": "Full application management (legacy)",
@@ -41,7 +51,12 @@ export const PERMISSION_LABELS: Record<PermissionKey, string> = {
 export const PERMISSION_DESCRIPTIONS: Record<PermissionKey, string> = {
   "panel.access": "Allows the member to sign in to and view the staff dashboard and activity logs. It does not grant access to administrative tools by itself.",
   "roles.manage": "Allows the member to create, edit, delete, reorder, and configure staff roles and their permissions, including Discord role imports.",
-  "members.manage": "Allows the member to view and manage staff membership, including assigning or removing staff roles.",
+  "members.manage": "Legacy compatibility permission. Grants member viewing and role assignment/removal for non-staff members. It does not permit editing staff accounts or the holder's own roles.",
+  "members.view": "Allows the member to open the member directory and inspect member profiles, assigned Phoenix roles, and recent sign-in information.",
+  "members.roles.assign": "Allows the member to assign eligible, active Phoenix roles to non-staff members. Assigning roles to staff also requires Manage other staff members.",
+  "members.roles.remove": "Allows the member to remove eligible Phoenix roles from non-staff members. Removing roles from staff also requires Manage other staff members.",
+  "members.staff.manage": "Additional safeguard for changing roles on another staff account. This permission never bypasses the protected Owner account or role hierarchy checks.",
+  "members.self.manage": "Explicit high-risk permission allowing the holder to assign or remove their own roles. Without it, self-role changes are always blocked.",
   "settings.manage": "Allows the member to change website and server-facing configuration available in Staff Center settings.",
   "notifications.manage": "Allows the member to manage staff notifications and notification preferences for the platform.",
   "applications.manage": "Legacy full-access permission. Grants every application permission below.",
