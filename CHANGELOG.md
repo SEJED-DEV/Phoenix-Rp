@@ -141,6 +141,9 @@
 
 ## 2026-12-22
 
+- Added Discord Components V2 message rendering for containers, sections, text displays, thumbnails, media galleries, separators, files, and link buttons, so Cortex logs are no longer reduced to bot avatar/author metadata when the message body is component-based.
+- Added shared advanced Discord and FiveM log filters for keyword/message ID, author name or Discord ID, date range, bot-only, embeds/Components V2, and attachments. Filters apply to the currently loaded channel history.
+
 - Removed the unnecessary `DISCORD_GUILD_ID` environment dependency from log retrieval: the approved channel IDs are already fixed to Phoenix RP guild `1537457377689866431`; only the server-side `DISCORD_BOT_TOKEN` is required.
 - Replaced the native channel `select` with an accessible custom dropdown matching the staff interface, including outside-click and Escape dismissal, active-channel indication, and clear configuration/permission errors.
 
