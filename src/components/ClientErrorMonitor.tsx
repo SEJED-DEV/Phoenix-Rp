@@ -72,12 +72,22 @@ export function ClientErrorMonitor() {
         const parsed = new URL(requestUrl, window.location.origin);
         if (parsed.origin === window.location.origin && parsed.pathname.startsWith("/api/") &&
           parsed.pathname !== "/api/errors" && response.status >= 500) {
+          const method = args[1]?.method || (args[0] instanceof Request ? args[0].method : "GET");
+          let action: string | undefined;
+          if (parsed.pathname === "/api/staff/members" && method.toUpperCase() === "POST") {
+            try {
+              const body = typeof args[1]?.body === "string" ? JSON.parse(args[1].body) as { action?: unknown } : null;
+              if (body?.action === "scan_start" || body?.action === "scan_page" || body?.action === "scan_complete" || body?.action === "scan_abort") {
+                action = body.action;
+              }
+            } catch { /* Only whitelisted operation names are attached to diagnostics. */ }
+          }
           send({
             source: "api.response",
             severity: response.status >= 500 ? "error" : "warning",
             message: `API request failed with HTTP ${response.status}`,
             route: window.location.pathname,
-            metadata: { endpoint: parsed.pathname, status: response.status, method: args[1]?.method || (args[0] instanceof Request ? args[0].method : "GET") },
+            metadata: { endpoint: parsed.pathname, status: response.status, method, ...(action ? { action } : {}) },
           });
         }
       } catch { /* Monitoring must not interfere with the request. */ }
