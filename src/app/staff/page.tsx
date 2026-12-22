@@ -46,7 +46,13 @@ export default async function StaffPage() {
     PERMISSIONS.APPLICATIONS_FORMS,
   ].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
 
-  let pendingApplicationCount = 0;\n  if (canApplications && db) {\n    const pendingResult = await db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "pending");\n    pendingApplicationCount = pendingResult.count ?? 0;\n  }\n\n  const actions = [
+  let pendingApplicationCount = 0;
+  if (canApplications && db) {
+    const pendingResult = await db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "pending");
+    pendingApplicationCount = pendingResult.count ?? 0;
+  }
+
+  const actions = [
     { href: "/staff/logs", label: "Activity logs", description: "Search, filter, and export recorded staff activity.", icon: "↗", visible: true, tag: "MONITORING" },
     { href: "/staff/applications", label: "Application center", description: pendingApplicationCount > 0 ? `${pendingApplicationCount} application(s) are waiting for staff review. Open the submissions queue to respond.` : "Manage forms, eligibility rules, and submitted applications.", icon: "▤", visible: canApplications, tag: "COMMUNITY" },
     { href: "/staff/members", label: "Manage members", description: "View member accounts and manage eligible staff-role assignments.", icon: "♙", visible: permissions.some((permission) => [PERMISSIONS.MEMBERS_MANAGE, PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.MEMBERS_ROLES_ASSIGN, PERMISSIONS.MEMBERS_ROLES_REMOVE].includes(permission as typeof PERMISSIONS.MEMBERS_MANAGE)), tag: "COMMUNITY" },
@@ -84,7 +90,9 @@ export default async function StaffPage() {
           </div>
         </section>
 
-        {canApplications ? <section className="ops-overview-section ops-overview-application-alert"><div className="ops-overview-section-heading"><div><span>APPLICATION ACTIVITY</span><h2>Submission overview</h2></div><p>{pendingApplicationCount > 0 ? "Staff action required" : "No pending submissions"}</p></div><div className="ops-overview-card"><strong>{pendingApplicationCount}</strong><span>pending application(s)</span><p>New submissions are sent to the staff notification inbox. Review them from the application center.</p><Link href="/staff/applications">Open application center ↗</Link></div></section> : null}\n\n        <div className="ops-overview-columns">
+        {canApplications ? <section className="ops-overview-section ops-overview-application-alert"><div className="ops-overview-section-heading"><div><span>APPLICATION ACTIVITY</span><h2>Submission overview</h2></div><p>{pendingApplicationCount > 0 ? "Staff action required" : "No pending submissions"}</p></div><div className="ops-overview-card"><strong>{pendingApplicationCount}</strong><span>pending application(s)</span><p>New submissions are sent to the staff notification inbox. Review them from the application center.</p><Link href="/staff/applications">Open application center ↗</Link></div></section> : null}
+
+        <div className="ops-overview-columns">
           <section className="ops-overview-card ops-overview-tools">
             <div className="ops-overview-section-heading">
               <div><span>02 / YOUR WORKSPACE</span><h2>Quick access</h2></div>
