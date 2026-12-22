@@ -235,6 +235,7 @@ export function RolesManager({
   }
 
   const locked = !!selected && (selected.locked || selected.name === "Owner");
+  const importedDiscordRoleId = selected?.description.match(/Imported from Discord role (\d{15,22})/)?.[1] ?? null;
 
   return (
     <div className="cc-grid roles-admin">
@@ -322,13 +323,13 @@ export function RolesManager({
         <p className="section-kicker">ROLE CONFIGURATION</p>
         <div className="roles-editor-heading"><h2 className="card-title" style={{ marginTop: 8 }}>{selected ? selected.name : "New role"}</h2>{selected ? <span className={`roles-state ${selected.is_active === false ? "is-disabled" : "is-active"}`}>{selected.is_active === false ? "DISABLED" : "ACTIVE"}</span> : <span className="roles-state is-new">NEW ROLE</span>}</div>
         {locked ? <p className="panel-muted" style={{ marginTop: 8 }}>Owner role is locked and cannot be edited or removed.</p> : null}
-        {selected?.description.match(/Imported from Discord role (\d{15,22})/) ? (
+        {importedDiscordRoleId ? (
           <section className="discord-role-members">
             <div className="discord-role-members-head">
               <div><strong>Discord members</strong><small>Live membership from the linked Discord role</small></div>
               <button type="button" className="btn btn-secondary btn-small" onClick={() => void viewDiscordMembers()} disabled={discordMembersBusy}>{discordMembersBusy ? "Loading…" : "Load members"}</button>
             </div>
-            {discordMembersRoleId === selected.description.match(/Imported from Discord role (\d{15,22})/)?.[1] ? (
+            {discordMembersRoleId === importedDiscordRoleId ? (
               discordMembersBusy ? <p className="panel-muted">Fetching members from Discord…</p>
               : discordMembersError ? <p className="panel-muted">{discordMembersError}</p>
               : discordMembers.length ? <div className="discord-role-member-list">{discordMembers.map((member) => <div key={member.id}><img src={member.avatar} alt="" /><span><strong>{member.displayName}</strong><small>@{member.username} · {member.id}</small></span></div>)}</div>
