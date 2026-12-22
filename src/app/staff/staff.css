@@ -66,15 +66,8 @@
   margin-inline:auto;
   padding-inline:0;
 }
-.phoenix-ops .ops-content > main > .container > .cc-hero + *,
-.phoenix-ops .ops-content > main > .container > .settings-intro,
-.phoenix-ops .ops-content > main > .container > .settings-hub-grid {
-  margin-top:24px;
-}
-.phoenix-ops .ops-content > main > .container > :first-child:not(.cc-hero):not(.settings-subnav) {
-  margin-top:0;
-}
-.phoenix-ops .ops-content .section-stack { gap:26px; }
+.phoenix-ops .ops-content > main > .container:not(.section-stack) > * + * { margin-top:24px; }
+.phoenix-ops .ops-content > main > .container.section-stack { gap:26px; }
 .phoenix-ops .ops-content .cc-hero { margin-bottom:0; }
 @media(max-width:900px) {
   .phoenix-ops .ops-content > main { padding:25px 24px 60px; }
