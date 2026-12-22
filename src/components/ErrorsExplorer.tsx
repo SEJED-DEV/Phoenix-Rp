@@ -30,6 +30,7 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
   const [incidents, setIncidents] = useState(initialIncidents);
   const [filter, setFilter] = useState<"all" | "open" | "fatal">("all");
   const [busy, setBusy] = useState<string | null>(null);
+  const [copyingAll, setCopyingAll] = useState(false);
   const [notice, setNotice] = useState("");
 
   const refresh = useCallback(async () => {
@@ -65,6 +66,29 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
     }
   };
 
+  const copyAllIncidents = async () => {
+    setCopyingAll(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/staff/errors?all=1", { cache: "no-store" });
+      if (!response.ok) throw new Error("Could not export all incidents.");
+      const payload = await response.json();
+      const report = {
+        product: "Phoenix RP",
+        reportType: "complete_incident_export",
+        exportedAt: payload.exportedAt,
+        total: payload.total,
+        incidents: payload.incidents,
+      };
+      await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
+      setNotice(`Copied all ${payload.total} incidents to clipboard.`);
+    } catch {
+      setNotice("Could not copy all incidents. Check clipboard permissions or whether the export exceeded its safety limit.");
+    } finally {
+      setCopyingAll(false);
+    }
+  };
+
   const visible = incidents.filter((incident) =>
     filter === "all" ? true : filter === "open" ? !incident.resolved_at : incident.severity === "fatal"
   );
@@ -79,7 +103,12 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
           <div><span>UNRESOLVED</span><strong>{openCount}</strong></div>
           <div><span>FATAL</span><strong>{fatalCount}</strong></div>
         </div>
-        <button className="error-refresh" type="button" onClick={() => void refresh()}>↻ Refresh</button>
+        <div className="error-center-toolbar-actions">
+          <button className="error-refresh" type="button" onClick={() => void copyAllIncidents()} disabled={copyingAll}>
+            {copyingAll ? "Preparing export…" : "Copy all incidents"}
+          </button>
+          <button className="error-refresh" type="button" onClick={() => void refresh()}>↻ Refresh</button>
+        </div>
       </div>
 
       <div className="error-filter-row" role="group" aria-label="Filter incidents">
