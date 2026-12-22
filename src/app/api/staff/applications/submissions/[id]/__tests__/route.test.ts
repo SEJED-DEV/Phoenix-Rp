@@ -1,20 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  requireApplicationManage: vi.fn(),
+  requireApplicationPermission: vi.fn(),
   createAdminClient: vi.fn(),
   getSubmission: vi.fn(),
   updateSubmissionReview: vi.fn(),
   logEvent: vi.fn(async () => undefined),
 }));
 
-vi.mock("@/lib/staff/application-access", () => ({ requireApplicationManage: mocks.requireApplicationManage }));
+vi.mock("@/lib/staff/application-access", () => ({ requireApplicationPermission: mocks.requireApplicationPermission }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.createAdminClient }));
 vi.mock("@/lib/applications-db", () => ({
   getSubmission: mocks.getSubmission,
   updateSubmissionReview: mocks.updateSubmissionReview,
 }));
 vi.mock("@/lib/audit", () => ({ logEvent: mocks.logEvent }));
+vi.mock("@/lib/application-notifications", () => ({ notifyApplicant: vi.fn(async () => undefined) }));
 
 import { PATCH } from "../route";
 
@@ -31,9 +32,14 @@ function makeDb(formRow: unknown) {
 describe("/api/staff/applications/submissions/[id]", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.requireApplicationManage.mockResolvedValue({ ok: true, session: { userId: "r1", username: "Reviewer" }, userAgent: "ua" });
-    mocks.createAdminClient.mockReturnValue(makeDb({ id: "f1", slug: "whitelist", title: "Character Application", subtitle: "", intro_en: "", intro_ar: "", fields: [{ key: "q1", labelEn: "Q1", labelAr: "Q1", type: "textarea", required: true, points: 10 }], active: true, allowed_discord_role_ids: [], created_at: "", updated_at: "" }));
-    mocks.getSubmission.mockResolvedValue({ id: "sub1", formId: "f1", status: "pending" });
+    mocks.requireApplicationPermission.mockResolvedValue({
+      ok: true,
+      session: { userId: "r1", username: "Reviewer" },
+      userAgent: "ua",
+      access: { permissions: ["applications.review"], roles: [] },
+    });
+    mocks.createAdminClient.mockReturnValue(makeDb({ id: "f1", slug: "whitelist", title: "Character Application", subtitle: "", intro_en: "", intro_ar: "", fields: [{ key: "q1", labelEn: "Q1", labelAr: "Q1", type: "textarea", required: true, points: 10 }], active: true, allowed_discord_role_ids: [], excluded_discord_role_ids: [], required_discord_role_ids: [], created_at: "", updated_at: "" }));
+    mocks.getSubmission.mockResolvedValue({ id: "sub1", formId: "f1", status: "pending", discordId: "applicant" });
     mocks.updateSubmissionReview.mockResolvedValue({ id: "sub1", status: "approved", totalScore: 8 });
   });
 
