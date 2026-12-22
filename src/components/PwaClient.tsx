@@ -22,6 +22,15 @@ export function PwaClient() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
+    // A public page visit can safely trigger the throttled release announcer.
+    // This does not expose private inbox data or perform any deployment action.
+    void fetch("/api/notifications", {
+      cache: "no-store",
+      credentials: "same-origin",
+    }).catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
     void navigator.serviceWorker.register("/sw.js", {
       scope: "/",
