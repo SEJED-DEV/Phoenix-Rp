@@ -40,7 +40,6 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [channelMenuOpen, setChannelMenuOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [search, setSearch] = useState("");
   const [author, setAuthor] = useState("");
@@ -49,8 +48,6 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
   const [botsOnly, setBotsOnly] = useState(false);
   const [richOnly, setRichOnly] = useState(false);
   const [attachmentsOnly, setAttachmentsOnly] = useState(false);
-  const channelMenuRef = useRef<HTMLDivElement>(null);
-  const channelTriggerRef = useRef<HTMLButtonElement>(null);
 
   const load = useCallback(async (cursor?: string, append = false) => {
     if (!channelId) return;
@@ -80,19 +77,6 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
   }, [channelId, source]);
 
   useEffect(() => { void load(); }, [load]);
-
-  useEffect(() => {
-    if (!channelMenuOpen) return;
-    const closeOnOutside = (event: PointerEvent) => {
-      if (!channelMenuRef.current?.contains(event.target as Node)) setChannelMenuOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setChannelMenuOpen(false); channelTriggerRef.current?.focus(); }
-    };
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => { document.removeEventListener("pointerdown", closeOnOutside); document.removeEventListener("keydown", closeOnEscape); };
-  }, [channelMenuOpen]);
 
   const filteredMessages = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -124,19 +108,21 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
         <p className="panel-muted">Live channel history from the Phoenix RP Discord server.</p></div>
         <button type="button" className="btn btn-ghost btn-small" disabled={loading} onClick={() => void load()}>Refresh</button>
       </div>
-      <div className="cc-field logs-channel-field" style={{ maxWidth: 420, marginTop: 18 }}>
-        <span id="logs-channel-label">Log channel</span>
-        <div className={`logs-channel-menu${channelMenuOpen ? " is-open" : ""}`} ref={channelMenuRef}>
-          <button ref={channelTriggerRef} type="button" className="logs-channel-trigger" aria-haspopup="listbox" aria-expanded={channelMenuOpen} aria-labelledby="logs-channel-label" onClick={() => setChannelMenuOpen((open) => !open)}>
-            <span className="logs-channel-trigger-name">{selected ? `#${selected.name}` : "Select a channel"}</span>
-            <svg className="logs-channel-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
-          {channelMenuOpen ? <div className="logs-channel-popover" role="listbox" aria-labelledby="logs-channel-label">{channels.map((channel) => <button key={channel.id} type="button" role="option" aria-selected={channel.id === channelId} className={`logs-channel-option${channel.id === channelId ? " is-active" : ""}`} onClick={() => { if (channel.id !== channelId) { setChannelId(channel.id); setMessages([]); setBefore(null); setHasMore(false); } setChannelMenuOpen(false); }}>
-            <span className="logs-channel-hash">#</span><span>{channel.name}</span>{channel.id === channelId ? <span className="logs-channel-check" aria-hidden="true">✓</span> : null}
-          </button>)}</div> : null}
-        </div>
+      <div className="logs-channel-navigation" aria-label="Choose a log channel">
+        {channels.map((channel) => <button key={channel.id} type="button" aria-pressed={channel.id === channelId} className={`logs-channel-card${channel.id === channelId ? " is-active" : ""}`} onClick={() => {
+          if (channel.id === channelId) return;
+          setChannelId(channel.id);
+          setMessages([]);
+          setBefore(null);
+          setHasMore(false);
+          resetFilters();
+        }}>
+          <span className="logs-channel-card-hash">#</span>
+          <span className="logs-channel-card-name">{channel.name}</span>
+          <span className="logs-channel-card-state">{channel.id === channelId ? "Currently viewing" : "Open channel"}{channel.id === channelId ? " ✓" : " →"}</span>
+        </button>)}
       </div>
-      <p className="panel-muted" style={{ marginTop: 10 }}>{selected ? `Showing #${selected.name}` : "Select a channel"} · Newest messages first</p>
+      <p className="panel-muted" style={{ marginTop: 12 }}>{selected ? `Viewing the dedicated #${selected.name} channel` : "Choose a channel"} · Newest messages first</p>
       {error ? <p role="alert" className="panel-muted logs-channel-error" style={{ marginTop: 12 }}>{error}</p> : null}
     </section>
 
