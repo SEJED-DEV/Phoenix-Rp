@@ -7,11 +7,13 @@ export const contentType = "image/png";
 export default async function Icon() {
   const site = await getSiteConfig();
   const defaultLogo = "/images/logo.webp";
+  // Resolve relative uploads against the deployed app host, not a possibly legacy canonical URL.
+  const assetBaseUrl = validSiteUrl(process.env.NEXT_PUBLIC_SITE_URL || site.siteUrl);
   const candidates = [...new Set([site.logoUrl, site.faviconUrl, defaultLogo].filter(Boolean))];
 
   for (const candidate of candidates) {
     try {
-      const url = new URL(candidate, validSiteUrl(site.siteUrl));
+      const url = new URL(candidate, assetBaseUrl);
       const res = await fetch(url, { cache: "no-store" });
       const type = res.headers.get("content-type") || "";
       if (res.ok && type.startsWith("image/")) {
