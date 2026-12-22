@@ -47,6 +47,8 @@ async function inspect(force = false) {
 }
 async function cacheMaintenanceBranding() {
   try {
+    const site = await getSiteConfig();
+    await writeFile("/var/lib/phoenix-rp-updater/site-name.txt", site.siteName, { mode: 0o644 });
     const port = process.env.PHOENIX_APP_PORT || "3010";
     const response = await fetch(`http://127.0.0.1:${port}/icon`, {
       cache: "no-store",
@@ -58,8 +60,6 @@ async function cacheMaintenanceBranding() {
     if (!bytes.length || bytes.length > 5 * 1024 * 1024) return;
     await writeFile("/var/lib/phoenix-rp-updater/site-logo", bytes, { mode: 0o644 });
     await writeFile("/var/lib/phoenix-rp-updater/site-logo.type", contentType, { mode: 0o644 });
-    const site = await getSiteConfig();
-    await writeFile("/var/lib/phoenix-rp-updater/site-name.txt", site.siteName, { mode: 0o644 });
   } catch {
     // Keep the last known-good cached logo; the maintenance screen has a fallback.
   }
