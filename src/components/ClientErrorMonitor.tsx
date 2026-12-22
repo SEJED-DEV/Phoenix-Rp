@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect } from "react";
+
+type Diagnostic = {
+  source: string;
+  severity?: "warning" | "error" | "fatal";
+  message: string;
+  stack?: string;
+  route: string;
+  metadata?: Record<string, unknown>;
+};
+
+export function ClientErrorMonitor() {
+  useEffect(() => {
+    const reported = new Map<string, number>();
+    let active = true;
+
+    const send = (diagnostic: Diagnostic) => {
+      if (!active || !diagnostic.message) return;
+      const key = [diagnostic.source, diagnostic.message, diagnostic.route].join("|").slice(0, 1000);
+      const now = Date.now();
+      if (now - (reported.get(key) ?? 0) < 10000) return;
+      reported.set(key, now);
+      for (const [entry, timestamp] of reported) if (now - timestamp > 60000) reported.delete(entry);
+
+      const payload = JSON.stringify({
+        ...diagnostic,
+        message: diagnostic.message.slice(0, 4000),
+        stack: diagnostic.stack?.slice(0, 10000),
+      });
+      try {
+        if (navigator.sendBeacon) {
+          const accepted = navigator.sendBeacon("/api/errors", new Blob([payload], { type: "application/json" }));
+          if (accepted) return;
+        }
+      } catch { /* Fall through to fetch. */ }
+      void originalFetch("/api/errors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => undefined);
+    };
+
+    const onError = (event: ErrorEvent) => {
+      send({
+        source: "window.error",
+        severity: "error",
+        message: event.message || "Uncaught browser error",
+        stack: event.error instanceof Error ? event.error.stack : "",
+        route: window.location.pathname,
+        metadata: { filename: event.filename, line: event.lineno, column: event.colno },
+      });
+    };
+    const onRejection = (event: PromiseRejectionEvent) => {
+      const reason = event.reason;
+      send({
+        source: "unhandledrejection",
+        severity: "error",
+        message: reason instanceof Error ? reason.message : String(reason ?? "Unhandled promise rejection"),
+        stack: reason instanceof Error ? reason.stack : "",
+        route: window.location.pathname,
+      });
+    };
+
+    const originalFetch = window.fetch.bind(window);
+    const monitoredFetch: typeof window.fetch = async (...args) => {
+      const response = await originalFetch(...args);
+      try {
+        const requestUrl = args[0] instanceof Request ? args[0].url : String(args[0]);
+        const parsed = new URL(requestUrl, window.location.origin);
+        if (parsed.origin === window.location.origin && parsed.pathname.startsWith("/api/") &&
+          parsed.pathname !== "/api/errors" && response.status >= 500) {
+          send({
+            source: "api.response",
+            severity: response.status >= 500 ? "error" : "warning",
+            message: `API request failed with HTTP ${response.status}`,
+            route: window.location.pathname,
+            metadata: { endpoint: parsed.pathname, status: response.status, method: args[1]?.method || (args[0] instanceof Request ? args[0].method : "GET") },
+          });
+        }
+      } catch { /* Monitoring must not interfere with the request. */ }
+      return response;
+    };
+
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    window.fetch = monitoredFetch;
+    return () => {
+      active = false;
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+      window.fetch = originalFetch;
+    };
+  }, []);
+
+  return null;
+}
