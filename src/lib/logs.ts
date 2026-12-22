@@ -35,6 +35,7 @@ const ACTION_LABELS: Record<string, string> = {
   "staff.role.update": "Updated a role",
   "staff.role.delete": "Deleted a role",
   "staff.role.import-discord": "Imported Discord roles",
+  "staff.role.reorder": "Reordered roles",
   "diag.insert": "Diagnostic test",
   "diag.client": "Client diagnostic",
 };
