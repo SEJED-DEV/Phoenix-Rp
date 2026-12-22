@@ -124,7 +124,9 @@ supabase/
 - `npm run test` — Vitest test suite
 - `npm run lint` — lint
 
-## Production deployment\n\nRoutine releases are deployed automatically after a commit is pushed to GitHub `main`. The host setup enables `phoenix-rp-auto-update.timer`, which checks for updates approximately every two minutes. See [HOSTING.md](./HOSTING.md#automatic-deployments-from-github-main) for the update lifecycle and monitoring commands.
+## Production deployment
+
+Routine releases are deployed automatically after a commit is pushed to GitHub `main`. The host setup enables `phoenix-rp-auto-update.timer`, which checks for updates approximately every two minutes. See [HOSTING.md](./HOSTING.md#automatic-deployments-from-github-main) for the update lifecycle and monitoring commands.
 
 The reference host runs this app as a **systemd** service and exposes it through its own reverse proxy/tunnel. A persistent systemd timer polls GitHub `main` and deploys new releases automatically. Each installation must configure its own domain, tunnel, database, and credentials; the self-hosting guide does not depend on the reference host.
 
