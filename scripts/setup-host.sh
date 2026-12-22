@@ -187,7 +187,7 @@ main() {
   health_check
   if [[ -f "$APP_DIR/scripts/install-auto-update.sh" ]] && need_cmd systemctl; then
     echo "==> Enabling automatic GitHub main-branch deployments..."
-    $SUDO env PHOENIX_APP_DIR="$APP_DIR" bash "$APP_DIR/scripts/install-auto-update.sh"
+    $SUDO env PHOENIX_APP_DIR="$APP_DIR" PHOENIX_APP_PORT="$APP_PORT" bash "$APP_DIR/scripts/install-auto-update.sh"
   fi
   echo ""
   echo "==> Done."
