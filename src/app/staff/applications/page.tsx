@@ -12,7 +12,7 @@ export const metadata = { title: "Application Center" };
 export default async function StaffApplicationsPage() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
-  const canView = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canView = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW, PERMISSIONS.APPLICATIONS_QUESTIONS, PERMISSIONS.APPLICATIONS_ELIGIBILITY, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
   const canCreate = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
   if (!session || !canView) notFound();
 
