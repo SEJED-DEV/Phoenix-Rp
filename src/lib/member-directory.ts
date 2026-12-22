@@ -3,6 +3,39 @@ import type { DiscordGuildMember } from "@/lib/discord-roles";
 type Db = NonNullable<ReturnType<typeof createAdminClient>>;
 type StoredMember = { discord_id: string; role_ids: string[] | null };
 
+const DIRECTORY_READ_RETRY_DELAYS_MS = [250, 750] as const;
+const TRANSIENT_DIRECTORY_NETWORK_CODES = new Set([
+  "ECONNRESET",
+  "ECONNREFUSED",
+  "ETIMEDOUT",
+  "EAI_AGAIN",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
+
+function isTransientDirectoryReadFailure(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 4 && current && typeof current === "object"; depth += 1) {
+    const value = current as { name?: unknown; message?: unknown; code?: unknown; cause?: unknown };
+    if (value.name === "TypeError" && value.message === "fetch failed") return true;
+    if (typeof value.code === "string" && TRANSIENT_DIRECTORY_NETWORK_CODES.has(value.code)) return true;
+    current = value.cause;
+  }
+  return false;
+}
+
+export async function retryDirectoryRead<T>(operation: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (error) {
+      const delay = DIRECTORY_READ_RETRY_DELAYS_MS[attempt];
+      if (delay === undefined || !isTransientDirectoryReadFailure(error)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
 async function runDirectoryStage<T>(stage: string, operation: () => Promise<T>): Promise<T> {
   try { return await operation(); }
   catch (cause) { throw new Error(stage, { cause }); }
