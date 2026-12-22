@@ -1,3 +1,12 @@
+## 2026-12-22 — Discord member-sync rebuild
+
+- Replaced the per-page sequence of independent snapshot, role-history, and role-assignment writes with the service-role-only `apply_discord_member_page` PostgreSQL transaction.
+- Each Discord page now commits member identity/snapshot updates, detected role-history events, and Discord-sourced Phoenix role assignments atomically. A failed operation rolls back the whole page; retrying a page is safe.
+- Manual role assignments are preserved. Only assignments sourced from Discord are reconciled against the member's current mapped Discord roles.
+- Added migration `20261222000900_atomic_discord_member_page.sql`, a typed RPC client, a distinct incident stage, and focused persistence tests.
+- Existing pagination, scan lease, role import, departure finalization, and staff UI remain in place. Apply the new migration before deploying this code.
+- Production has not been deployed or restarted.
+
 ## 2026-12-22 — Daily updates
 
 - Added explicit stage-level diagnostics to member-directory scans, separating Discord fetches from Supabase directory reads/writes and role-assignment operations. Sanitized nested network causes are now included in server logs and incident metadata.
