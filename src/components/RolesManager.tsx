@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { RoleIcon } from "@/components/RoleIcon";
 import type { DiscordRole } from "@/lib/discord-roles";
-import { ALL_PERMISSIONS, PERMISSION_LABELS, ROLE_ICONS, isProtectedRoleName } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, PERMISSION_DESCRIPTIONS, PERMISSION_LABELS, ROLE_ICONS, isProtectedRoleName } from "@/lib/staff/constants";
 import { clientLog } from "@/lib/client-log";
 
 export type RoleRow = {
@@ -308,7 +308,7 @@ export function RolesManager({
                 <input type="checkbox" checked={draft.permissions.includes(p)} onChange={() => togglePerm(p)} disabled={locked || busy} />
                 <span>
                   <span className="cc-perm-name">{PERMISSION_LABELS[p]}</span>
-                  <span className="cc-perm-key">{p}</span>
+                  <span className="cc-perm-key">{PERMISSION_DESCRIPTIONS[p as keyof typeof PERMISSION_DESCRIPTIONS]}</span>
                 </span>
               </label>
             ))}
