@@ -4,9 +4,9 @@ import { PERMISSIONS } from "@/lib/staff/constants";
 import * as webpush from "web-push";
 import { decryptString } from "@/lib/crypto";
 
-type NoticeRow = { discord_id: string; title: string; body: string; link: string; kind: string };
+export type NoticeRow = { discord_id: string; title: string; body: string; link: string; kind: string };
 
-async function sendBrowserPush(db: NonNullable<ReturnType<typeof createAdminClient>>, rows: NoticeRow[]) {
+export async function sendBrowserPush(db: NonNullable<ReturnType<typeof createAdminClient>>, rows: NoticeRow[]) {
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   if (!publicKey || !privateKey || !rows.length) return;
