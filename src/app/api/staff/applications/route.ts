@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireApplicationPermission } from "@/lib/staff/application-access";
+import { requireApplicationAnyPermission, requireApplicationPermission } from "@/lib/staff/application-access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { createForm, listFormCounts, listForms } from "@/lib/applications-db";
 import { logEvent } from "@/lib/audit";
@@ -10,7 +10,7 @@ function cleanSlug(value: unknown) {
 }
 
 export async function GET(request: Request) {
-  const gate = await requireApplicationPermission(request, PERMISSIONS.APPLICATIONS_VIEW);
+  const gate = await requireApplicationAnyPermission(request, [PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW, PERMISSIONS.APPLICATIONS_QUESTIONS, PERMISSIONS.APPLICATIONS_ELIGIBILITY, PERMISSIONS.APPLICATIONS_FORMS]);
   if (!gate.ok) return gate.response;
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
