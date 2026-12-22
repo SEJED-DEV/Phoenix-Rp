@@ -7,16 +7,19 @@ const mocks = vi.hoisted(() => ({
   checkApplyEligibility: vi.fn(),
   insertSubmission: vi.fn(),
   logEvent: vi.fn(async () => undefined),
+  notifyApplicationStaff: vi.fn(async () => undefined),
+  notifyApplicant: vi.fn(async () => undefined),
 }));
 
 vi.mock("@/lib/auth", () => ({ getSession: mocks.getSession }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.createAdminClient }));
-vi.mock("@/lib/applications-db", () => ({
-  getFormBySlug: mocks.getFormBySlug,
-  insertSubmission: mocks.insertSubmission,
-}));
+vi.mock("@/lib/applications-db", () => ({ getFormBySlug: mocks.getFormBySlug, insertSubmission: mocks.insertSubmission }));
 vi.mock("@/lib/applications-access", () => ({ checkApplyEligibility: mocks.checkApplyEligibility }));
 vi.mock("@/lib/audit", () => ({ logEvent: mocks.logEvent }));
+vi.mock("@/lib/application-notifications", () => ({
+  notifyApplicationStaff: mocks.notifyApplicationStaff,
+  notifyApplicant: mocks.notifyApplicant,
+}));
 
 import type { ApplicationDb } from "@/lib/applications-db";
 import { POST } from "../route";
@@ -59,5 +62,7 @@ describe("POST /api/applications/[slug]/submissions", () => {
     expect(res.status).toBe(201);
     expect(mocks.insertSubmission).toHaveBeenCalledWith(expect.anything(), { formId: "f1", discordId: "u1", username: "User", answers: { name: "John" } });
     expect(mocks.logEvent).toHaveBeenCalled();
+    expect(mocks.notifyApplicationStaff).toHaveBeenCalledWith("Character Application", "whitelist", "sub1", "User");
+    expect(mocks.notifyApplicant).toHaveBeenCalledWith("u1", "submitted", "Character Application", "sub1");
   });
 });
