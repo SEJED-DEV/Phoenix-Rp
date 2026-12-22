@@ -5,8 +5,6 @@ import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listFormCounts, listForms } from "@/lib/applications-db";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { ApplicationCreateForm } from "@/components/ApplicationsManager";
 
 export const metadata = { title: "Application Center" };
@@ -14,17 +12,16 @@ export const metadata = { title: "Application Center" };
 export default async function StaffApplicationsPage() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
-  const canManage = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE);
-  if (!session || !canManage) notFound();
+  const canView = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW, PERMISSIONS.APPLICATIONS_QUESTIONS, PERMISSIONS.APPLICATIONS_ELIGIBILITY, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canCreate = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  if (!session || !canView) notFound();
 
   const db = createAdminClient();
   const [forms, counts] = db ? await Promise.all([listForms(db), listFormCounts(db)]) : [[], {}];
 
   return (
-    <>
-      <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
+      <main className="staff-page">
+        <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
               <p className="eyebrow"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff &larr;</Link> / Application Center</p>
@@ -60,14 +57,12 @@ export default async function StaffApplicationsPage() {
             )}
           </section>
 
-          <section className="card cc-panel">
+          {canCreate ? <section className="card cc-panel">
             <p className="section-kicker">New</p>
             <h2 className="card-title" style={{ marginTop: 8 }}>Create a form</h2>
             <ApplicationCreateForm />
-          </section>
+          </section> : null}
         </div>
       </main>
-      <SiteFooter />
-    </>
-  );
+    );
 }

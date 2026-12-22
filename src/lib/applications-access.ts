@@ -23,7 +23,10 @@ export async function checkApplyEligibility(
     return { ok: false, reason: "already_applied", message: "You already have a pending application for this form." };
   }
 
-  if (!form.allowedDiscordRoleIds.length) return { ok: true };
+  const allowed = form.allowedDiscordRoleIds ?? [];
+  const excluded = form.excludedDiscordRoleIds ?? [];
+  const required = form.requiredDiscordRoleIds ?? [];
+  if (!allowed.length && !excluded.length && !required.length) return { ok: true };
 
   const lookup = await fetchDiscordMemberRoleIds(session.userId);
   if (!lookup.ok) {
@@ -34,10 +37,15 @@ export async function checkApplyEligibility(
     };
   }
 
-  const allowed = new Set(form.allowedDiscordRoleIds);
-  const eligible = lookup.roleIds.some((id) => allowed.has(id));
-  if (!eligible) {
+  const memberRoles = new Set(lookup.roleIds);
+  if (excluded.some((id) => memberRoles.has(id))) {
+    return { ok: false, reason: "ineligible_role", message: "One of your Discord roles is not permitted to apply for this application." };
+  }
+  if (allowed.length && !allowed.some((id) => memberRoles.has(id))) {
     return { ok: false, reason: "ineligible_role", message: "Your Discord account does not have an eligible role for this application." };
+  }
+  if (required.some((id) => !memberRoles.has(id))) {
+    return { ok: false, reason: "ineligible_role", message: "Your Discord account is missing a role required for this application." };
   }
 
   return { ok: true };

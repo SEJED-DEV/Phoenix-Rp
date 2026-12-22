@@ -17,76 +17,104 @@ type Props = {
 };
 
 const primary = [
-  { href: "/staff", label: "Overview", icon: "◫", exact: true },
-  { href: "/staff/logs", label: "Activity logs", icon: "⌁" },
+  { href: "/staff", label: "Overview", icon: "⌂", exact: true },
+  { href: "/staff/logs", label: "Activity", icon: "◷" },
+];
+const moduleLinks = [
+  { href: "/staff/applications", label: "Applications", icon: "▤", permission: "applications" },
+  { href: "/staff/updates", label: "Deployment center", icon: "↗", permission: "updates" },
+];
+const adminLinks = [
+  { href: "/staff/settings/roles", label: "Roles & access", icon: "⬡", permission: "roles" },
+  { href: "/staff/settings", label: "Configuration", icon: "⚙", permission: "settings" },
 ];
 
 export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageRoles, canManageSettings, canManageUpdates }: Props) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<{ available: boolean; behind: number; ahead: number; localChangesCount: number } | null>(null);
+
   useEffect(() => {
     let active = true;
-    const check = async () => { try { const response = await fetch("/api/staff/updates", { cache: "no-store" }); if (!response.ok) return; const payload = await response.json(); if (active && payload.status) setUpdateStatus(payload.status); } catch { /* updater checks are non-critical */ } };
-    void check(); const timer = window.setInterval(() => void check(), 120000);
+    const check = async () => {
+      try {
+        const response = await fetch("/api/staff/updates", { cache: "no-store" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (active && payload.status) setUpdateStatus(payload.status);
+      } catch { /* updater status is non-critical */ }
+    };
+    void check();
+    const timer = window.setInterval(() => void check(), 120000);
     return () => { active = false; window.clearInterval(timer); };
   }, []);
-  const active = (href: string, exact = false) => exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
-  const navLink = (item: { href: string; label: string; icon: string; exact?: boolean }) => (
-    <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`staff-nav-link ${active(item.href, item.exact) ? "is-active" : ""}`}>
-      <span className="staff-nav-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span>
-      {active(item.href, item.exact) ? <span className="staff-nav-indicator" /> : null}
+
+  const isActive = (href: string, exact = false) => exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
+  const renderLink = (item: { href: string; label: string; icon: string; exact?: boolean }) => (
+    <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} title={collapsed ? item.label : undefined} className={`ops-nav-link ${isActive(item.href, item.exact) ? "is-active" : ""}`}>
+      <span className="ops-nav-icon" aria-hidden="true">{item.icon}</span>
+      <span className="ops-nav-label">{item.label}</span>
+      {isActive(item.href, item.exact) ? <span className="ops-nav-current" /> : null}
     </Link>
   );
 
+  const availableModules = moduleLinks.filter((item) => item.permission === "applications" ? canManageApplications : canManageUpdates);
+  const availableAdmin = adminLinks.filter((item) => item.permission === "roles" ? canManageRoles : canManageSettings);
+
   return (
-    <div className="staff-workspace">
-      <button className="staff-mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)} hidden={!mobileOpen} />
-      <aside className={`staff-sidebar ${mobileOpen ? "is-open" : ""}`}>
-        <Link href="/staff" className="staff-brand" onClick={() => setMobileOpen(false)}>
-          <span className="staff-brand-mark"><span>✦</span></span>
-          <span><strong>PHOENIX</strong><small>STAFF OPERATIONS</small></span>
+    <div className={`phoenix-ops ${collapsed ? "is-collapsed" : ""}`}>
+      <button className={`ops-mobile-scrim ${mobileOpen ? "is-visible" : ""}`} aria-label="Close navigation" onClick={() => setMobileOpen(false)} />
+      <aside className={`ops-sidebar ${mobileOpen ? "is-open" : ""}`}>
+        <Link href="/staff" className="ops-brand" onClick={() => setMobileOpen(false)}>
+          <span className="ops-brand-mark"><span>✦</span></span>
+          <span className="ops-brand-copy"><strong>PHOENIX</strong><small>OPERATIONS</small></span>
         </Link>
-        <div className="staff-sidebar-label">WORKSPACE</div>
-        <nav className="staff-nav" aria-label="Staff navigation">
-          {primary.map(navLink)}
-          {canManageUpdates ? navLink({ href: "/staff/updates", label: "Application updates", icon: "↻" }) : null}
-          {canManageApplications ? <>{navLink({ href: "/staff/applications", label: "Applications", icon: "▤" })}</> : null}
-        </nav>
-        {canManageRoles || canManageSettings ? <>
-          <div className="staff-sidebar-label staff-sidebar-label-spaced">ADMINISTRATION</div>
-          <nav className="staff-nav" aria-label="Administration">
-            {canManageRoles ? navLink({ href: "/staff/settings/roles", label: "Roles & Discord", icon: "⬡" }) : null}
-            {canManageSettings ? navLink({ href: "/staff/settings", label: "Settings", icon: "⚙" }) : null}
-          </nav>
-        </> : null}
-        <div className="staff-sidebar-bottom">
-          <div className="staff-system-status"><span className="staff-live-dot" /><span><strong>System online</strong><small>Phoenix RP operations</small></span></div>
-          <Link href="/" className="staff-back-link">↗ <span>Back to website</span></Link>
+        <div className="ops-sidebar-scroll">
+          <div className="ops-nav-group">
+            <span className="ops-group-label">Workspace</span>
+            <nav aria-label="Workspace">{primary.map(renderLink)}</nav>
+          </div>
+          {availableModules.length > 0 ? <div className="ops-nav-group">
+            <span className="ops-group-label">Management</span>
+            <nav aria-label="Management">{availableModules.map(renderLink)}</nav>
+          </div> : null}
+          {availableAdmin.length > 0 ? <div className="ops-nav-group">
+            <span className="ops-group-label">Administration</span>
+            <nav aria-label="Administration">{availableAdmin.map(renderLink)}</nav>
+          </div> : null}
+        </div>
+        <div className="ops-sidebar-bottom">
+          <div className="ops-health"><span className="ops-health-dot" /><span className="ops-health-copy"><strong>All systems operational</strong><small>Phoenix RP services</small></span></div>
+          <Link href="/" className="ops-exit-link"><span aria-hidden="true">↗</span><span className="ops-nav-label">Return to website</span></Link>
         </div>
       </aside>
-      <div className="staff-main">
-        <header className="staff-topbar">
-          <div className="staff-topbar-left">
-            <button className="staff-menu-toggle" aria-label="Open navigation" aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>☰</button>
-            <div><span className="staff-topbar-eyebrow">PHOENIX RP / OPERATIONS</span><strong>Staff Center</strong></div>
+
+      <div className="ops-main">
+        <header className="ops-topbar">
+          <div className="ops-topbar-start">
+            <button className="ops-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation">☰</button>
+            <button className="ops-collapse" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>☷</button>
+            <div className="ops-breadcrumb"><span>PHOENIX RP</span><i>/</i><strong>STAFF OPERATIONS</strong></div>
           </div>
-          <div className="staff-topbar-right">
+          <div className="ops-topbar-end">
+            <span className="ops-environment"><span /> LIVE ENVIRONMENT</span>
             <NotificationBell enabled />
-            <div className="staff-user">
-              {avatar ? <Image src={avatar} alt="" width={34} height={34} unoptimized /> : <span className="staff-user-fallback">{username.slice(0,1).toUpperCase()}</span>}
-              <span><strong>{username}</strong><small>Staff member</small></span>
+            <div className="ops-profile">
+              {avatar ? <Image src={avatar} alt="" width={34} height={34} unoptimized /> : <span className="ops-avatar-fallback">{username.slice(0, 1).toUpperCase()}</span>}
+              <span className="ops-profile-copy"><strong>{username}</strong><small>Staff account</small></span>
             </div>
           </div>
         </header>
         {updateStatus?.available && (updateStatus.behind > 0 || updateStatus.ahead > 0 || updateStatus.localChangesCount > 0) ? (
-          <section className="staff-update-notice" aria-live="polite">
-            <span className="staff-update-notice-icon">↻</span>
-            <div className="staff-update-notice-copy"><strong>Application update attention required</strong><span>{updateStatus.behind > 0 ? `${updateStatus.behind} commit(s) available on GitHub main. ` : ""}{updateStatus.localChangesCount + updateStatus.ahead > 0 ? `${updateStatus.localChangesCount + updateStatus.ahead} unpublished local change(s) detected on the server.` : ""}</span></div>
-            {canManageUpdates ? <Link href="/staff/updates" className="staff-update-notice-button">Check this out →</Link> : <span className="staff-update-owner-hint">Please notify an owner</span>}
+          <section className="ops-update-banner" aria-live="polite">
+            <span className="ops-update-symbol">↻</span>
+            <div><strong>Deployment attention required</strong><p>{updateStatus.behind > 0 ? `${updateStatus.behind} update(s) available on GitHub. ` : ""}{updateStatus.localChangesCount + updateStatus.ahead > 0 ? `${updateStatus.localChangesCount + updateStatus.ahead} unpublished server change(s) detected.` : ""}</p></div>
+            {canManageUpdates ? <Link href="/staff/updates">Review updates <span>→</span></Link> : null}
           </section>
         ) : null}
-        <div className="staff-content">{children}</div>
+        <div className="ops-content">{children}</div>
+        <footer className="ops-footer"><span>PHOENIX RP OPERATIONS</span><span>SECURE STAFF WORKSPACE</span></footer>
       </div>
     </div>
   );

@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 
@@ -30,10 +28,8 @@ export default async function StaffSettingsPage() {
   if (!session || !canManage || !isOwner(session.userId)) notFound();
 
   return (
-    <>
-      <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
+      <main className="staff-page">
+        <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
               <p className="eyebrow">
@@ -66,7 +62,5 @@ export default async function StaffSettingsPage() {
           </section>
         </div>
       </main>
-      <SiteFooter />
-    </>
-  );
+    );
 }

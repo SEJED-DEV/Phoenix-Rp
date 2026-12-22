@@ -4,7 +4,10 @@ const PREFIX = "enc:v1:";
 
 function getKey(): Buffer | null {
   const raw = process.env.ENCRYPTION_KEY?.trim();
-  if (!raw) return null;
+  if (!raw) {
+    if (process.env.NODE_ENV === "production") throw new Error("ENCRYPTION_KEY must be configured in production.");
+    return null;
+  }
   // accept base64, hex, or plain passphrase (hashed)
   let buf: Buffer;
   if (/^[0-9a-f]{64}$/i.test(raw)) buf = Buffer.from(raw, "hex");

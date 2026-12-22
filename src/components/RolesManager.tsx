@@ -303,15 +303,23 @@ export function RolesManager({
         <div className="cc-field">
           <span>Permissions</span>
           <div className="cc-perm-list">
-            {ALL_PERMISSIONS.map((p) => (
+            {ALL_PERMISSIONS.filter((p) => !p.startsWith("applications.")).map((p) => (
               <label key={p} className="cc-perm-item">
                 <input type="checkbox" checked={draft.permissions.includes(p)} onChange={() => togglePerm(p)} disabled={locked || busy} />
-                <span>
-                  <span className="cc-perm-name">{PERMISSION_LABELS[p]}</span>
-                  <span className="cc-perm-key">{PERMISSION_DESCRIPTIONS[p as keyof typeof PERMISSION_DESCRIPTIONS]}</span>
-                </span>
+                <span><span className="cc-perm-name">{PERMISSION_LABELS[p]}</span><span className="cc-perm-key">{PERMISSION_DESCRIPTIONS[p as keyof typeof PERMISSION_DESCRIPTIONS]}</span></span>
               </label>
             ))}
+            <details className="cc-perm-group" open>
+              <summary><span><strong>Applications</strong><small>Choose exactly what this role can do</small></span><span className="cc-perm-group-count">{draft.permissions.filter((p) => p.startsWith("applications.")).length} selected</span></summary>
+              <div className="cc-perm-group-items">
+                {ALL_PERMISSIONS.filter((p) => p.startsWith("applications.")).map((p) => (
+                  <label key={p} className="cc-perm-item">
+                    <input type="checkbox" checked={draft.permissions.includes(p)} onChange={() => togglePerm(p)} disabled={locked || busy} />
+                    <span><span className="cc-perm-name">{PERMISSION_LABELS[p]}</span><span className="cc-perm-key">{PERMISSION_DESCRIPTIONS[p as keyof typeof PERMISSION_DESCRIPTIONS]}</span></span>
+                  </label>
+                ))}
+              </div>
+            </details>
           </div>
         </div>
 

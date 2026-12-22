@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { RoleIcon } from "@/components/RoleIcon";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { getDiscordGuildStats } from "@/lib/discord-stats";
@@ -35,10 +33,8 @@ export default async function StaffPage() {
   const owner = isOwner(session.userId);
 
   return (
-    <>
-      <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
+      <main className="staff-page">
+        <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
               <p className="eyebrow">Staff</p>
@@ -187,7 +183,5 @@ export default async function StaffPage() {
           </div>
         </div>
       </main>
-      <SiteFooter />
-    </>
-  );
+    );
 }

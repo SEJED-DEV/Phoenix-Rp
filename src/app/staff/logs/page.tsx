@@ -4,8 +4,6 @@ import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { LogsExplorer } from "@/components/LogsExplorer";
 import { categoryForAction, countBy, filterLogRows, type LogRow } from "@/lib/logs";
 
@@ -34,10 +32,8 @@ export default async function StaffLogsPage() {
   const initialRows = filterLogRows(rows, { q: "", action: "all", category: "all", user: "all", from: "", to: "", sort: "newest" });
 
   return (
-    <>
-      <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
+      <main className="staff-page">
+        <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
               <p className="eyebrow"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff / Control Center</Link></p>
@@ -58,7 +54,5 @@ export default async function StaffLogsPage() {
           )}
         </div>
       </main>
-      <SiteFooter />
-    </>
-  );
+    );
 }

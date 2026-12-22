@@ -4,7 +4,14 @@ export const SESSION_COOKIE_NAME = "phoenix_session";
 export const SESSION_MAX_AGE = 7 * 24 * 60 * 60;
 
 export function getSessionSecret() {
-  return process.env.SESSION_SECRET?.trim() || "fallback-secret-change-me";
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be configured in production.");
+  }
+  if (secret && process.env.NODE_ENV === "production" && secret.length < 32) {
+    throw new Error("SESSION_SECRET must contain at least 32 characters in production.");
+  }
+  return secret || "phoenix-local-development-secret-only";
 }
 
 export async function createSessionToken(

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireApplicationManage } from "@/lib/staff/application-access";
+import { requireApplicationAnyPermission, requireApplicationPermission } from "@/lib/staff/application-access";
+import { PERMISSIONS } from "@/lib/staff/constants";
 import { getFormBySlug, updateForm } from "@/lib/applications-db";
 import { validateApplicationFields } from "@/lib/applications";
 import { logEvent } from "@/lib/audit";
@@ -12,7 +13,7 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 export async function GET(request: Request, context: Ctx) {
-  const gate = await requireApplicationManage(request);
+  const gate = await requireApplicationAnyPermission(request, [PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_QUESTIONS, PERMISSIONS.APPLICATIONS_ELIGIBILITY, PERMISSIONS.APPLICATIONS_FORMS]);
   if (!gate.ok) return gate.response;
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
@@ -23,7 +24,13 @@ export async function GET(request: Request, context: Ctx) {
 }
 
 export async function PATCH(request: Request, context: Ctx) {
-  const gate = await requireApplicationManage(request);
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const required: (typeof PERMISSIONS)[keyof typeof PERMISSIONS][] = [];
+  if (["title", "subtitle", "introEn", "introAr", "fields"].some((key) => key in body)) required.push(PERMISSIONS.APPLICATIONS_QUESTIONS);
+  if (["allowedDiscordRoleIds", "excludedDiscordRoleIds", "requiredDiscordRoleIds"].some((key) => key in body)) required.push(PERMISSIONS.APPLICATIONS_ELIGIBILITY);
+  if ("active" in body) required.push(PERMISSIONS.APPLICATIONS_FORMS);
+  if (!required.length) return NextResponse.json({ error: "invalid_form" }, { status: 400 });
+  const gate = await requireApplicationPermission(request, required);
   if (!gate.ok) return gate.response;
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
@@ -31,7 +38,6 @@ export async function PATCH(request: Request, context: Ctx) {
   const existing = await getFormBySlug(db, slug);
   if (!existing) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
-  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const patch: Parameters<typeof updateForm>[2] = {};
 
   if ("title" in body) {
@@ -57,6 +63,14 @@ export async function PATCH(request: Request, context: Ctx) {
   if ("allowedDiscordRoleIds" in body) {
     if (!isStringArray(body.allowedDiscordRoleIds)) return NextResponse.json({ error: "invalid_form" }, { status: 400 });
     patch.allowedDiscordRoleIds = [...new Set(body.allowedDiscordRoleIds.map((v) => v.trim()))].slice(0, 100);
+  }
+  if ("excludedDiscordRoleIds" in body) {
+    if (!isStringArray(body.excludedDiscordRoleIds)) return NextResponse.json({ error: "invalid_form" }, { status: 400 });
+    patch.excludedDiscordRoleIds = [...new Set(body.excludedDiscordRoleIds.map((v) => v.trim()))].slice(0, 100);
+  }
+  if ("requiredDiscordRoleIds" in body) {
+    if (!isStringArray(body.requiredDiscordRoleIds)) return NextResponse.json({ error: "invalid_form" }, { status: 400 });
+    patch.requiredDiscordRoleIds = [...new Set(body.requiredDiscordRoleIds.map((v) => v.trim()))].slice(0, 100);
   }
   if ("fields" in body) {
     const parsed = validateApplicationFields(body.fields);

@@ -7,6 +7,9 @@ import type { DiscordRole } from "@/lib/discord-roles";
 type Props = {
   form: ApplicationForm;
   discordRoles: DiscordRole[];
+  canEditQuestions?: boolean;
+  canManageEligibility?: boolean;
+  canManageForms?: boolean;
 };
 
 function nextFieldKey(fields: ApplicationField[]) {
@@ -16,7 +19,7 @@ function nextFieldKey(fields: ApplicationField[]) {
   return `field_${n}`;
 }
 
-export function ApplicationFormEditor({ form, discordRoles }: Props) {
+export function ApplicationFormEditor({ form, discordRoles, canEditQuestions = true, canManageEligibility = true, canManageForms = true }: Props) {
   const [draft, setDraft] = useState<ApplicationForm>(form);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -64,13 +67,11 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
     setSaved(false);
   }
 
-  function toggleRole(roleId: string) {
-    setDraft((current) => ({
-      ...current,
-      allowedDiscordRoleIds: current.allowedDiscordRoleIds.includes(roleId)
-        ? current.allowedDiscordRoleIds.filter((id) => id !== roleId)
-        : [...current.allowedDiscordRoleIds, roleId],
-    }));
+  function toggleRole(rule: "allowedDiscordRoleIds" | "excludedDiscordRoleIds" | "requiredDiscordRoleIds", roleId: string) {
+    setDraft((current) => {
+      const selected = current[rule] ?? [];
+      return { ...current, [rule]: selected.includes(roleId) ? selected.filter((id) => id !== roleId) : [...selected, roleId] };
+    });
     setSaved(false);
   }
 
@@ -82,13 +83,9 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: draft.title,
-          subtitle: draft.subtitle,
-          introEn: draft.introEn,
-          introAr: draft.introAr,
-          active: draft.active,
-          allowedDiscordRoleIds: draft.allowedDiscordRoleIds,
-          fields: draft.fields,
+          ...(canEditQuestions ? { title: draft.title, subtitle: draft.subtitle, introEn: draft.introEn, introAr: draft.introAr, fields: draft.fields } : {}),
+          ...(canManageForms ? { active: draft.active } : {}),
+          ...(canManageEligibility ? { allowedDiscordRoleIds: draft.allowedDiscordRoleIds, excludedDiscordRoleIds: draft.excludedDiscordRoleIds, requiredDiscordRoleIds: draft.requiredDiscordRoleIds } : {}),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -108,13 +105,13 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
       <div className="app-admin-bar">
         <h2 className="card-title">Form settings</h2>
         <span className="app-admin-points">Total points: {totalPoints}</span>
-        <button type="button" className="btn btn-primary btn-small" onClick={save} disabled={busy}>
-          {busy ? "Saving..." : "Save form"}
+        <button type="button" className="btn btn-primary btn-small" onClick={save} disabled={busy || (!canEditQuestions && !canManageEligibility && !canManageForms)}>
+          {busy ? "Saving..." : "Save changes"}
         </button>
       </div>
       {message ? <p className={`cc-msg ${saved ? "" : "is-error"}`}>{message}</p> : null}
 
-      <div className="app-admin-grid">
+      {canEditQuestions ? <div className="app-admin-grid">
         <label className="app-admin-field">
           <span>Title</span>
           <input className="cc-input" value={draft.title} onChange={(e) => patchDraft({ title: e.target.value })} />
@@ -131,31 +128,24 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
           <span>Intro (Arabic)</span>
           <textarea className="cc-input cc-textarea" value={draft.introAr} onChange={(e) => patchDraft({ introAr: e.target.value })} rows={3} lang="ar" dir="rtl" />
         </label>
-      </div>
+      </div> : null}
 
-      <label className="app-admin-check">
+      {canManageForms ? <label className="app-admin-check">
         <input type="checkbox" checked={draft.active} onChange={(e) => patchDraft({ active: e.target.checked })} />
         <span>Form open for applications</span>
-      </label>
+      </label> : null}
 
-      <div className="app-admin-block">
-        <h3 className="app-admin-subtitle">Eligible Discord roles</h3>
-        <p className="panel-muted">Leave all unchecked to allow any logged-in Discord member to apply. When roles are selected, Discord lookup fails closed.</p>
-        {discordRoles.length === 0 ? (
-          <p className="panel-muted">No Discord roles available right now.</p>
-        ) : (
-          <div className="app-admin-roles">
-            {discordRoles.map((role) => (
-              <label key={role.id} className="app-admin-check">
-                <input type="checkbox" checked={draft.allowedDiscordRoleIds.includes(role.id)} onChange={() => toggleRole(role.id)} />
-                <span>{role.name}</span>
-              </label>
-            ))}
-          </div>
-        )}
-      </div>
+      {canManageEligibility ? <div className="app-admin-block">
+        <h3 className="app-admin-subtitle">Eligibility & access rules</h3>
+        <p className="panel-muted">Rules are checked against live Discord membership. A member must pass every configured rule.</p>
+        {discordRoles.length === 0 ? <p className="panel-muted">Discord roles are unavailable. Eligibility rules cannot be configured right now.</p> : <>
+          <div className="app-admin-role-rule"><div><strong>Eligible roles</strong><p className="panel-muted">Optional: member must have at least one selected role. Leave empty to allow everyone unless another rule blocks them.</p></div><div className="app-admin-roles">{discordRoles.map((role) => <label key={role.id} className="app-admin-check"><input type="checkbox" checked={draft.allowedDiscordRoleIds.includes(role.id)} onChange={() => toggleRole("allowedDiscordRoleIds", role.id)} /><span>{role.name}</span></label>)}</div></div>
+          <div className="app-admin-role-rule"><div><strong>Blocked roles</strong><p className="panel-muted">Anyone with one or more selected roles is prevented from applying.</p></div><div className="app-admin-roles">{discordRoles.map((role) => <label key={role.id} className="app-admin-check"><input type="checkbox" checked={(draft.excludedDiscordRoleIds ?? []).includes(role.id)} onChange={() => toggleRole("excludedDiscordRoleIds", role.id)} /><span>{role.name}</span></label>)}</div></div>
+          <div className="app-admin-role-rule"><div><strong>Required roles</strong><p className="panel-muted">Member must have every selected role, in addition to meeting the eligible-role rule.</p></div><div className="app-admin-roles">{discordRoles.map((role) => <label key={role.id} className="app-admin-check"><input type="checkbox" checked={(draft.requiredDiscordRoleIds ?? []).includes(role.id)} onChange={() => toggleRole("requiredDiscordRoleIds", role.id)} /><span>{role.name}</span></label>)}</div></div>
+        </>}
+      </div> : null}
 
-      <div className="app-admin-block">
+      {canEditQuestions ? <div className="app-admin-block">
         <div className="app-admin-bar">
           <h3 className="app-admin-subtitle">Questions ({draft.fields.length})</h3>
           <button type="button" className="btn btn-secondary btn-small" onClick={addField}>Add field</button>
@@ -225,7 +215,7 @@ export function ApplicationFormEditor({ form, discordRoles }: Props) {
             </div>
           ))}
         </div>
-      </div>
+      </div> : null}
     </div>
   );
 }

@@ -48,7 +48,7 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
               {user.isOwner ? (
                 <Link role="menuitem" className="mobile-account-menu-item" href="/staff/settings" onClick={() => { void clientLog("nav.click", { target: "staff_settings", area: "mobile_account" }); setAccountOpen(false); }}>Owner Settings</Link>
               ) : null}
-              <a role="menuitem" className="mobile-account-menu-item" href="/api/auth/logout" onClick={() => { void clientLog("auth.logout.click", { area: "mobile_account" }); setAccountOpen(false); }}>Logout</a>
+              <form action="/api/auth/logout" method="post"><button type="submit" role="menuitem" className="mobile-account-menu-item" onClick={() => { void clientLog("auth.logout.click", { area: "mobile_account" }); setAccountOpen(false); }}>Logout</button></form>
             </div>
           )}
         </div>

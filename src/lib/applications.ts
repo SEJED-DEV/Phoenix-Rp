@@ -24,6 +24,8 @@ export type ApplicationForm = {
   fields: ApplicationField[];
   active: boolean;
   allowedDiscordRoleIds: string[];
+  excludedDiscordRoleIds: string[];
+  requiredDiscordRoleIds: string[];
   createdAt: string;
   updatedAt: string;
 };
@@ -65,6 +67,8 @@ export const WHITELIST_FORM_SEED: Omit<ApplicationForm, "id" | "createdAt" | "up
   introAr: "مرحباً بك في Tunisian Phoenix RP! قبل دخولك إلى Los Santos، نود التعرف قليلاً على شخصيتك. أجب عن الأسئلة التالية بصدق وإبداع. ليس من الضروري أن تكون لشخصيتك قصة معقدة أو ارتباط بالقصة الرئيسية للسيرفر.",
   active: true,
   allowedDiscordRoleIds: [],
+  excludedDiscordRoleIds: [],
+  requiredDiscordRoleIds: [],
   fields: [
     { key: "fullNameAgeOccupation", labelEn: "01. What is your character's full name, age, and occupation?", labelAr: "ما الاسم الكامل لشخصيتك وعمرها ومهنتها؟", type: "textarea", required: true, placeholderEn: "Full name, age, and occupation...", points: 5, rubricAr: RUBRIC[0] },
     { key: "birthChildhood", labelEn: "02. Where was your character born, and how was their childhood?", labelAr: "أين وُلدت شخصيتك؟ وكيف كانت طفولتها؟", type: "textarea", required: true, placeholderEn: "Birthplace and childhood...", points: 10, rubricAr: RUBRIC[1] },
