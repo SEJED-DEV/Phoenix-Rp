@@ -14,7 +14,7 @@ vi.mock("@/lib/discord-members", () => ({
 
 const form: ApplicationForm = {
   id: "f1", slug: "whitelist", title: "Character Application", subtitle: "", introEn: "", introAr: "",
-  fields: [], active: true, allowedDiscordRoleIds: [], createdAt: "", updatedAt: "",
+  fields: [], active: true, allowedDiscordRoleIds: [], excludedDiscordRoleIds: [], requiredDiscordRoleIds: [], createdAt: "", updatedAt: "",
 };
 const db = {} as ApplicationDb;
 
