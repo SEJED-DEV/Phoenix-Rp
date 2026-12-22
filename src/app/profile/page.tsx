@@ -1,7 +1,5 @@
 import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { PushSettings } from "@/components/PushSettings";
 import { RoleIcon } from "@/components/RoleIcon";
 import Link from "next/link";
@@ -12,7 +10,6 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <SiteHeader />
       <main className="page-main">
         <div className="container section-stack">
           <section className="cc-hero">
@@ -83,7 +80,6 @@ export default async function ProfilePage() {
           )}
         </div>
       </main>
-      <SiteFooter />
     </>
   );
 }
