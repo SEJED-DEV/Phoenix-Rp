@@ -11,12 +11,17 @@ function wait(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function runRoleSyncStage<T>(stage: string, operation: () => Promise<T>): Promise<T> {
+  try { return await operation(); }
+  catch (cause) { throw new Error(stage, { cause }); }
+}
+
 export async function importAllDiscordRoles(db: Db, sourceRoles?: DiscordRole[], resetExclusions = false) {
   const fetched = sourceRoles ? null : await fetchDiscordRoles();
   if (fetched && !fetched.ok) throw new Error(fetched.error);
   if (resetExclusions) {
     const { error } = await db.from("discord_role_sync_exclusions").delete().neq("discord_role_id", "");
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(`role_assignments_delete: ${error.message}`);
   }
   const { data: excludedRows, error: exclusionsError } = await db.from("discord_role_sync_exclusions").select("discord_role_id");
   if (exclusionsError) throw new Error(exclusionsError.message);
@@ -25,7 +30,7 @@ export async function importAllDiscordRoles(db: Db, sourceRoles?: DiscordRole[],
     .filter((role) => !isProtectedRoleName(role.name) && !excludedIds.has(role.id));
   const { data: existingData, error: existingError } = await db.from("staff_roles")
     .select("id,name,discord_role_id,sort_order");
-  if (existingError) throw new Error(existingError.message);
+  if (existingError) throw new Error(`role_assignments_read: ${existingError.message}`);
   const existing = (existingData ?? []) as RoleRow[];
   const byDiscordId = new Map(existing.filter((role) => role.discord_role_id).map((role) => [role.discord_role_id!, role]));
   const byName = new Map(existing.map((role) => [role.name.toLowerCase(), role]));
@@ -75,11 +80,13 @@ export async function importAllDiscordRoles(db: Db, sourceRoles?: DiscordRole[],
 export async function syncDiscordMemberRoleAssignments(db: Db, members: DiscordGuildMember[]) {
   if (!members.length) return;
   const ids = members.map((member) => member.id);
-  const [{ data: mappingsData, error: mappingsError }, { data: existingData, error: existingError }] = await Promise.all([
-    db.from("staff_roles").select("id,discord_role_id").not("discord_role_id", "is", null),
-    db.from("staff_user_roles").select("discord_id,role_id").eq("assignment_source", "discord").in("discord_id", ids),
+  const [mappingsResult, existingResult] = await Promise.all([
+    runRoleSyncStage("role_mapping_read", () => db.from("staff_roles").select("id,discord_role_id").not("discord_role_id", "is", null)),
+    runRoleSyncStage("role_assignments_read", () => db.from("staff_user_roles").select("discord_id,role_id").eq("assignment_source", "discord").in("discord_id", ids)),
   ]);
-  if (mappingsError) throw new Error(mappingsError.message);
+  const { data: mappingsData, error: mappingsError } = mappingsResult;
+  const { data: existingData, error: existingError } = existingResult;
+  if (mappingsError) throw new Error(`role_mapping_read: ${mappingsError.message}`);
   if (existingError) throw new Error(existingError.message);
 
   const roleMap = new Map(((mappingsData ?? []) as Array<{ id: string; discord_role_id: string | null }>)
@@ -101,22 +108,24 @@ export async function syncDiscordMemberRoleAssignments(db: Db, members: DiscordG
   for (let index = 0; index < stale.length; index += 40) {
     const batch = stale.slice(index, index + 40);
     const filter = batch.map((row) => `and(discord_id.eq.${row.discord_id},role_id.eq.${row.role_id})`).join(",");
-    const { error } = await db.from("staff_user_roles").delete().eq("assignment_source", "discord").or(filter);
+    const { error } = await runRoleSyncStage("role_assignments_delete", () =>
+      db.from("staff_user_roles").delete().eq("assignment_source", "discord").or(filter));
     if (error) throw new Error(error.message);
   }
 
   const uniqueAdditions = [...new Map(additions.map((row) => [`${row.discord_id}:${row.role_id}`, row])).values()];
   for (let index = 0; index < uniqueAdditions.length; index += 500) {
-    const { error } = await db.from("staff_user_roles").upsert(uniqueAdditions.slice(index, index + 500), {
-      onConflict: "discord_id,role_id", ignoreDuplicates: true,
-    });
+    const { error } = await runRoleSyncStage("role_assignments_upsert", () =>
+      db.from("staff_user_roles").upsert(uniqueAdditions.slice(index, index + 500), {
+        onConflict: "discord_id,role_id", ignoreDuplicates: true,
+      }));
     if (error) throw new Error(error.message);
   }
 }
 
 export async function syncDiscordMemberPage(db: Db, members: DiscordGuildMember[], scanId: string) {
-  await saveDiscordMemberSnapshots(db, members, scanId);
-  await syncDiscordMemberRoleAssignments(db, members);
+  await runRoleSyncStage("directory_snapshot_save", () => saveDiscordMemberSnapshots(db, members, scanId));
+  await runRoleSyncStage("role_assignments_sync", () => syncDiscordMemberRoleAssignments(db, members));
 }
 
 export async function runDiscordRoleDirectoryScan(db: Db, scanId: string, onProgress?: (count: number, pages: number) => void | Promise<void>) {
@@ -198,6 +207,6 @@ export async function markDiscordMembersDeparted(db: Db, discordIds: string[]) {
 export async function finalizeDiscordMemberDirectoryScan(db: Db, scanId: string) {
   const { data, error } = await db.from("discord_member_directory").select("discord_id")
     .eq("is_in_guild", true).or(`last_scan_id.is.null,last_scan_id.neq.${scanId}`);
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(`role_assignments_upsert: ${error.message}`);
   await markDiscordMembersDeparted(db, (data ?? []).map((row) => row.discord_id as string));
 }
