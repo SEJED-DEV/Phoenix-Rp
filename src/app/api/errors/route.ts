@@ -3,6 +3,28 @@ import { getSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redactDiagnosticText, safeDiagnosticRoute, sanitizeDiagnosticValue } from "@/lib/errors/sanitize";
 
+const intakeWindows = new Map<string, { startedAt: number; count: number }>();
+
+function rateLimitKey(sessionId: string | undefined, request: Request) {
+  if (sessionId) return `user:${sessionId}`;
+  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anonymous";
+  return `visitor:${fingerprintFor("ip", ip, "", "")}`;
+}
+
+function rateLimited(key: string) {
+  const now = Date.now();
+  const current = intakeWindows.get(key);
+  if (!current || now - current.startedAt >= 60_000) {
+    intakeWindows.set(key, { startedAt: now, count: 1 });
+    if (intakeWindows.size > 2000) {
+      for (const [entry, value] of intakeWindows) if (now - value.startedAt >= 60_000) intakeWindows.delete(entry);
+    }
+    return false;
+  }
+  current.count += 1;
+  return current.count > 60;
+}
+
 type ErrorPayload = {
   source?: unknown;
   severity?: unknown;
@@ -24,10 +46,10 @@ function fingerprintFor(source: string, message: string, route: string, stack: s
 }
 
 export async function POST(request: Request) {
-  const contentLength = Number(request.headers.get("content-length") || "0");
-  if (contentLength > 16384) return NextResponse.json({ ok: false }, { status: 413 });
+  const rawBody = await request.text();
+  if (rawBody.length > 16384) return NextResponse.json({ ok: false }, { status: 413 });
 
-  const body = await request.json().catch(() => null) as ErrorPayload | null;
+  const body = (() => { try { return JSON.parse(rawBody) as ErrorPayload; } catch { return null; } })();
   if (!body || typeof body.message !== "string" || !body.message.trim()) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
@@ -36,6 +58,7 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ ok: false, error: "diagnostics_unavailable" }, { status: 503 });
 
   const session = await getSession().catch(() => null);
+  if (rateLimited(rateLimitKey(session?.userId, request))) return NextResponse.json({ ok: false }, { status: 202 });
   const source = redactDiagnosticText(body.source || "client", 80) || "client";
   const message = redactDiagnosticText(body.message, 4000);
   const stack = redactDiagnosticText(body.stack, 10000);
