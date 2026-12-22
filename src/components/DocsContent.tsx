@@ -163,6 +163,10 @@ function UserDocs({ site }: { site: SiteConfig }) {
             assign a Discord role or send a DM/announcement.
           </li>
           <li className="docs-list-item">
+            <strong>Page transitions.</strong> Moving between pages uses a subtle fade and blur so fixed navigation stays put.
+            If your device requests reduced motion, the animations are turned off.
+          </li>
+          <li className="docs-list-item">
             <strong>Tour &amp; maintenance.</strong> The “Take the tour” section is a split-screen preview with Discord and connect buttons.
             If the owner turns maintenance on, visitors see a coming-back-soon screen with custom copy; the owner and settings managers can still browse.
           </li>
@@ -401,6 +405,7 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           <li className="docs-list-item"><strong>Server:</strong> <code className="docs-code">layout.tsx</code> reads the theme cookie and sets <code className="docs-code">data-theme</code> on <code className="docs-code">&lt;html&gt;</code> for SSR.</li>
           <li className="docs-list-item"><strong>Client:</strong> <code className="docs-code">ThemeProvider</code> syncs with DB on mount, applies theme, listens for system changes, and uses a view-transition/crossfade when supported (with reduced-motion fallback).</li>
           <li className="docs-list-item"><strong>UI:</strong> <code className="docs-code">ThemeSwitcher</code> in the desktop header and mobile menu. Route changes use a light page-enter animation via <code className="docs-code">src/app/template.tsx</code>.</li>
+          <li className="docs-list-item"><strong>Page swaps:</strong> <code className="docs-code">src/app/template.tsx</code> wraps the <code className="docs-code">.page-transition</code> fallback in React&apos;s <code className="docs-code">&lt;ViewTransition name=&quot;page-swap&quot;&gt;</code>. Opacity/filter-only <code className="docs-code">::view-transition-old(page-swap)</code> / <code className="docs-code">::view-transition-new(page-swap)</code> rules in <code className="docs-code">src/app/globals.css</code> keep fixed chrome anchored; a broad <code className="docs-code">prefers-reduced-motion: reduce</code> override disables <code className="docs-code">::view-transition-group(*)</code>, <code className="docs-code">::view-transition-image-pair(*)</code>, <code className="docs-code">::view-transition-old(*)</code>, and <code className="docs-code">::view-transition-new(*)</code> animations alongside the theme transition.</li>
         </ul>
       </section>
 

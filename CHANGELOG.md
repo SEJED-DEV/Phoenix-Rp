@@ -9,6 +9,7 @@
 - Fixed Site Customise saves: each section PATCH updates only its own `site_settings` columns, returns normalization warnings/values, rejects invalid bodies/current-row read failures safely, refreshes server-rendered site chrome after save, and touches `site_settings.updated_at` via migration trigger.
 - Added the Apply Center: `/apply` hub and `/apply/whitelist` with the exact 12 bilingual Season III character questions and 100-point rubric, Discord login plus optional guild-role eligibility, one pending submission per form, and a staff Application Center (`/staff/applications`) with form editing, eligible-role checkboxes, score-capped review, and final approve/deny.
 - Added `application_forms` and `application_submissions` tables, the `applications.manage` permission (Owner, Whitelister, Head Whitelister), service-role-only access, and an idempotent historical whitelist import script (`scripts/import-whitelist-applications.py`). Approval does not automatically assign Discord roles or send DMs.
+- Added subtle page-switch fade/blur animations via a named `page-swap` ViewTransition in `src/app/template.tsx` with opacity/filter-only CSS, keeping fixed navigation anchored and honoring reduced motion across all view-transition pseudo-elements.
 - Added persistent staff role ordering (`staff_roles.sort_order`) seeded from live Discord guild positions (Owner first, Admin/User last), owner-only up/down reorder controls, and append-to-end ordering for new/imported roles.
 
 ## 2026-12-20
