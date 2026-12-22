@@ -50,7 +50,7 @@ export function SiteHeader() {
           </Link>
 
           <nav className="header-nav" aria-label={site.uiLabels.primaryNav}>
-            {site.navLinks.map((item) => item.external ? (
+            {site.navLinks.filter((item) => typeof item.href === "string" && item.href.trim().length > 0).map((item) => item.external ? (
               <a
                 key={`${item.label}-${item.href}`}
                 className="nav-link"
