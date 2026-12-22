@@ -5,7 +5,7 @@ import type { ApplicationForm } from "@/lib/applications";
 
 const form: ApplicationForm = {
   id: "f1", slug: "whitelist", title: "Character Application", subtitle: "Season III", introEn: "Intro", introAr: "مقدمة",
-  active: true, allowedDiscordRoleIds: [], createdAt: "", updatedAt: "",
+  active: true, allowedDiscordRoleIds: [], excludedDiscordRoleIds: [], requiredDiscordRoleIds: [], createdAt: "", updatedAt: "",
   fields: [{ key: "fullName", labelEn: "01. Full name", labelAr: "الاسم", type: "textarea", required: true, points: 5 }],
 };
 
