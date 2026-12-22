@@ -1,28 +1,36 @@
 import { ImageResponse } from "next/og";
 import { getSiteConfig, validSiteUrl } from "@/lib/site";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
 export default async function Icon() {
   const site = await getSiteConfig();
-  const raw = site.faviconUrl || site.logoUrl || "/images/logo.webp";
-  const url = new URL(raw, validSiteUrl(site.siteUrl)).toString();
+  const defaultLogo = "/images/logo.webp";
+  const preferred = site.faviconUrl && site.faviconUrl !== defaultLogo
+    ? site.faviconUrl
+    : site.logoUrl || site.faviconUrl || defaultLogo;
+  const candidates = [...new Set([preferred, site.logoUrl, defaultLogo].filter(Boolean))];
 
-  try {
-    const res = await fetch(url, { cache: "no-store" });
-    const ct = res.headers.get("content-type") || contentType;
-    if (res.ok && ct.startsWith("image/")) {
-      const buf = await res.arrayBuffer();
-      return new Response(buf, {
-        headers: {
-          "content-type": ct,
-          "cache-control": "public, max-age=300, s-maxage=300",
-        },
-      });
+  for (const candidate of candidates) {
+    try {
+      const url = new URL(candidate, validSiteUrl(site.siteUrl));
+      const res = await fetch(url, { cache: "no-store" });
+      const type = res.headers.get("content-type") || "";
+      if (res.ok && type.startsWith("image/")) {
+        return new Response(await res.arrayBuffer(), {
+          headers: {
+            "content-type": type,
+            "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+            "cdn-cache-control": "no-store",
+          },
+        });
+      }
+    } catch {
+      // Try the next configured logo source.
     }
-  } catch {
-    // fall through to branded fallback
   }
 
   return new ImageResponse(
@@ -34,13 +42,14 @@ export default async function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
+          borderRadius: 14,
           background: "#141210",
-          color: "#d47a4a",
-          fontSize: 40,
-          fontWeight: 700,
+          color: "#e6905f",
+          fontSize: 44,
+          fontWeight: 800,
         }}
       >
-        {site.siteShortName.charAt(0).toUpperCase()}
+        ✦
       </div>
     ),
     size
