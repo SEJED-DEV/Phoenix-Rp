@@ -42,17 +42,29 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "no_roles_selected" }, { status: 400 });
   }
 
-  const { data: existing, error: lookupError } = await db.from("staff_roles").select("name");
+  const { data: existing, error: lookupError } = await db.from("staff_roles").select("id,name,discord_role_id,description");
   if (lookupError) return NextResponse.json({ error: lookupError.message }, { status: 400 });
-  const existingNames = new Set(
-    ((existing ?? []) as { name: string }[]).map((row) => row.name.toLowerCase())
+  const existingByName = new Map(
+    ((existing ?? []) as { id: string; name: string; discord_role_id: string | null; description: string }[])
+      .map((row) => [row.name.toLowerCase(), row])
   );
+
+  // If a Phoenix role already exists under the same name, link it instead of
+  // creating a duplicate role. Never overwrite an existing different mapping.
+  for (const discordRole of roles) {
+    const existingRole = existingByName.get(discordRole.name.toLowerCase());
+    if (!existingRole || existingRole.discord_role_id) continue;
+    const { error } = await db.from("staff_roles")
+      .update({ discord_role_id: discordRole.id })
+      .eq("id", existingRole.id);
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  }
 
   const maxRes = await db.from("staff_roles").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
   const baseSort = ((maxRes.data as { sort_order?: number | null } | null)?.sort_order ?? -1) + 1;
 
   const toInsert = roles
-    .filter((role) => !existingNames.has(role.name.toLowerCase()))
+    .filter((role) => !existingByName.has(role.name.toLowerCase()))
     .sort((a, b) => b.position - a.position)
     .map((role, index) => ({
       name: role.name,
