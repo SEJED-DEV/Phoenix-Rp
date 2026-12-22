@@ -20,8 +20,7 @@ export default async function DocsPage() {
             <p className="section-kicker">Documentation</p>
             <h1 className="doc-title">Docs</h1>
             <p className="doc-lead">
-              Everything you need to know about {site.siteName} and this
-              website — whether you&apos;re a player or a developer.
+              Step-by-step help for players, applicants, and staff. Choose the Developer docs tab only when you need technical setup or architecture details.
             </p>
           </div>
           <DocsContent />
