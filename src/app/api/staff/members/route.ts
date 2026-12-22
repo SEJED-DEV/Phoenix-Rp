@@ -30,7 +30,7 @@ async function captureSyncFailure(
   const cause = failure.cause && typeof failure.cause === "object" ? failure.cause as Record<string, unknown> : null;
   const nestedCause = cause?.cause && typeof cause.cause === "object" ? cause.cause as Record<string, unknown> : null;
   const networkCause = nestedCause ?? cause;
-  const stageMatch = failure.message.match(/^(discord_fetch|directory_snapshot_save|directory_read|directory_upsert|role_events_insert|role_assignments_sync|role_mapping_read|role_assignments_read|role_assignments_delete|role_assignments_upsert):?/);
+  const stageMatch = failure.message.match(/^(discord_fetch|directory_page_transaction|directory_snapshot_save|directory_read|directory_upsert|role_events_insert|role_assignments_sync|role_mapping_read|role_assignments_read|role_assignments_delete|role_assignments_upsert):?/);
   const stage = stageMatch?.[1] ?? null;
   const network = networkCause ? {
     name: typeof cause?.name === "string" ? redactDiagnosticText(cause.name, 80) : null,
