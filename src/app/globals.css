@@ -2190,3 +2190,14 @@ main[id] {
 /* Public navigation: layered glass surface */
 .site-header .header-pill{background:color-mix(in srgb,var(--bg) 43%,transparent);border-color:color-mix(in srgb,var(--ink) 17%,transparent);backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);box-shadow:0 18px 54px -25px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.025)}
 @supports not ((backdrop-filter:blur(1px))){.site-header .header-pill{background:color-mix(in srgb,var(--bg) 92%,transparent)}}
+
+
+/* Phoenix RP — explicit, always-readable owner deployment approval */
+.staff-update-approval-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:20px}
+.staff-update-approve-button{display:inline-flex!important;align-items:center;justify-content:center;min-height:48px;padding:0 22px!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:11px!important;background:linear-gradient(110deg,#ed895b,#d96740)!important;color:#1b100b!important;font-size:12px!important;font-weight:850!important;letter-spacing:.01em;box-shadow:0 10px 28px rgba(217,103,64,.2);cursor:pointer}
+.staff-update-approve-button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.staff-update-approve-button:disabled{opacity:.42!important;cursor:not-allowed;box-shadow:none}
+.staff-update-approval-state{color:#efa17e;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.staff-update-approval-reason{margin:10px 0 0;padding:11px 13px;border:1px solid rgba(235,166,80,.22);border-radius:9px;background:rgba(235,166,80,.06);color:#e8c49a;font-size:11px;line-height:1.6}
+.staff-update-refresh-button{margin-top:12px;padding:11px 15px!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:9px!important;background:#202a38!important;color:#f2f5fa!important;font-size:11px!important;font-weight:750!important}
+@media(max-width:600px){.staff-update-approval-actions{align-items:stretch;flex-direction:column}.staff-update-approve-button{width:100%}.staff-update-approval-state{text-align:center}}
