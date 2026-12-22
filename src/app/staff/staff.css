@@ -79,7 +79,7 @@
 }
 
 /* Staff overview — complete visual contract for the current overview markup. */
-.phoenix-ops .ops-overview { padding:0!important; }
+.phoenix-ops .ops-overview { padding-block:clamp(28px,3.4vw,46px) 76px!important; }
 .ops-overview-shell { width:100%; max-width:1500px; margin:0 auto; display:grid; gap:28px; }
 .ops-overview-hero {
   position:relative; display:flex; align-items:flex-end; justify-content:space-between; gap:28px;
