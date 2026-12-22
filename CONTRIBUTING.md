@@ -4,7 +4,7 @@ Thanks for helping improve the Phoenix RP website.
 
 ## Ground rules
 
-- **Keep docs in sync.** Any change to features, behavior, setup, routes, env vars, or data/storage must be reflected in the same PR/change:
+- **Keep docs in sync.** Any change to features, behavior, setup, routes, env vars, or data/storage must be reflected in the same change:
   - `README.md` (general project overview)
   - `CHANGELOG.md` (what changed)
   - the in-site docs at `/docs` (`src/components/DocsContent.tsx` and/or `src/app/docs/page.tsx`)
@@ -14,7 +14,7 @@ Thanks for helping improve the Phoenix RP website.
 - **Validate configured links.** Nav/context-menu hrefs must pass the shared safe-href normalization before being rendered or persisted.
 - **Ship migrations with schema changes.** Mirror incremental SQL in `supabase/migrations/` and `supabase/schema.sql`; apply migrations in order (including `application_forms`/`application_submissions` and `applications.manage`) before relying on new data. Application field/answer/score changes need validation tests in `src/lib/__tests__/applications*.test.ts` and route/component tests for save/review flows.
 - **Keep the site content accurate.** The landing page reflects the real community (links, names, copy). Don't invent features or links.
-- **Prefer small, focused changes.** One purpose per PR.
+- **Prefer small, focused commits.** Each commit should cover a coherent change and include a descriptive subject plus a detailed release-note-style body.
 
 ## Local setup
 
@@ -46,8 +46,8 @@ Thanks for helping improve the Phoenix RP website.
 
 ## Making changes
 
-1. Create a branch.
-2. Make the change.
+1. Update the existing `main` branch (`git switch main && git pull --ff-only origin main`). Do not create a new branch or pull request unless the repository owner explicitly requests it.
+2. Make the change directly on `main`.
 3. Run checks:
    ```bash
    npm run lint
@@ -55,7 +55,7 @@ Thanks for helping improve the Phoenix RP website.
    npm run build
    ```
 4. Update `README.md`, `CHANGELOG.md`, and `/docs`/privacy/terms as needed.
-5. Open a PR with a clear description and screenshots for visual changes.
+5. Commit with a detailed subject and body, then push directly with `git push origin main`. Include screenshots or a clear visual summary when changing the interface.
 
 ## Docs structure (in-site)
 
