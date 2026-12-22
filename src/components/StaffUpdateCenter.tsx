@@ -61,8 +61,7 @@ export function StaffUpdateCenter() {
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "The deployment could not be approved.");
-      // Approval is accepted and the updater is queued: move the owner to the
-      // independent deployment-status page so progress remains visible during restart.
+      // Return to the Update Center, where the queued/running deployment state is polled.
       window.location.assign("/staff/updates?deployment=queued");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The deployment could not be approved.");
