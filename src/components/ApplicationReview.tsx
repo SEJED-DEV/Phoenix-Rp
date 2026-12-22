@@ -12,11 +12,11 @@ type Props = {
 
 type Filter = "all" | "pending" | "on_hold" | "approved" | "denied";
 
-export function ApplicationReview({ form, submissions, canReview = true }: Props) {
+export function ApplicationReview({ form, submissions, canReview = true, currentUserId, fullStaffPermissions, staffApplicantIds }: Props) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(submissions.find((s) => s.status === "pending" || s.status === "on_hold")?.id ?? submissions[0]?.id ?? null);
-  const [scores, setScores] = useState<Record<string, number>>({});
+  const [scores, setScores] = useState<Record<string, number>>(() => {\n    const initial = submissions.find((s) => s.id === (submissions.find((item) => item.status === "pending" || item.status === "on_hold")?.id ?? submissions[0]?.id));\n    return initial?.scores ?? {};\n  });
   const [reviewNote, setReviewNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
     : (selected?.scores ?? scores);
 
   const total = calculateTotalScore(form.fields, activeScores);
-  const maxPoints = form.fields.reduce((sum, f) => sum + f.points, 0);
+  const maxPoints = form.fields.reduce((sum, f) => sum + f.points, 0);\n  const isOwnApplication = selected?.discordId === currentUserId;\n  const isStaffApplication = selected ? staffApplicantIds.includes(selected.discordId) : false;\n  const canApproveSelected = canReview && !isOwnApplication && (!isStaffApplication || fullStaffPermissions) && total >= 70;
 
   function selectSubmission(id: string) {
     const sub = submissions.find((s) => s.id === id);
@@ -50,7 +50,7 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
   }
 
   async function submit(status: "approved" | "denied" | "on_hold") {
-    if (!selected) return;
+    if (!selected || !canReview || isOwnApplication) return;\n    if (status === "approved" && total < 70) { setError(true); setMessage("A minimum score of 70/100 is required before approval."); return; }\n    if (status === "approved" && isStaffApplication && !fullStaffPermissions) { setError(true); setMessage("Only administrators with full staff permissions can approve a staff member’s application."); return; }
     const sendDiscordDm = window.confirm("Would you like to send the applicant a Discord direct message with this decision? Choose Cancel to continue without a DM.");
     const discordMessage = sendDiscordDm ? window.prompt("Write the Discord message to send to the applicant:", status === "approved" ? "Your application has been approved. Welcome to Phoenix RP!" : status === "denied" ? "Thank you for applying. Unfortunately, your application was not approved." : "Your application is currently on hold. A member of our staff would like to speak with you before making a final decision.") : "";
     if (sendDiscordDm && discordMessage === null) return;
@@ -164,10 +164,10 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
                     <span>Review note</span>
                     <textarea className="cc-input cc-textarea" value={reviewNote} onChange={(e) => setReviewNote(e.target.value)} rows={3} disabled={!canReview} />
                   </label>
-                  {canReview ? <div className="app-admin-actions">
-                    <button type="button" className="btn btn-primary" onClick={() => submit("approved")} disabled={busy}>Approve</button>
-                    <button type="button" className="btn btn-secondary" onClick={() => submit("denied")} disabled={busy}>Deny</button>
-                    <button type="button" className="btn btn-ghost" onClick={() => submit("on_hold")} disabled={busy}>Put on hold</button>
+                  {isOwnApplication ? <p className="cc-msg is-error">You cannot review your own application.</p> : isStaffApplication && !fullStaffPermissions ? <p className="cc-msg is-error">This application belongs to a staff member. Approval is restricted to administrators with full permissions.</p> : total < 70 ? <p className="panel-muted">Approval unlocks at 70/{maxPoints}. Current score: {total}/{maxPoints}.</p> : null}\n                  {canReview ? <div className="app-admin-actions">
+                    <button type="button" className="btn btn-primary" onClick={() => submit("approved")} disabled={busy || !canApproveSelected}>Approve</button>
+                    <button type="button" className="btn btn-secondary" onClick={() => submit("denied")} disabled={busy || isOwnApplication}>Deny</button>
+                    <button type="button" className="btn btn-ghost" onClick={() => submit("on_hold")} disabled={busy || isOwnApplication}>Put on hold</button>
                   </div> : <p className="panel-muted">You have view-only access to submissions.</p>}
                 </div>
               ) : (
