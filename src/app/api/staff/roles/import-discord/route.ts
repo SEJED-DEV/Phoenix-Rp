@@ -59,6 +59,7 @@ export async function POST(request: Request) {
       color: role.color,
       icon: "user",
       description: `Imported from Discord role ${role.id}`,
+      discord_role_id: role.id,
       is_system: false,
       locked: false,
       sort_order: baseSort + index,
