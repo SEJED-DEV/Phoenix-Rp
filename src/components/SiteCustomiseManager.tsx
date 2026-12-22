@@ -166,7 +166,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
       };
       const err = data.error ? (errMap[data.error] || data.error) : "Could not save.";
       const warnings = Array.isArray(data.warnings) ? data.warnings.filter((w): w is string => typeof w === "string") : [];
-      if (response.ok && data.ok !== false) {
+      if (response.ok && data.ok === true) {
         setMessage(warnings.length ? `Saved with changes: ${warnings.join(" ")}` : "Saved.");
         router.refresh();
       } else {
