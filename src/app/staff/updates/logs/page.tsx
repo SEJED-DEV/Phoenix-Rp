@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
+import { CopyDeploymentLogsButton } from "@/components/CopyDeploymentLogsButton";
 
 export const metadata = { title: "Deployment Logs" };
 
@@ -32,6 +33,6 @@ export default async function DeploymentLogsPage() {
       <p className="page-lead">Production updater output and the last recorded deployment state. This page is restricted to the owner and staff with update permissions.</p>
     </div></section>
     <section className="card cc-panel"><p className="section-kicker">LAST RECORDED STATE</p><p>{state}</p></section>
-    <section className="card cc-panel"><div className="cc-panel-head"><div><p className="section-kicker">PRODUCTION OUTPUT</p><h2 className="card-title">Updater log</h2></div><Link className="btn btn-secondary btn-small" href="/staff/updates">Back to Update Center</Link></div><pre className="deployment-log-output">{log}</pre></section>
+    <section className="card cc-panel"><div className="cc-panel-head"><div><p className="section-kicker">PRODUCTION OUTPUT</p><h2 className="card-title">Updater log</h2></div><div className="deployment-log-actions"><CopyDeploymentLogsButton value={log} /><Link className="btn btn-secondary btn-small" href="/staff/updates">Back to Update Center</Link></div></div><pre className="deployment-log-output">{log}</pre></section>
   </div></main>;
 }
