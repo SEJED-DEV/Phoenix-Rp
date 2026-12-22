@@ -12,12 +12,16 @@ export async function GET() {
   const permissions = access.permissions;
   const canViewApplications = permissions.some((p) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW].includes(p as typeof PERMISSIONS.APPLICATIONS_MANAGE));
   const canViewUpdates = isOwner(session.userId) || permissions.includes(PERMISSIONS.UPDATES_MANAGE);
-  let applicationsPending = 0;
+  let applicationsPending = 0;\n  let applicationsOnHold = 0;
   if (canViewApplications) {
     const db = createAdminClient();
     if (db) {
-      const result = await db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "pending");
-      applicationsPending = result.count ?? 0;
+      const [pendingResult, holdResult] = await Promise.all([
+        db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "on_hold"),
+      ]);
+      applicationsPending = pendingResult.count ?? 0;
+      applicationsOnHold = holdResult.count ?? 0;
     }
   }
   let deploymentFailed = false;
@@ -27,5 +31,5 @@ export async function GET() {
       deploymentFailed = status.state === "failed";
     } catch {}
   }
-  return NextResponse.json({ applicationsPending, deploymentFailed }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ applicationsPending, applicationsOnHold, deploymentFailed }, { headers: { "Cache-Control": "no-store" } });
 }
