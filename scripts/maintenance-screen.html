@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" href="/__phoenix-maintenance-logo">
+<title>Phoenix RP — Updating</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0c10;--panel:#14171e;--line:rgba(255,255,255,.09);--muted:#9ba3b3;--ink:#f4f5f8;--accent:#e45c4e;--green:#55c99a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% -15%,rgba(228,92,78,.18),transparent 58%),var(--bg);color:var(--ink);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(680px,100%)}header{display:flex;align-items:center;gap:14px;margin:0 0 28px}header img{width:54px;height:54px;object-fit:contain;border:1px solid var(--line);border-radius:16px;padding:7px;background:#ffffff08}header strong{display:block;font-size:13px;letter-spacing:.12em}header span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.card{padding:clamp(25px,5vw,42px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#ffffff08,transparent 42%),var(--panel);box-shadow:0 30px 100px #0008}
+.kicker{font-size:10px;letter-spacing:.2em;font-weight:850;color:#ff887d}.pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted);font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#e8ad52;box-shadow:0 0 14px currentColor}h1{margin:18px 0 9px;font-size:clamp(29px,5vw,43px);line-height:1.12;letter-spacing:-.045em}p{margin:0;color:var(--muted)}.progress-head{display:flex;justify-content:space-between;gap:12px;margin:30px 0 11px;font-size:12px}.progress-head strong{font-variant-numeric:tabular-nums}.track{height:8px;border-radius:99px;background:#292e38;overflow:hidden}.fill{height:100%;width:4%;border-radius:99px;background:linear-gradient(90deg,#b93b35,#ff897e);transition:width .45s ease}.message{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:#0c0f15;color:#c1c7d1;font-size:13px}.links{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}.links a{padding:10px 14px;border-radius:10px;background:#252b36;color:var(--ink);font-size:12px;font-weight:750;text-decoration:none}.links a.primary{background:var(--accent)}footer{margin-top:20px;color:#727b8a;font-size:11px;text-align:center}
+@media(max-width:520px){body{padding:15px}.card{border-radius:18px}}
+</style>
+</head>
+<body><main>
+<header><img src="/__phoenix-maintenance-logo" alt=""><div><strong id="brand">PHOENIX RP</strong><span>Official service update</span></div></header>
+<section class="card">
+<div class="kicker">A BETTER EXPERIENCE IS ON ITS WAY</div>
+<div class="pill"><i class="dot" id="dot"></i><span id="state">Preparing update</span></div>
+<h1 id="headline">We'll be back shortly.</h1>
+<p id="intro">We're carefully updating the city. This page will remain available while the service is being prepared.</p>
+<div class="progress-head"><span id="stage">Preparing deployment</span><strong id="percent">—</strong></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div class="message" id="message">Your progress is safe. Please keep this page open or check back in a moment.</div>
+<div class="links"><a class="primary" href="/deployment-status/">Live update progress</a><a href="https://discord.gg/rapZCCQBv" target="_blank" rel="noreferrer">Join Discord</a></div>
+</section><footer>Thank you for your patience. Phoenix RP will return automatically.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function refresh(){try{const r=await fetch("/deployment-status/status.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const d=await r.json();const state=d.state||"running";const progress=Number(d.progress)||0;const done=state==="success";$("state").textContent=done?"Update complete":state==="failed"?"Update needs attention":state==="blocked"?"Update paused": "Update in progress";$("dot").style.background=done?"#55c99a":state==="failed"||state==="blocked"?"#e45c4e":"#e8ad52";$("headline").textContent=done?"The city is ready.":state==="failed"?"We're restoring the service.":"We'll be back shortly."; $("intro").textContent=done?"The update is complete. You can return to Phoenix RP.":"We're carefully updating the city. This page will remain available while the service is being prepared.";$("stage").textContent=(d.stage||"preparing").replace(/-/g," ");$("percent").textContent=progress+"%";$("fill").style.width=progress+"%";$("message").textContent=d.message||"Your progress is safe. Please keep this page open or check back in a moment.";if(done){$("fill").style.background="#55c99a";$("dot").style.background="#55c99a";setTimeout(()=>location.reload(),5000)}}catch{}}
+refresh();setInterval(refresh,2000);
+</script>
+</body></html>
