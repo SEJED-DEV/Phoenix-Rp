@@ -185,12 +185,16 @@ main() {
   build_app
   start_app_systemd
   health_check
+  if [[ -f "$APP_DIR/scripts/install-auto-update.sh" ]] && need_cmd systemctl; then
+    echo "==> Enabling automatic GitHub main-branch deployments..."
+    $SUDO bash "$APP_DIR/scripts/install-auto-update.sh"
+  fi
   echo ""
   echo "==> Done."
   echo "App should be running on: http://<server-ip>:$APP_PORT"
   echo "Logs: journalctl -u phoenix-rp.service -f"
   echo "Tunnel: add ingress -> http://127.0.0.1:$APP_PORT, then restart cloudflared."
-  echo "Update later: cd $APP_DIR && git pull && npm install --legacy-peer-deps && npm run build && systemctl restart phoenix-rp.service"
+  echo "Automatic updates: enabled by phoenix-rp-auto-update.timer (checks GitHub main approximately every two minutes)."
 }
 
 main "$@"
