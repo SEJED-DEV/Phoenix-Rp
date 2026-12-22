@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { getSiteConfig } from "@/lib/site";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteConfig();
@@ -17,7 +15,6 @@ export default async function TermsPage() {
   const site = await getSiteConfig();
   return (
     <>
-      <SiteHeader />
       <main className="doc-page">
         <div className="container doc-narrow">
           <div className="doc-hero">
@@ -119,7 +116,6 @@ export default async function TermsPage() {
           </div>
         </div>
       </main>
-      <SiteFooter />
     </>
   );
 }
