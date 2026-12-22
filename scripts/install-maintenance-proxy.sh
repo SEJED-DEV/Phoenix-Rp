@@ -7,6 +7,8 @@ if [[ -z "$NODE_BIN" ]]; then
   echo "Node.js is required for the Phoenix maintenance proxy."
   exit 1
 fi
+install -d -m 755 /var/lib/phoenix-rp-updater
+
 for file in "$APP_DIR/scripts/maintenance-proxy.mjs" "$APP_DIR/scripts/maintenance-screen.html"; do
   [[ -f "$file" ]] || { echo "Missing required file: $file"; exit 2; }
 done
