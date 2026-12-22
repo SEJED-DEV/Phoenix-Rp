@@ -81,8 +81,8 @@ export async function syncDiscordMemberRoleAssignments(db: Db, members: DiscordG
   if (!members.length) return;
   const ids = members.map((member) => member.id);
   const [mappingsResult, existingResult] = await Promise.all([
-    runRoleSyncStage("role_mapping_read", () => db.from("staff_roles").select("id,discord_role_id").not("discord_role_id", "is", null)),
-    runRoleSyncStage("role_assignments_read", () => db.from("staff_user_roles").select("discord_id,role_id").eq("assignment_source", "discord").in("discord_id", ids)),
+    runRoleSyncStage("role_mapping_read", async () => await db.from("staff_roles").select("id,discord_role_id").not("discord_role_id", "is", null)),
+    runRoleSyncStage("role_assignments_read", async () => await db.from("staff_user_roles").select("discord_id,role_id").eq("assignment_source", "discord").in("discord_id", ids)),
   ]);
   const { data: mappingsData, error: mappingsError } = mappingsResult;
   const { data: existingData, error: existingError } = existingResult;
@@ -108,15 +108,15 @@ export async function syncDiscordMemberRoleAssignments(db: Db, members: DiscordG
   for (let index = 0; index < stale.length; index += 40) {
     const batch = stale.slice(index, index + 40);
     const filter = batch.map((row) => `and(discord_id.eq.${row.discord_id},role_id.eq.${row.role_id})`).join(",");
-    const { error } = await runRoleSyncStage("role_assignments_delete", () =>
-      db.from("staff_user_roles").delete().eq("assignment_source", "discord").or(filter));
+    const { error } = await runRoleSyncStage("role_assignments_delete", async () =>
+      await db.from("staff_user_roles").delete().eq("assignment_source", "discord").or(filter));
     if (error) throw new Error(`role_assignments_delete: ${error.message}`);
   }
 
   const uniqueAdditions = [...new Map(additions.map((row) => [`${row.discord_id}:${row.role_id}`, row])).values()];
   for (let index = 0; index < uniqueAdditions.length; index += 500) {
-    const { error } = await runRoleSyncStage("role_assignments_upsert", () =>
-      db.from("staff_user_roles").upsert(uniqueAdditions.slice(index, index + 500), {
+    const { error } = await runRoleSyncStage("role_assignments_upsert", async () =>
+      await db.from("staff_user_roles").upsert(uniqueAdditions.slice(index, index + 500), {
         onConflict: "discord_id,role_id", ignoreDuplicates: true,
       }));
     if (error) throw new Error(`role_assignments_upsert: ${error.message}`);
