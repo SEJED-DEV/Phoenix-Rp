@@ -91,7 +91,7 @@ The form checks the roles on the Discord account you used to sign in. If you bel
 
 ### After submission
 
-The system prevents more than one pending submission per form. Wait for the staff team to review an existing pending application before trying again.
+The system prevents more than one active submission per form. An application that is pending or on hold remains active; wait for staff to complete the review before submitting again.
 
 Staff can review answers and apply rubric scores. Approval requires at least **70/100**; applications below that threshold cannot be approved. Applicants cannot review or decide their own submissions. If the applicant is a staff member, approval is restricted to reviewers who hold every staff permission. A reviewer may place an application on hold while arranging a conversation. Applicants receive website notifications when an application is submitted and when staff record a decision; staff may optionally send a separate Discord direct message. Approval does not automatically assign a Discord role or guarantee an in-game position.
 
