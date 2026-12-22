@@ -5,18 +5,8 @@ import { SiteConfigProvider } from "@/components/SiteConfigProvider";
 import { DEFAULT_SITE_CONFIG } from "@/lib/site-config";
 
 vi.mock("next/link", () => ({
-  default: ({
-    href,
-    children,
-    ...rest
-  }: {
-    href: string;
-    children: React.ReactNode;
-    [key: string]: unknown;
-  }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; [key: string]: unknown }) => (
+    <a href={href} {...rest}>{children}</a>
   ),
 }));
 
@@ -49,10 +39,7 @@ describe("ContextMenu", () => {
 
     const menu = await screen.findByRole("menu", { name: /quick menu/i });
     expect(menu).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /join discord/i })).toHaveAttribute(
-      "href",
-      DEFAULT_SITE_CONFIG.discordUrl
-    );
+    expect(screen.getByRole("menuitem", { name: "Join" })).toHaveAttribute("href", "/#join");
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu", { name: /quick menu/i })).not.toBeInTheDocument();
@@ -75,23 +62,12 @@ describe("ContextMenu", () => {
     fireEvent.contextMenu(document, { clientX: 120, clientY: 140 });
     const menu = await screen.findByRole("menu", { name: /quick menu/i });
     expect(menu).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Server status" })).toHaveAttribute(
-      "href",
-      "/status"
-    );
-    expect(
-      screen.getByRole("menuitem", { name: "Copy the connect code" })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Server status" })).toHaveAttribute("href", "/status");
+    expect(screen.getByRole("menuitem", { name: "Copy the connect code" })).toBeInTheDocument();
   });
 
   it("keeps the native menu for text inputs", async () => {
-    render(
-      <>
-        <input aria-label="field" />
-        <ContextMenu />
-      </>
-    );
-
+    render(<><input aria-label="field" /><ContextMenu /></>);
     const notCancelled = fireEvent.contextMenu(screen.getByLabelText("field"));
     expect(notCancelled).toBe(true);
     expect(screen.queryByRole("menu", { name: /quick menu/i })).not.toBeInTheDocument();
@@ -100,7 +76,6 @@ describe("ContextMenu", () => {
   it("stays out of the way on touch devices", async () => {
     stubMatchMedia(false);
     render(<ContextMenu />);
-
     const notCancelled = fireEvent.contextMenu(document);
     expect(notCancelled).toBe(true);
     expect(screen.queryByRole("menu", { name: /quick menu/i })).not.toBeInTheDocument();
