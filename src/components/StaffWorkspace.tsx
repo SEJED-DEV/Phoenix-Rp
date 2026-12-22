@@ -23,7 +23,7 @@ type Props = {
 const groups: { label: string; hint: string; items: { href: string; label: string; icon: string; exact?: boolean; permission?: string }[] }[] = [
   { label: "Workspace", hint: "YOUR DESK", items: [
     { href: "/staff", label: "Overview", icon: "grid", exact: true },
-    { href: "/staff/logs", label: "Activity logs", icon: "activity" },
+    { href: "/staff/logs", label: "Logs", icon: "activity" },
     { href: "/staff/errors", label: "Errors & incidents", icon: "bug", permission: "errors" },
   ] },
   { label: "Management", hint: "COMMUNITY", items: [
