@@ -1,4 +1,3 @@
-import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   DEFAULT_SITE_CONFIG,
@@ -40,8 +39,6 @@ function parseUiLabels(value: unknown): SiteUiLabels {
 
 export async function getSiteConfig(): Promise<SiteConfig> {
   try {
-    // Site settings are request-time data; keep Supabase fetches out of prerender work.
-    await connection();
     const supabase = createAdminClient();
     if (!supabase) return DEFAULT_SITE_CONFIG;
     const { data, error } = await supabase
