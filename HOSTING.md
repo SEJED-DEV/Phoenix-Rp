@@ -303,7 +303,9 @@ The reference status-page helper is part of the production deployment setup, not
 | Incremental migrations | `supabase/migrations/` |
 | Host installer | `scripts/setup-host.sh` |
 | Production updater | `scripts/update-production.sh` |
-| Automatic release checker | `scripts/auto-update-production.sh` |\n| Automatic update timer installer | `scripts/install-auto-update.sh` |\n| Automatic update timer | `phoenix-rp-auto-update.timer` |
+| Automatic release checker | `scripts/auto-update-production.sh` |
+| Automatic update timer installer | `scripts/install-auto-update.sh` |
+| Automatic update timer | `phoenix-rp-auto-update.timer` |
 | Check service | `systemctl status phoenix-rp.service` |
 | View service logs | `journalctl -u phoenix-rp.service -f` |
 
