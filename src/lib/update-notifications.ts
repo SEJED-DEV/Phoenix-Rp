@@ -1,8 +1,14 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { readFile } from "node:fs/promises";
 import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/;
+const run = promisify(execFile);
+let lastSyncAt = 0;
+let syncInFlight: Promise<void> | null = null;
 const inFlight = new Map<string, Promise<void>>();
 
 async function publish(kind: string, title: string, body: string, link: string, audience: "staff" | "everyone") {
@@ -69,4 +75,54 @@ export function notifyEveryoneReleaseDeployed(sha: string) {
     "/",
     "everyone",
   ));
+}
+
+
+/**
+ * Called by the signed-in notification inbox. It checks GitHub read-only for a
+ * new main commit and checks the updater's final status. It never starts a deploy.
+ * The process-wide throttle prevents every visitor request from fetching GitHub.
+ */
+export function syncUpdateNotifications() {
+  if (syncInFlight) return syncInFlight;
+  if (Date.now() - lastSyncAt < 30000) return Promise.resolve();
+
+  syncInFlight = (async () => {
+    lastSyncAt = Date.now();
+    try {
+      const cwd = process.cwd();
+      await run("git", ["fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main"], {
+        cwd,
+        timeout: 15000,
+        maxBuffer: 1024 * 1024,
+      });
+      const [{ stdout: remoteShaRaw }, { stdout: behindRaw }] = await Promise.all([
+        run("git", ["rev-parse", "origin/main"], { cwd, timeout: 10000 }),
+        run("git", ["rev-list", "--count", "HEAD..origin/main"], { cwd, timeout: 10000 }),
+      ]);
+      const remoteSha = remoteShaRaw.trim();
+      const behind = Number(behindRaw.trim());
+      if (behind > 0 && SHA_PATTERN.test(remoteSha)) {
+        await notifyStaffReleaseAvailable(remoteSha, behind);
+      }
+    } catch {
+      // Notification discovery is best-effort and must never affect site access.
+    }
+
+    try {
+      const status = JSON.parse(await readFile("/var/lib/phoenix-rp-updater/status.json", "utf8"));
+      if (status?.state === "success") {
+        const { stdout } = await run("git", ["rev-parse", "HEAD"], {
+          cwd: process.cwd(),
+          timeout: 10000,
+        });
+        await notifyEveryoneReleaseDeployed(stdout.trim());
+      }
+    } catch {
+      // The updater may not be installed in local development; ignore missing state.
+    }
+  })().finally(() => {
+    syncInFlight = null;
+  });
+  return syncInFlight;
 }
