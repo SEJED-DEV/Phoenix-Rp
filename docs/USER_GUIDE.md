@@ -38,6 +38,12 @@ Your choice is saved automatically. It is also stored on the server side (by a r
 - `/terms` — terms of service.
 - `/changelog` — what changed on the site.
 
+## Staff panel (owners/staff)
+
+- Staff can open `/staff` to see server stats and activity logs.
+- The owner can open the gear in the staff panel to manage site settings, roles, and Discord connection status.
+- In Roles, the owner can use the up/down buttons to change role order. The Owner role always stays first. Changes save right away.
+
 ## Need help
 
 Use the Discord link in the header, footer, or Login menu. The address is managed in site settings.

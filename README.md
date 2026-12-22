@@ -194,7 +194,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Please keep `README.md`, `CHANGELOG.md
 - Discord login routes: `/api/auth/login`, `/api/auth/callback`, `/api/auth/logout`, `/api/auth/me`
 - Staff Control Center: `/staff` (requires `panel.access`; non-staff/non-logged-in users get 404)
 - Owner settings: `/staff/settings` (owner-only gear on `/staff`; manages DB roles/permissions)
-- Roles API/UI: `/api/staff/roles` + `/staff/settings` (Owner locked, User default/non-deletable, at least one admin role required)
+- Roles API/UI: `/api/staff/roles` + `/staff/settings` (Owner locked/first, User default/non-deletable, owner-only reorder via up/down controls + `POST /api/staff/roles/reorder`, at least one admin-capable role required)
 - Activity logs: `/staff/logs` (search/filter/sort/export audit logs)
 - Profile: `/profile` (push notification device settings; not shown inside staff panel)
 - Notifications: header bell + `/api/notifications*`

@@ -338,6 +338,12 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           A DB trigger updates <code className="docs-code">site_settings.updated_at</code> on writes.
         </p>
         <p className="docs-text">
+          Staff roles are stored in <code className="docs-code">staff_roles</code> with a persisted <code className="docs-code">sort_order</code>.
+          The backfill migration seeds it from live Discord guild positions (descending), with Owner first and built-in Admin/User last.
+          New/imported roles append after the current max. Owners reorder with <code className="docs-code">POST /api/staff/roles/reorder</code>
+          (full <code className="docs-code">{"{ orderedIds: string[] }"}</code> permutation; rejects invalid, Owner-not-first, or admin-capability-breaking orders).
+        </p>
+        <p className="docs-text">
           The app also stores a local <code className="docs-code">visitorId</code> (localStorage + cookie mirror) and sends it
           with theme API requests. The server resolves identity from cookie/header/query/body and
           upserts the preference. RLS policies in the schema allow anon read/write for this
@@ -391,7 +397,8 @@ src/components/ContextMenu.tsx     # Configurable right-click quick menu
 src/components/SiteChrome.tsx      # Maintenance gate for public site
 src/components/SiteCustomiseManager.tsx # Owner settings form
 src/components/DiscordSettingsManager.tsx # Owner Discord status panel
-src/components/RolesManager.tsx    # Owner role editor + Discord import
+src/components/RolesManager.tsx    # Owner role editor + Discord import + reorder
+src/app/api/staff/roles/reorder/route.ts # Owner-only role reorder API
 src/components/Reveal.tsx          # Scroll reveal observer
 src/components/SiteFooter.tsx      # Footer
 src/proxy.ts                      # Session refresh + staff 404 guard

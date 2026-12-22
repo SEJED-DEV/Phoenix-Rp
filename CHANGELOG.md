@@ -7,6 +7,7 @@
 - Added an idempotent `service_role` grants migration for site settings, staff roles, profiles, notifications, push subscriptions, and audit logs. Existing Supabase projects need it for owner settings saves and audit writes.
 - Polished the staff settings hub and clarified Site Customise save and Discord role import error messages.
 - Fixed Site Customise saves: each section PATCH updates only its own `site_settings` columns, returns normalization warnings/values, rejects invalid bodies/current-row read failures safely, refreshes server-rendered site chrome after save, and touches `site_settings.updated_at` via migration trigger.
+- Added persistent staff role ordering (`staff_roles.sort_order`) seeded from live Discord guild positions (Owner first, Admin/User last), owner-only up/down reorder controls, and append-to-end ordering for new/imported roles.
 
 ## 2026-12-20
 
