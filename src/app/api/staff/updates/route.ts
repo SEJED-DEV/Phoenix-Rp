@@ -85,8 +85,27 @@ export async function GET(request: Request) {
 export async function POST(request:Request) {
   const session=await auth(true);
   if(!session)return NextResponse.json({error:"not_found"},{status:404});
-  const origin=request.headers.get("origin");
-  if(origin){try{if(new URL(origin).host!==new URL(request.url).host)return NextResponse.json({error:"origin_mismatch"},{status:403});}catch{return NextResponse.json({error:"invalid_origin"},{status:403});}}
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      // Behind Cloudflare/reverse proxies, request.url may contain the internal
+      // upstream host. Compare Origin with the externally forwarded Host first.
+      const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
+      const hostHeader = request.headers.get("host")?.split(",")[0].trim();
+      const requestHost = new URL(request.url).host;
+      const allowedHosts = new Set(
+        [forwardedHost, hostHeader, requestHost]
+          .filter((value): value is string => Boolean(value))
+          .map((value) => value.toLowerCase())
+      );
+      if (!allowedHosts.has(originHost)) {
+        return NextResponse.json({ error: "origin_mismatch" }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: "invalid_origin" }, { status: 403 });
+    }
+  }
   cache = null;
   const status=await inspect(true);
   if(!status.available)return NextResponse.json({error:status.error||"updater_unavailable"},{status:503});
