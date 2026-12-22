@@ -8,6 +8,9 @@ export function getSessionSecret() {
   if (!secret && process.env.NODE_ENV === "production") {
     throw new Error("SESSION_SECRET must be configured in production.");
   }
+  if (secret && process.env.NODE_ENV === "production" && secret.length < 32) {
+    throw new Error("SESSION_SECRET must contain at least 32 characters in production.");
+  }
   return secret || "phoenix-local-development-secret-only";
 }
 
