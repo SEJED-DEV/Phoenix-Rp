@@ -329,3 +329,37 @@
 }
 @media(max-width:420px){.phoenix-command .pc-crumb{gap:7px;padding:8px;font-size:7px}.phoenix-command .ops-overview-metrics{gap:8px}.phoenix-command .ops-overview-stat{padding:13px;min-height:120px}}
 @media(prefers-reduced-motion:reduce){.phoenix-command *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Phoenix RP staff workspace — consistent page-edge breathing room.
+   Keep every staff route inset from the workspace frame, including pages
+   whose content starts with a heading rather than a panel. */
+.phoenix-command .pc-content {
+  padding: clamp(30px, 3.4vw, 48px) clamp(24px, 3.2vw, 44px) 46px;
+}
+
+.phoenix-command .pc-content > main,
+.phoenix-command .pc-content > main > .container {
+  width: 100%;
+  max-width: 1500px;
+  min-width: 0;
+}
+
+.phoenix-command .pc-content > main > .container {
+  padding-inline: clamp(4px, 0.8vw, 12px);
+}
+
+@media (max-width: 900px) {
+  .phoenix-command .pc-content {
+    padding: 25px 20px 36px;
+  }
+  .phoenix-command .pc-content > main > .container {
+    padding-inline: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .phoenix-command .pc-content {
+    padding: 19px 14px 30px;
+  }
+}
