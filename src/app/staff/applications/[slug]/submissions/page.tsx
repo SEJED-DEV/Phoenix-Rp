@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
-import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, LOCKED_OWNER_DISCORD_ID, PERMISSIONS } from "@/lib/staff/constants";
 import { getUserAccess } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFormBySlug, listSubmissions } from "@/lib/applications-db";
