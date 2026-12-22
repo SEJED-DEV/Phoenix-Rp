@@ -11,7 +11,7 @@ export type StaffRoleRow = {
   description: string;
   locked: boolean;
   is_system: boolean;
-  is_active: boolean;
+  is_active?: boolean;
   sort_order: number;
   permissions: string[];
 };
