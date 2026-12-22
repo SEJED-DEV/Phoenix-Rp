@@ -102,6 +102,12 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
     return NextResponse.json({ error: "must_keep_one_admin_role" }, { status: 400 });
   }
 
+  if (role.discord_role_id) {
+    const { error: exclusionError } = await db.from("discord_role_sync_exclusions").upsert({
+      discord_role_id: role.discord_role_id, role_name: role.name, excluded_by: auth.session.userId,
+    }, { onConflict: "discord_role_id" });
+    if (exclusionError) return NextResponse.json({ error: exclusionError.message }, { status: 400 });
+  }
   await db.from("staff_user_roles").delete().eq("role_id", id);
   await db.from("staff_role_permissions").delete().eq("role_id", id);
   const { error } = await db.from("staff_roles").delete().eq("id", id);

@@ -91,8 +91,12 @@ export async function upsertProfile(input: { discordId: string; username: string
   }
   // ensure at least User role
   const { data: existing } = await db.from("staff_user_roles").select("role_id").eq("discord_id", input.discordId);
-  if ((!existing || existing.length === 0) && userRoleId) {
-    await db.from("staff_user_roles").insert({ discord_id: input.discordId, role_id: userRoleId, assignment_source: "manual" });
+  const hasDefaultRole = (existing ?? []).some((row) => (row as { role_id: string }).role_id === userRoleId);
+  if (userRoleId && !hasDefaultRole) {
+    await db.from("staff_user_roles").upsert(
+      { discord_id: input.discordId, role_id: userRoleId, assignment_source: "manual" },
+      { onConflict: "discord_id,role_id", ignoreDuplicates: true },
+    );
   }
 
   // Imported Discord roles are synchronized on login; manual assignments remain separate.

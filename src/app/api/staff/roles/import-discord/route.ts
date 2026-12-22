@@ -5,6 +5,7 @@ import { fetchDiscordRoles, mapDiscordRoles } from "@/lib/discord-roles";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS, isProtectedRoleName } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { importAllDiscordRoles } from "@/lib/discord-role-sync";
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -17,6 +18,19 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  if (body.all === true) {
+    try {
+      const result = await importAllDiscordRoles(db, undefined, true);
+      await logEvent({
+        discordId: session.userId, username: session.username,
+        action: "staff.role.import-discord-all", details: result,
+        page: "/staff/settings/roles", userAgent: request.headers.get("user-agent") || "",
+      });
+      return NextResponse.json({ ok: true, ...result });
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "discord_role_import_failed" }, { status: 502 });
+    }
+  }
   const rawIds = [body.roleIds, body.ids, body.selectedIds].find(Array.isArray);
   const requestedIds = Array.isArray(rawIds)
     ? rawIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
@@ -32,6 +46,10 @@ export async function POST(request: Request) {
     }
     const selected = new Set(requestedIds);
     roles = discord.roles.filter((role) => selected.has(role.id) && !isProtectedRoleName(role.name));
+    if (roles.length) {
+      const { error } = await db.from("discord_role_sync_exclusions").delete().in("discord_role_id", roles.map((role) => role.id));
+      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     if (!roles.length) {
       return NextResponse.json(
         { error: "selected_roles_not_found", requested: requestedIds.length, available: discord.roles.length },

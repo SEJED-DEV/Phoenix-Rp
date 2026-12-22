@@ -75,6 +75,7 @@ bash "$APP_DIR/scripts/migrate-production.sh"
 export PHOENIX_MIGRATIONS_ALREADY_RUN=1
 write_state "running" "building" 66 "Database is ready. Building the Phoenix RP production application."
 npm run build
+bash "$APP_DIR/scripts/install-discord-role-sync-timer.sh" prepare
 write_state "running" "restarting" 82 "Build complete. Restarting the Phoenix RP service."
 systemctl restart "$SERVICE"
 write_state "running" "health" 92 "Waiting for Phoenix RP to pass its production health check."
@@ -85,5 +86,6 @@ for _ in $(seq 1 25); do
   sleep 2
 done
 [[ "$healthy" == "1" ]] || false
+bash "$APP_DIR/scripts/install-discord-role-sync-timer.sh" enable
 trap - ERR
 write_state "success" "complete" 100 "Phoenix RP was updated, built, restarted, and passed its local health check."

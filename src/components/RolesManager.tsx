@@ -20,14 +20,18 @@ export type RoleRow = {
   permissions: string[];
 };
 
+type SyncState = { last_completed_at?: string | null; last_error?: string | null; locked_until?: string | null } | null;
+
 const emptyDraft = { name: "", color: "#8aa0b8", icon: "user", description: "", permissions: ["panel.access"] as string[] };
 
 export function RolesManager({
   initialRoles,
   discordRoles = [],
+  initialSyncState = null,
 }: {
   initialRoles: RoleRow[];
   discordRoles?: DiscordRole[];
+  initialSyncState?: SyncState;
 }) {
   const [roles, setRoles] = useState<RoleRow[]>(initialRoles);
   const [selectedId, setSelectedId] = useState<string>(initialRoles[0]?.id || "");
@@ -44,6 +48,9 @@ export function RolesManager({
   const [discordMembersRoleId, setDiscordMembersRoleId] = useState<string | null>(null);
   const [discordMembersBusy, setDiscordMembersBusy] = useState(false);
   const [discordMembersError, setDiscordMembersError] = useState<string | null>(null);
+  const [syncState, setSyncState] = useState<SyncState>(initialSyncState);
+  const [syncingAll, setSyncingAll] = useState(false);
+  const [importingAll, setImportingAll] = useState(false);
   const selected = useMemo(() => roles.find((r) => r.id === selectedId) ?? null, [roles, selectedId]);
 
   function pick(role: RoleRow) {
@@ -135,6 +142,46 @@ export function RolesManager({
     }
   }
 
+
+  async function importAllDiscordRoles() {
+    setImportingAll(true);
+    setMsg(null);
+    try {
+      const response = await fetch("/api/staff/roles/import-discord", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Could not import Discord roles.");
+      await refresh();
+      setMsg(`Discord roles imported: ${data.imported ?? 0} new, ${data.linked ?? 0} linked, ${data.skipped ?? 0} already connected.`);
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Could not import Discord roles.");
+    } finally {
+      setImportingAll(false);
+    }
+  }
+
+  async function syncAllDiscordMembers() {
+    setSyncingAll(true);
+    setMsg(null);
+    try {
+      const response = await fetch("/api/staff/roles/sync", { method: "POST" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 409) throw new Error("A global Discord sync is already running. Everyone shares the same scan queue.");
+        throw new Error(data.error || "Discord role sync failed.");
+      }
+      const stateResponse = await fetch("/api/staff/roles/sync", { cache: "no-store" });
+      const stateData = await stateResponse.json().catch(() => ({}));
+      setSyncState(stateData.state || null);
+      await refresh();
+      setMsg(`Discord sync complete: ${Number(data.count || 0).toLocaleString()} members checked; ${data.imported?.imported ?? 0} roles created and ${data.imported?.linked ?? 0} existing roles linked.`);
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : "Discord role sync failed.");
+    } finally {
+      setSyncingAll(false);
+    }
+  }
 
   async function viewDiscordMembers() {
     if (!selected) return;
@@ -247,11 +294,25 @@ export function RolesManager({
       <section className="card cc-panel roles-panel roles-list-panel">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <div>
+            <p className="section-kicker">GLOBAL DISCORD SYNC</p>
+            <h2 className="card-title" style={{ marginTop: 8 }}>Automatic role synchronisation</h2>
+            <p className="panel-muted" style={{ marginTop: 6 }}>All server members are checked once every 24 hours. Manual requests use the same global lock, so simultaneous scans from different staff members cannot overlap.</p>
+            <p className="panel-muted" style={{ marginTop: 6 }}>Last completed: {syncState?.last_completed_at ? syncState.last_completed_at.replace("T", " ").slice(0, 16) + " UTC" : "Not yet synchronised"}{syncState?.last_error ? ` · Last error: ${syncState.last_error}` : ""}</p>
+          </div>
+          <button type="button" className="btn btn-primary btn-small" onClick={() => void syncAllDiscordMembers()} disabled={syncingAll}>
+            {syncingAll ? "Synchronising server…" : "Sync all members now"}
+          </button>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 18 }}>
+          <div>
             <p className="section-kicker">DIRECTORY</p>
             <h2 className="card-title" style={{ marginTop: 8 }}>All roles</h2>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button type="button" className="btn btn-ghost btn-small" onClick={() => { setSelectedId(""); setDraft({ ...emptyDraft }); setMsg(null); }}>New role</button>
+            <button type="button" className="btn btn-secondary btn-small" onClick={() => void importAllDiscordRoles()} disabled={importingAll || !discordRoles.length}>
+              {importingAll ? "Importing all…" : "Import all Discord roles"}
+            </button>
             <button
               type="button"
               className="btn btn-ghost btn-small"
@@ -259,7 +320,7 @@ export function RolesManager({
               disabled={!discordRoles.length}
               aria-expanded={importOpen}
             >
-              Bring Discord roles
+              Select specific roles
             </button>
           </div>
         </div>

@@ -49,6 +49,7 @@ bash "$APP_DIR/scripts/migrate-production.sh"
 export PHOENIX_MIGRATIONS_ALREADY_RUN=1
 write_state "running" "building" 65 "Building the Phoenix RP production application."
 npm run build
+bash "$APP_DIR/scripts/install-discord-role-sync-timer.sh" prepare
 write_state "running" "restarting" 82 "Restarting the Phoenix RP application."
 systemctl restart "$SERVICE"
 write_state "running" "health" 92 "Checking the restarted Phoenix RP application."
@@ -59,6 +60,7 @@ for _ in $(seq 1 30); do
   sleep 2
 done
 [[ "$healthy" == "1" ]]
+bash "$APP_DIR/scripts/install-discord-role-sync-timer.sh" enable
 # Refresh the maintenance logo from the newly built app's dynamic uploaded-logo route.
 if curl -fsS --max-time 5 "http://127.0.0.1:$PORT/icon" -o "$STATE_DIR/site-logo"; then
   curl -fsSI --max-time 5 "http://127.0.0.1:$PORT/icon" | grep -i '^content-type:' | tail -n 1 | sed -E 's/^[^:]+:[[:space:]]*//; s/\r$//' > "$STATE_DIR/site-logo.type"

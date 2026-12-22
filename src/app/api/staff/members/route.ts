@@ -6,7 +6,7 @@ import { PERMISSIONS, LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
 import { listStaffRoles } from "@/lib/staff/roles";
 import { logEvent } from "@/lib/audit";
 import { fetchDiscordGuildMembersPage } from "@/lib/discord-roles";
-import { saveDiscordMemberSnapshots } from "@/lib/member-directory";
+import { acquireGlobalDiscordRoleSync, finalizeDiscordMemberDirectoryScan, importAllDiscordRoles, releaseGlobalDiscordRoleSync, renewGlobalDiscordRoleSync, syncDiscordMemberPage } from "@/lib/discord-role-sync";
 
 type DirectoryRow = {
   discord_id: string; username: string; display_name: string; avatar: string;
@@ -106,10 +106,30 @@ export async function POST(request: Request) {
   if (!/^[0-9a-f-]{36}$/i.test(scanId)) return NextResponse.json({ error: "invalid_scan_id" }, { status: 400 });
 
   if (action === "scan_start") {
-    const { error } = await db.from("discord_member_scans").insert({
-      id: scanId, started_by: auth.session.userId, status: "running",
-    });
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    let lease: Awaited<ReturnType<typeof acquireGlobalDiscordRoleSync>>;
+    try {
+      lease = await acquireGlobalDiscordRoleSync(db, scanId, auth.session.userId, true);
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "sync_lock_failed" }, { status: 500 });
+    }
+    if (!lease.acquired) {
+      return NextResponse.json({
+        error: "discord_sync_busy", reason: lease.reason,
+        lastCompletedAt: lease.last_completed_at, lockedUntil: lease.locked_until,
+      }, { status: 409 });
+    }
+    try {
+      if (isOwner(auth.session.userId) && auth.access.permissions.includes(PERMISSIONS.ROLES_MANAGE)) {
+        await importAllDiscordRoles(db);
+      }
+      const { error } = await db.from("discord_member_scans").insert({
+        id: scanId, started_by: auth.session.userId, status: "running", lock_token: scanId,
+      });
+      if (error) throw new Error(error.message);
+    } catch (error) {
+      await releaseGlobalDiscordRoleSync(db, scanId, false, error instanceof Error ? error.message : "scan_start_failed");
+      return NextResponse.json({ error: error instanceof Error ? error.message : "scan_start_failed" }, { status: 500 });
+    }
     return NextResponse.json({ ok: true });
   }
 
@@ -119,6 +139,8 @@ export async function POST(request: Request) {
   if (!scan) return NextResponse.json({ error: "scan_not_found" }, { status: 404 });
 
   if (action === "scan_page") {
+    try { await renewGlobalDiscordRoleSync(db, scanId); }
+    catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "sync_lock_expired" }, { status: 409 }); }
     const after = typeof body?.after === "string" && body.after ? body.after : null;
     if (after && !/^\d{15,22}$/.test(after)) return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
     const page = await fetchDiscordGuildMembersPage(after);
@@ -131,7 +153,7 @@ export async function POST(request: Request) {
       });
     }
     try {
-      await saveDiscordMemberSnapshots(db, page.members, scanId);
+      await syncDiscordMemberPage(db, page.members, scanId);
     } catch (error) {
       return NextResponse.json({ error: error instanceof Error ? error.message : "member_snapshot_failed" }, { status: 500 });
     }
@@ -139,16 +161,24 @@ export async function POST(request: Request) {
   }
 
   if (action === "scan_complete") {
-    const { error } = await db.from("discord_member_directory").update({ is_in_guild: false }).neq("last_scan_id", scanId);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    try { await finalizeDiscordMemberDirectoryScan(db, scanId); }
+    catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "directory_finalize_failed" }, { status: 500 }); }
     const { error: finishError } = await db.from("discord_member_scans")
       .update({ status: "completed", completed_at: new Date().toISOString() })
       .eq("id", scanId).eq("started_by", auth.session.userId).eq("status", "running");
     if (finishError) return NextResponse.json({ error: finishError.message }, { status: 500 });
+    await releaseGlobalDiscordRoleSync(db, scanId, true);
     await logEvent({
       discordId: auth.session.userId, username: auth.session.username, action: "staff.members.directory.scan",
       details: { scanId }, page: "/staff/members", userAgent: request.headers.get("user-agent") || "",
     });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "scan_abort") {
+    await db.from("discord_member_scans").update({ status: "failed", completed_at: new Date().toISOString() })
+      .eq("id", scanId).eq("started_by", auth.session.userId).eq("status", "running");
+    await releaseGlobalDiscordRoleSync(db, scanId, false, "The administrator stopped or interrupted the scan.");
     return NextResponse.json({ ok: true });
   }
   return NextResponse.json({ error: "invalid_action" }, { status: 400 });

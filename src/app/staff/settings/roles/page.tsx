@@ -17,9 +17,11 @@ export default async function StaffRolesSettingsPage() {
   if (!session || !canManage || !isOwner(session.userId)) notFound();
 
   const db = createAdminClient();
-  const [discordStatus, discordRolesResult] = await Promise.all([
+  const [discordStatus, discordRolesResult, syncStateResult] = await Promise.all([
     fetchDiscordStatus(),
     fetchDiscordRoles(),
+    db ? db.from("discord_role_sync_state").select("last_started_at,last_completed_at,last_requested_by,last_error,locked_until").eq("id", 1).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
   const roles = withDefaultRoles(db ? await listStaffRoles(db) : []);
 
@@ -34,7 +36,7 @@ export default async function StaffRolesSettingsPage() {
                   Staff Control Center / Settings
                 </Link>
               </p>
-              <h1 className="page-title">Roles & <span className="text-accent">Discord</span></h1>
+              <h1 className="page-title">Manage Site Roles <span className="text-accent">&amp; Discord</span></h1>
               <p className="page-lead">Control role identity, access permissions, active status, and Discord role imports. Disabled roles keep their assignments but stop granting permissions.</p>
             </div>
           </section>
@@ -47,7 +49,7 @@ export default async function StaffRolesSettingsPage() {
             </section>
           ) : null}
 
-          <RolesManager initialRoles={roles} discordRoles={discordRolesResult.roles} />
+          <RolesManager initialRoles={roles} discordRoles={discordRolesResult.roles} initialSyncState={syncStateResult.data} />
         </div>
       </main>
     );

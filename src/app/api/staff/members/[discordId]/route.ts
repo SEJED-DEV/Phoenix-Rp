@@ -6,6 +6,7 @@ import { PERMISSIONS } from "@/lib/staff/constants";
 import { discordApiFetch, fetchDiscordRoles, type DiscordRole } from "@/lib/discord-roles";
 import { listStaffRoles } from "@/lib/staff/roles";
 import { saveDiscordMemberSnapshot } from "@/lib/member-directory";
+import { markDiscordMembersDeparted } from "@/lib/discord-role-sync";
 import { logEvent } from "@/lib/audit";
 
 type Params = { params: Promise<{ discordId: string }> };
@@ -53,7 +54,7 @@ export async function GET(_request: Request, context: Params) {
       );
       if (response.status === 404) {
         liveStatus = "left";
-        await db.from("discord_member_directory").update({ is_in_guild: false }).eq("discord_id", discordId);
+        await markDiscordMembersDeparted(db, [discordId]);
       } else if (response.ok) {
         const payload = await response.json() as {
           user?: { username?: string; global_name?: string | null; avatar?: string | null };
@@ -82,7 +83,7 @@ export async function GET(_request: Request, context: Params) {
   ]);
   const discordRoles: DiscordRole[] = rolesResult.ok ? rolesResult.roles : [];
   const roleById = new Map(discordRoles.map((role) => [role.id, role]));
-  const currentRoleIds = liveStatus === "online" ? liveRoleIds : ((stored.role_ids ?? []) as string[]);
+  const currentRoleIds = liveStatus === "online" ? liveRoleIds : liveStatus === "left" ? [] : ((stored.role_ids ?? []) as string[]);
   const currentRoles = currentRoleIds.map((id) => {
     const role = roleById.get(id);
     return { id, name: role?.name || id, color: role?.color || "#8aa0b8" };

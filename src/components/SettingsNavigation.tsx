@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const items = [
   { href: "/staff/settings", label: "Overview", exact: true },
   { href: "/staff/settings/site-customise", label: "Site customisation" },
-  { href: "/staff/settings/roles", label: "Roles & Discord" },
+  { href: "/staff/settings/roles", label: "Manage Site Roles" },
 ];
 
 export function SettingsNavigation() {

@@ -25,7 +25,8 @@ export const ALL_PERMISSIONS: PermissionKey[] = Object.values(PERMISSIONS);
 export const DEFAULT_ROLE_NAMES = ["Owner", "Admin", "User"] as const;
 
 export function isProtectedRoleName(name: string) {
-  return name === "Owner" || name === "User";
+  const normalized = name.trim().toLowerCase();
+  return normalized === "owner" || normalized === "user";
 }
 
 export const PERMISSION_LABELS: Record<PermissionKey, string> = {

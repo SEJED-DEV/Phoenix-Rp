@@ -102,6 +102,7 @@ export function MembersManager() {
     let after: string | null = null;
     let count = 0;
     let pages = 0;
+    let scanStarted = false;
     try {
       const started = await fetch("/api/staff/members", {
         method: "POST",
@@ -109,7 +110,8 @@ export function MembersManager() {
         body: JSON.stringify({ action: "scan_start", scanId }),
       });
       const startedData = await started.json().catch(() => ({}));
-      if (!started.ok) throw new Error(String(startedData.error || "Could not start directory sync."));
+      if (!started.ok) throw new Error(started.status === 409 ? "A Discord-wide scan is already running. Please wait for it to finish." : String(startedData.error || "Could not start directory sync."));
+      scanStarted = true;
       while (true) {
         let response: Response;
         let data: Record<string, unknown>;
@@ -154,6 +156,12 @@ export function MembersManager() {
       await loadDirectory(query);
       setMessage(`Directory updated: ${count.toLocaleString()} Discord members checked across ${pages.toLocaleString()} page(s). Role history was preserved.`);
     } catch (error) {
+      if (scanStarted) {
+        await fetch("/api/staff/members", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "scan_abort", scanId }),
+        }).catch(() => undefined);
+      }
       await loadDirectory(query);
       setMessage(error instanceof Error ? error.message : "The directory scan failed. Existing records were kept.");
     } finally {

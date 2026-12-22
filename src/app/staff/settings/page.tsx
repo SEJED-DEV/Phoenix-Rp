@@ -7,7 +7,7 @@ import { PERMISSIONS } from "@/lib/staff/constants";
 
 const SETTINGS = [
   { href: "/staff/settings/site-customise", title: "Site appearance & content", description: "Control the public navigation, landing page copy, quick menu, tour content and maintenance messaging.", badge: "Website", meta: "5 editable sections", icon: "✦", accent: "warm" },
-  { href: "/staff/settings/roles", title: "Roles & permissions", description: "Manage staff access, permission boundaries, role icons, colours and Discord role imports.", badge: "Access control", meta: "Role management", icon: "⬡", accent: "blue" },
+  { href: "/staff/settings/roles", title: "Manage Site Roles", description: "Manage Phoenix site roles, permission boundaries, role icons, colours and automatic Discord role synchronisation.", badge: "Access control", meta: "Role management", icon: "⬡", accent: "blue" },
 ] as const;
 
 export default async function StaffSettingsPage() {
