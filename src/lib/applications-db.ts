@@ -152,7 +152,7 @@ export async function insertSubmission(db: ApplicationDb, input: { formId: strin
   return mapSubmission(res.data as unknown as SubmissionRow);
 }
 
-export async function listSubmissions(db: ApplicationDb, formId: string, status?: "pending" | "approved" | "denied"): Promise<ApplicationSubmission[]> {
+export async function listSubmissions(db: ApplicationDb, formId: string, status?: "pending" | "approved" | "denied" | "on_hold"): Promise<ApplicationSubmission[]> {
   let q = db.from("application_submissions").select(SUB_SELECT).eq("form_id", formId).order("created_at", { ascending: false });
   if (status) q = q.eq("status", status);
   const res = await q;
@@ -180,7 +180,7 @@ export async function updateSubmissionReview(db: ApplicationDb, id: string, patc
   return mapSubmission(res.data as unknown as SubmissionRow);
 }
 
-export async function listFormCounts(db: ApplicationDb): Promise<Record<string, { pending: number; approved: number; denied: number }>> {
+export async function listFormCounts(db: ApplicationDb): Promise<Record<string, { pending: number; approved: number; denied: number; on_hold: number }>> {
   const res = await db.from("application_submissions").select("form_id,status");
   const out: Record<string, { pending: number; approved: number; denied: number; on_hold: number }> = {};
   if (res.error) return out;
