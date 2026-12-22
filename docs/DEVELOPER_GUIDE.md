@@ -230,3 +230,14 @@ Use APISIX in front of the app for WAF/rate-limit/IP rules/logging. Point upstre
 - Keep README, CHANGELOG, `/docs` site pages, privacy/terms, and these docs updated with behavior changes.
 - Creator: Sejed (https://sejed.dev).
 
+
+
+## Error monitoring and incident reports
+
+The global `ClientErrorMonitor` records uncaught browser errors, unhandled promise rejections, and same-origin API responses with HTTP 500 or higher. The root `global-error.tsx` boundary reports fatal root-render failures. Reports are sent best-effort to `POST /api/errors`; failures in the diagnostics endpoint must not replace or interrupt the original application error.
+
+Incidents are stored in Supabase `public.error_incidents` by migration `20261222000800_error_incident_logger.sql`. Repeated matching errors within a short window update an occurrence counter rather than creating a new row each time. The staff page and its APIs require every permission in `ALL_PERMISSIONS`; checking a display name or role label is not an authorization mechanism.
+
+The incident copy endpoint joins the incident with `audit_logs` from the 60 seconds immediately before its latest occurrence. It includes actor, action, route/page, timestamp, and sanitized details. Diagnostic text and metadata redact credential-like fields. Do not add request bodies, cookies, authorization headers, session tokens, or secrets to error metadata.
+
+For an existing Supabase installation, apply the new migration before relying on persistent incident storage. No new external service or background worker is required. The existing recommended production profile remains 2 vCPU, 4 GB RAM, and 40 GB SSD; a host that also runs Supabase/PostgreSQL should use at least 4 vCPU and 8–16 GB RAM. Linux VPS hosting remains the recommended deployment target; supported managed Node/container platforms are described in `HOSTING.md`, while static-only hosting is not supported.
