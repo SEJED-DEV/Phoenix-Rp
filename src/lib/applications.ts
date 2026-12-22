@@ -24,6 +24,8 @@ export type ApplicationForm = {
   fields: ApplicationField[];
   active: boolean;
   allowedDiscordRoleIds: string[];
+  excludedDiscordRoleIds: string[];
+  requiredDiscordRoleIds: string[];
   createdAt: string;
   updatedAt: string;
 };
