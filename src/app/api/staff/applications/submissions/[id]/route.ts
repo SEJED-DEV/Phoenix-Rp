@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireApplicationPermission } from "@/lib/staff/application-access";
-import { PERMISSIONS } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/staff/constants";
+import { getUserAccess } from "@/lib/staff/access";
 import { getSubmission, updateSubmissionReview } from "@/lib/applications-db";
 import { validateReviewInput, type ApplicationField, type ApplicationForm } from "@/lib/applications";
 import { logEvent } from "@/lib/audit";
@@ -48,6 +49,27 @@ export async function PATCH(request: Request, context: Ctx) {
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const parsed = validateReviewInput(form, body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+
+  // Applicants may never review their own submission, including Owner accounts.
+  if (submission.discordId === gate.session.userId) {
+    return NextResponse.json({ error: "self_review_forbidden", message: "You cannot review your own application." }, { status: 403 });
+  }
+
+  // Approval requires a real server-calculated rubric score of at least 70.
+  if (parsed.status === "approved" && parsed.totalScore < 70) {
+    return NextResponse.json({ error: "minimum_score_required", minimumScore: 70, actualScore: parsed.totalScore, message: "Applications need a score of at least 70/100 to be approved." }, { status: 400 });
+  }
+
+  // A staff applicant can only be approved by a reviewer holding every defined staff permission.
+  if (parsed.status === "approved") {
+    const applicantAccess = await getUserAccess(submission.discordId);
+    if (applicantAccess.isStaff) {
+      const reviewerHasFullPermissions = ALL_PERMISSIONS.every((permission) => gate.access.permissions.includes(permission));
+      if (!reviewerHasFullPermissions) {
+        return NextResponse.json({ error: "full_permissions_required_for_staff_applicant", message: "Only staff administrators with every permission can approve an application submitted by a staff member." }, { status: 403 });
+      }
+    }
+  }
 
   const updated = await updateSubmissionReview(db, id, {
     status: parsed.status,
