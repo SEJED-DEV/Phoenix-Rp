@@ -11,26 +11,24 @@ type Props = {
   form: ApplicationForm;
   submissions: ApplicationSubmission[];
   discordRoles: DiscordRole[];
+  canViewSubmissions?: boolean;
+  canReviewSubmissions?: boolean;
+  canEditQuestions?: boolean;
+  canManageEligibility?: boolean;
+  canManageForms?: boolean;
 };
 
-export function ApplicationsManager({ form, submissions, discordRoles }: Props) {
-  const [tab, setTab] = useState<"questions" | "submissions">("questions");
+export function ApplicationsManager({ form, submissions, discordRoles, canViewSubmissions = true, canReviewSubmissions = true, canEditQuestions = true, canManageEligibility = true, canManageForms = true }: Props) {
+  const [tab, setTab] = useState<"questions" | "submissions">(() => canViewSubmissions ? "submissions" : "questions");
 
   return (
     <div className="app-admin">
       <div className="app-admin-tabs" role="tablist" aria-label="Application sections">
-        <button type="button" role="tab" aria-selected={tab === "questions"} className={`btn btn-small ${tab === "questions" ? "btn-primary" : "btn-ghost"}`} onClick={() => setTab("questions")}>
-          Questions
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "submissions"} className={`btn btn-small ${tab === "submissions" ? "btn-primary" : "btn-ghost"}`} onClick={() => setTab("submissions")}>
-          Submissions ({submissions.length})
-        </button>
+        {(canEditQuestions || canManageEligibility || canManageForms) ? <button type="button" role="tab" aria-selected={tab === "questions"} className={`btn btn-small ${tab === "questions" ? "btn-primary" : "btn-ghost"}`} onClick={() => setTab("questions")}>Form configuration</button> : null}
+        {canViewSubmissions ? <button type="button" role="tab" aria-selected={tab === "submissions"} className={`btn btn-small ${tab === "submissions" ? "btn-primary" : "btn-ghost"}`} onClick={() => setTab("submissions")}>Submissions ({submissions.length})</button> : null}
       </div>
-      {tab === "questions" ? (
-        <ApplicationFormEditor form={form} discordRoles={discordRoles} />
-      ) : (
-        <ApplicationReview form={form} submissions={submissions} />
-      )}
+      {tab === "questions" && (canEditQuestions || canManageEligibility || canManageForms) ? <ApplicationFormEditor form={form} discordRoles={discordRoles} canEditQuestions={canEditQuestions} canManageEligibility={canManageEligibility} canManageForms={canManageForms} /> : null}
+      {tab === "submissions" && canViewSubmissions ? <ApplicationReview form={form} submissions={submissions} canReview={canReviewSubmissions} /> : null}
     </div>
   );
 }
