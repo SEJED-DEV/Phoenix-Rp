@@ -9,11 +9,11 @@ type Props = {
   canReview?: boolean;
 };
 
-type Filter = "all" | "pending" | "approved" | "denied";
+type Filter = "all" | "pending" | "on_hold" | "approved" | "denied";
 
 export function ApplicationReview({ form, submissions, canReview = true }: Props) {
   const [filter, setFilter] = useState<Filter>("all");
-  const [selectedId, setSelectedId] = useState<string | null>(submissions.find((s) => s.status === "pending")?.id ?? submissions[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(submissions.find((s) => s.status === "pending" || s.status === "on_hold")?.id ?? submissions[0]?.id ?? null);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [reviewNote, setReviewNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
   );
   const selected = submissions.find((s) => s.id === selectedId) ?? visible[0] ?? null;
 
-  const activeScores = selected && selected.status === "pending"
+  const activeScores = selected && (selected.status === "pending" || selected.status === "on_hold")
     ? scores
     : (selected?.scores ?? scores);
 
@@ -47,8 +47,11 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
     setScores((current) => ({ ...current, [key]: Math.round(capped * 100) / 100 }));
   }
 
-  async function submit(status: "approved" | "denied") {
+  async function submit(status: "approved" | "denied" | "on_hold") {
     if (!selected) return;
+    const sendDiscordDm = window.confirm("Would you like to send the applicant a Discord direct message with this decision? Choose Cancel to continue without a DM.");
+    const discordMessage = sendDiscordDm ? window.prompt("Write the Discord message to send to the applicant:", status === "approved" ? "Your application has been approved. Welcome to Phoenix RP!" : status === "denied" ? "Thank you for applying. Unfortunately, your application was not approved." : "Your application is currently on hold. A member of our staff would like to speak with you before making a final decision.") : "";
+    if (sendDiscordDm && discordMessage === null) return;
     setBusy(true);
     setMessage(null);
     setError(false);
@@ -56,15 +59,15 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
       const res = await fetch(`/api/staff/applications/submissions/${selected.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status, scores: activeScores, totalScore: total, reviewNote }),
+        body: JSON.stringify({ status, scores: activeScores, totalScore: total, reviewNote, sendDiscordDm, discordMessage }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; discordDmSent?: boolean; discordDmError?: string | null };
       if (!res.ok) {
         setError(true);
         setMessage(`Could not save review: ${data.error || "unknown_error"}`);
         return;
       }
-      setMessage(`Application ${status}.`);
+      setMessage(`Application ${status === "on_hold" ? "placed on hold" : status}.${sendDiscordDm ? data.discordDmSent ? " Discord DM sent." : " Decision saved, but the Discord DM could not be sent." : ""}`);
     } finally {
       setBusy(false);
     }
@@ -83,9 +86,9 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
       <div className="app-admin-bar">
         <h2 className="card-title">Submissions ({submissions.length})</h2>
         <div className="app-admin-actions">
-          {(["all", "pending", "approved", "denied"] as Filter[]).map((key) => (
+          {(["all", "pending", "on_hold", "approved", "denied"] as Filter[]).map((key) => (
             <button key={key} type="button" className={`btn btn-small ${filter === key ? "btn-primary" : "btn-ghost"}`} onClick={() => setFilter(key)}>
-              {key === "all" ? "All" : key.charAt(0).toUpperCase() + key.slice(1)}
+              {key === "all" ? "All" : key === "on_hold" ? "On hold" : key.charAt(0).toUpperCase() + key.slice(1)}
             </button>
           ))}
         </div>
@@ -106,7 +109,7 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
                 onClick={() => selectSubmission(sub.id)}
               >
                 <strong>{sub.username}</strong>
-                <span className="app-admin-meta">{sub.status}{sub.totalScore !== null ? ` · ${sub.totalScore}/${maxPoints}` : ""}</span>
+                <span className="app-admin-meta">{sub.status === "on_hold" ? "On hold" : sub.status}{sub.totalScore !== null ? ` · ${sub.totalScore}/${maxPoints}` : ""}</span>
                 <span className="app-admin-meta">{new Date(sub.createdAt).toLocaleString()}</span>
               </button>
             ))}
@@ -135,7 +138,7 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
                 })}
               </div>
 
-              {selected.status === "pending" ? (
+              {selected.status === "pending" || selected.status === "on_hold" ? (
                 <div className="app-admin-scoring">
                   <h3 className="app-admin-subtitle">Rubric scores</h3>
                   {form.fields.filter((f) => f.points > 0).map((field) => (
@@ -161,11 +164,12 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
                   {canReview ? <div className="app-admin-actions">
                     <button type="button" className="btn btn-primary" onClick={() => submit("approved")} disabled={busy}>Approve</button>
                     <button type="button" className="btn btn-secondary" onClick={() => submit("denied")} disabled={busy}>Deny</button>
+                    <button type="button" className="btn btn-ghost" onClick={() => submit("on_hold")} disabled={busy}>Put on hold</button>
                   </div> : <p className="panel-muted">You have view-only access to submissions.</p>}
                 </div>
               ) : (
                 <div className="app-admin-decision">
-                  <p><strong>Decision:</strong> {selected.status} · {selected.totalScore ?? 0}/{maxPoints}</p>
+                  <p><strong>Decision:</strong> {selected.status === "on_hold" ? "On hold" : selected.status} · {selected.totalScore ?? 0}/{maxPoints}</p>
                   {selected.reviewerName ? <p className="panel-muted">Reviewed by {selected.reviewerName}</p> : null}
                   {selected.reviewNote ? <p className="panel-muted">{selected.reviewNote}</p> : null}
                 </div>
