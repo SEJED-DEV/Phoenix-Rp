@@ -166,6 +166,18 @@ export async function getSubmission(db: ApplicationDb, id: string): Promise<Appl
   return mapSubmission(res.data as unknown as SubmissionRow);
 }
 
+export async function saveSubmissionScores(db: ApplicationDb, id: string, patch: { scores: Record<string, number>; totalScore: number; reviewerId: string; reviewerName: string; reviewNote: string | null }): Promise<ApplicationSubmission | null> {
+  const res = await db.from("application_submissions").update({
+    scores: patch.scores,
+    total_score: patch.totalScore,
+    reviewer_id: patch.reviewerId,
+    reviewer_name: patch.reviewerName,
+    review_note: patch.reviewNote,
+  }).eq("id", id).in("status", ["pending", "on_hold"]).select(SUB_SELECT).maybeSingle();
+  if (res.error || !res.data) return null;
+  return mapSubmission(res.data as unknown as SubmissionRow);
+}
+
 export async function updateSubmissionReview(db: ApplicationDb, id: string, patch: { status: "approved" | "denied" | "on_hold"; scores: Record<string, number>; totalScore: number; reviewerId: string; reviewerName: string; reviewNote: string | null }): Promise<ApplicationSubmission | null> {
   const res = await db.from("application_submissions").update({
     status: patch.status,
