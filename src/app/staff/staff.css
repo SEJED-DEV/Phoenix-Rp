@@ -218,3 +218,54 @@
   .roles-panel { padding:17px!important; }
   .roles-admin .cc-role-order { flex-direction:column; }
 }
+
+
+/* Settings pages: navigation, breadcrumbs and configuration intro. */
+.phoenix-ops .ops-content .staff-page { width:100%; min-width:0; }
+.phoenix-ops .ops-content .staff-page-inner { width:100%; max-width:1500px; min-width:0; margin-inline:auto; gap:24px; }
+.phoenix-ops .ops-content .settings-subnav {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+  width:100%; min-width:0; margin:0 0 2px; padding:7px;
+  border:1px solid var(--line); border-radius:14px;
+  background:color-mix(in srgb,var(--bg-elev) 88%,transparent);
+}
+.phoenix-ops .ops-content .settings-subnav a {
+  display:inline-flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:39px; padding:0 14px; border:1px solid transparent; border-radius:9px;
+  color:var(--ink-muted); font-size:11px; font-weight:700; line-height:1.4;
+  text-decoration:none; white-space:normal; transition:background .16s,border-color .16s,color .16s;
+}
+.phoenix-ops .ops-content .settings-subnav a>span:first-child { overflow-wrap:anywhere; }
+.phoenix-ops .ops-content .settings-subnav a>span:last-child { color:var(--ink-faint); font-size:10px; }
+.phoenix-ops .ops-content .settings-subnav a:hover { color:var(--ink); border-color:var(--line-strong); background:var(--bg-soft); }
+.phoenix-ops .ops-content .settings-subnav a.is-active {
+  color:var(--ink); border-color:color-mix(in srgb,var(--accent) 32%,var(--line));
+  background:var(--accent-soft); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent);
+}
+.phoenix-ops .ops-content .settings-subnav a.is-active>span:last-child { color:var(--accent-strong); }
+.phoenix-ops .ops-content .settings-intro {
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  width:100%; min-width:0; margin:0; padding:19px 22px;
+  border:1px solid var(--line); border-radius:15px; background:var(--bg-elev);
+}
+.phoenix-ops .ops-content .settings-intro>div { display:flex; align-items:center; gap:14px; min-width:0; }
+.phoenix-ops .ops-content .settings-intro-mark {
+  display:grid; place-items:center; flex:0 0 42px; width:42px; height:42px;
+  border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line)); border-radius:12px;
+  background:var(--accent-soft); color:var(--accent-strong); font-size:18px;
+}
+.phoenix-ops .ops-content .settings-intro strong { display:block; color:var(--ink); font-size:13px; font-weight:800; }
+.phoenix-ops .ops-content .settings-intro p { margin-top:5px; color:var(--ink-muted); font-size:11px; line-height:1.65; }
+.phoenix-ops .ops-content .settings-intro>span {
+  flex:0 0 auto; padding:7px 10px; border:1px solid var(--line); border-radius:999px;
+  color:var(--accent-strong); font-size:8px; font-weight:850; letter-spacing:.13em;
+}
+.phoenix-ops .ops-content .cc-hero .eyebrow { display:flex; flex-wrap:wrap; align-items:center; gap:9px; line-height:1.7; }
+.phoenix-ops .ops-content .cc-hero .eyebrow a { color:inherit; text-decoration:none; }
+.phoenix-ops .ops-content .cc-hero .eyebrow a:hover { color:var(--accent-strong); }
+@media(max-width:620px) {
+  .phoenix-ops .ops-content .settings-subnav { gap:5px; padding:5px; }
+  .phoenix-ops .ops-content .settings-subnav a { flex:1 1 145px; padding:0 10px; }
+  .phoenix-ops .ops-content .settings-intro { align-items:flex-start; flex-direction:column; padding:16px; }
+  .phoenix-ops .ops-content .settings-intro>span { margin-left:56px; }
+}
