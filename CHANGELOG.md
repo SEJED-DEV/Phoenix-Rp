@@ -9,6 +9,8 @@
 - Existing pagination, scan lease, role import, departure finalization, and staff UI remain in place. Apply the new migration before deploying this code.
 - Production has not been deployed or restarted.
 
+- Added forward migration `20261222001000_fix_atomic_discord_member_page_role_id_ambiguity.sql` for already-migrated databases; the original migration is also corrected for fresh installations. Apply the forward migration before retrying production scans.
+
 ## 2026-12-22 — Daily updates
 
 - Added explicit stage-level diagnostics to member-directory scans, separating Discord fetches from Supabase directory reads/writes and role-assignment operations. Sanitized nested network causes are now included in server logs and incident metadata.
