@@ -1693,3 +1693,29 @@ main[id] {
 .logs-summary-chip-main { display:flex; flex-direction:column; gap:4px; min-width:0; }
 .logs-summary-label { font-size:12px; font-weight:600; color:var(--ink); }
 .logs-summary-raw { font-size:10px; color:var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break:break-word; }
+
+/* Apply Center */
+.apply-shell { max-width: 980px; }
+.apply-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+.apply-card { display: flex; flex-direction: column; gap: 10px; padding: 22px; text-decoration: none; color: inherit; }
+.apply-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.apply-card-title { font-size: 24px; margin: 0; color: var(--ink); }
+.apply-card-cta { margin-top: auto; align-self: flex-start; }
+.app-form { padding: 24px; }
+.app-form-head { display: grid; gap: 10px; margin-bottom: 18px; }
+.app-ar { font-size: 15px; line-height: 1.8; }
+.app-questions { display: grid; gap: 16px; }
+.app-question { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--ink) 2%, transparent); }
+.app-label { display: grid; gap: 6px; }
+.app-label-en { color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.5; }
+.app-label-ar { color: var(--ink-muted); font-size: 14px; line-height: 1.8; }
+.app-textarea { min-height: 96px; resize: vertical; }
+.app-note { margin: 0; font-size: 12px; color: var(--ink-muted); }
+.app-qnum { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; }
+.app-footer { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.app-brand { margin: 0; font-size: 12px; letter-spacing: .08em; color: var(--ink-muted); font-weight: 700; }
+.app-brand span { font-weight: 500; letter-spacing: .04em; }
+.app-state { padding: 20px; display: grid; gap: 12px; justify-items: start; }
+.app-state.is-good { border-color: color-mix(in srgb, #67c28a 35%, transparent); }
+.app-state-msg { margin: 0; color: var(--ink); }
+@media (max-width: 720px) { .app-form { padding: 16px; } .app-question { padding: 12px; } }
