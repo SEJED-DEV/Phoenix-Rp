@@ -1,7 +1,7 @@
 ## 2026-12-23 — Unified Logs workspace
 
 - Renamed the staff navigation item and website audit page from Activity Logs to Logs.
-- Made the `/staff/logs` landing page a mandatory source selector on every visit; the selection is never persisted. Staff choose Discord Logs, FiveM Logs, or Website Logs.
+- Made the `/staff/logs` landing page a mandatory source selector on every visit; the selection is never persisted. Staff choose Discord Logs, FiveM Logs, or Website Logs. Existing member-specific `?user=` links are carried through the selector into Website Logs, with numeric Discord ID validation corrected.
 - Added Discord message browsing for the seven channels in the Discord server's Cortex Logs category and FiveM anti-cheat browsing for the five channels in its Fivem Logs category. Messages are fetched server-side with the existing bot credential, staff permission checks, channel allow-listing, and cursor-based pagination; the bot token is never sent to the browser.
 - Kept existing website audit search, filters, and exports under Website Logs. New application submission audit events now include their submission ID, and application audit entries link to an individual, permission-protected submission page.
 - Normalized a nullable pathname in the public header and ignored invalid configured navigation destinations; this addresses the SiteHeader test failure found during CI review.
