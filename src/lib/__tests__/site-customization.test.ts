@@ -14,6 +14,7 @@ const fallback: SiteCustomizationValues = {
   maintenanceTitle: DEFAULT_SITE_CONFIG.maintenanceTitle,
   maintenanceMessage: DEFAULT_SITE_CONFIG.maintenanceMessage,
   maintenanceEta: DEFAULT_SITE_CONFIG.maintenanceEta,
+  siteUrl: DEFAULT_SITE_CONFIG.siteUrl,
   discordUrl: DEFAULT_SITE_CONFIG.discordUrl,
   connectUrl: DEFAULT_SITE_CONFIG.connectUrl,
   loginUrl: DEFAULT_SITE_CONFIG.loginUrl,
@@ -69,8 +70,8 @@ describe("site customization normalization", () => {
       maintenanceMessage: "maintenance_message",
       maintenanceEta: "maintenance_eta",
     });
-    expect(SECTION_VALUE_KEYS.links).toEqual(["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"]);
-    expect(SECTION_DB_COLUMNS.links).toEqual({ discordUrl: "discord_url", connectUrl: "connect_url", loginUrl: "login_url", botInviteUrl: "bot_invite_url" });
+    expect(SECTION_VALUE_KEYS.links).toEqual(["siteUrl", "discordUrl", "connectUrl", "loginUrl", "botInviteUrl"]);
+    expect(SECTION_DB_COLUMNS.links).toEqual({ siteUrl: "site_url", discordUrl: "discord_url", connectUrl: "connect_url", loginUrl: "login_url", botInviteUrl: "bot_invite_url" });
     expect(SECTION_VALUE_KEYS.nav).toEqual(["navLinks"]);
     expect(SECTION_DB_COLUMNS.nav).toEqual({ navLinks: "nav_links" });
     expect(SECTION_VALUE_KEYS.context).toEqual(["contextMenuItems"]);
@@ -271,18 +272,21 @@ describe("site customization normalization", () => {
 
   it("normalizes configurable external destinations and permits clearing an optional bot invite", () => {
     const result = normalizeSiteCustomization({
+      siteUrl: "https://phoenixrp.example",
       discordUrl: "https://discord.gg/example",
       connectUrl: "fivem://connect/example",
       loginUrl: "/api/auth/login",
       botInviteUrl: "",
     }, fallback);
+    expect(result.siteUrl).toBe("https://phoenixrp.example");
     expect(result.discordUrl).toBe("https://discord.gg/example");
     expect(result.connectUrl).toBe("fivem://connect/example");
     expect(result.loginUrl).toBe("/api/auth/login");
     expect(result.botInviteUrl).toBe("");
 
-    const unsafe = normalizeSiteCustomization({ discordUrl: "javascript:alert(1)" }, fallback);
+    const unsafe = normalizeSiteCustomization({ discordUrl: "javascript:alert(1)", siteUrl: "/relative" }, fallback);
     expect(unsafe.discordUrl).toBe(fallback.discordUrl);
+    expect(unsafe.siteUrl).toBe(fallback.siteUrl);
   });
 
   it("drops navigation links with unsafe hrefs", () => {
