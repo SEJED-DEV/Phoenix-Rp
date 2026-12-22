@@ -1,58 +1,167 @@
-# Tunisian Phoenix RP — User Guide
+# Phoenix RP — User Guide
 
-This guide is for anyone visiting or using the Phoenix RP website.
+This guide explains how to use the Phoenix RP website and its application and staff features. It is written for players, applicants, and staff members; no development knowledge is required.
 
-## What this site is
+## Contents
 
-The site is the public home for Tunisian Phoenix RP (phoenixrp.online), a Tunisian FiveM roleplay community. It explains what the community is, the paths you can take in the city, and how to join.
+1. [Your account](#your-account)
+2. [Navigation on desktop and mobile](#navigation-on-desktop-and-mobile)
+3. [Profile, themes, and notifications](#profile-themes-and-notifications)
+4. [Submitting an application](#submitting-an-application)
+5. [Using the Staff Panel](#using-the-staff-panel)
+6. [Updates, maintenance, and missing pages](#updates-maintenance-and-missing-pages)
+7. [Troubleshooting](#troubleshooting)
+8. [Getting help](#getting-help)
 
-## How to join the community
+## Your account
 
-1. Open the website and click **Join the Discord** (in the hero, footer, or Login menu). The Discord address and all page text are managed in site settings.
-2. Read the community rules and get ready.
-3. Connect to the FiveM server using the address shown on the site. That address is managed in site settings, so it can change without a rebuild.
+### Sign in with Discord
 
-## Changing the theme
+1. On desktop, select **Login** in the floating header. On a phone, select **Login with Discord** in the bottom bar.
+2. Discord opens an authorization screen. Review the requested identity access and approve it to continue.
+3. You return to Phoenix RP. Your Discord name and avatar appear in the account control when sign-in succeeds.
+4. Select your avatar or name to open your account menu.
 
-Use the theme dropdown in the floating top bar on desktop. On phones, open the bottom-bar menu and use the theme selector there. Then choose one option.
-- **Phoenix** (default) — branded ash/ember look.
-- **Light** — bright theme.
-- **Dark** — neutral dark theme.
-- **System** — follows your device light/dark setting.
+The account menu can contain:
 
-Your choice is saved automatically. It is also stored on the server side (by a random browser ID) so it can be restored even after cookie/local storage loss in the same browser profile.
+- **Profile** — open your profile and notification preferences.
+- **Staff Panel** — shown only to accounts with staff access.
+- **Owner Settings** — shown only to the owner.
+- **Logout** — end the current website session.
 
-## Getting around
+Signing in does not automatically grant staff access. The community owner assigns staff roles and website permissions separately.
 
-- The top bar floats over the page and stays visible as you scroll. On phones, a fixed bottom bar provides Discord login and a menu; the theme selector lives inside that menu.
-- The site name, links, and all page text come from site settings, so they can change without a rebuild.
-- The home hero plays a short silent background video; if autoplay is blocked, it retries after your first interaction and a still image shows instead.
-- On a computer, right-click anywhere to open a quick menu: Home, The city, Docs, Discord, copy the connect code, or jump back to the top. Right-clicking inside a text field keeps the normal browser menu.
-- The scrollbar follows your chosen theme.
-- Moving between pages has a subtle fade/blur animation that keeps the navigation still. If your device asks for reduced motion, the animation is off.
+## Navigation on desktop and mobile
 
-## Applying to the community
+### Desktop
 
-- Start at `/apply` and choose the Whitelist application (`/apply/whitelist`). You need to sign in with Discord; staff may also require an eligible Discord role.
-- The Season III character application has 12 questions (English and Arabic) scored against a 100-point rubric. You can have only one pending application per form.
-- Staff review decisions (approve or deny) are final. You may reapply once your previous application has been reviewed. Approval does not automatically assign a Discord role or send a DM/announcement.
+The floating header remains available while you browse. It contains the configured site links, theme control, notification bell when signed in, and your account control. The footer provides links to documentation, changelog, privacy information, terms, and community destinations.
 
-## Pages
+### Mobile
 
-- `/` - main landing page.
-- `/apply` - Apply Center hub, linking to `/apply/whitelist`.
-- `/docs` - this documentation (User guide / Developer docs toggle).
-- `/privacy` — privacy policy.
-- `/terms` — terms of service.
-- `/changelog` — what changed on the site.
+The desktop header navigation is replaced by a fixed bottom bar:
 
-## Staff panel (owners/staff)
+- Your avatar/name opens the account menu.
+- The notification bell opens your notifications when signed in.
+- The menu button opens the configured navigation links and theme selector.
+- If you are signed out, the account area displays the Discord login action.
 
-- Staff can open `/staff` to see server stats and activity logs.
-- The owner can open the gear in the staff panel to manage site settings, roles, and Discord connection status.
-- In Roles, the owner can use the up/down buttons to change role order. The Owner role always stays first. Changes save right away.
+The account menu and the navigation menu are separate controls. Tap outside an open account menu to close it.
 
-## Need help
+## Profile, themes, and notifications
 
-Use the Discord link in the header, footer, or Login menu. The address is managed in site settings.
+### Profile
 
+Open the account menu and select **Profile**. Your displayed identity is provided by Discord. The profile page also contains notification settings for the current device.
+
+### Themes
+
+Choose one of four themes:
+
+- **Phoenix** — the default branded appearance.
+- **Light** — a brighter interface.
+- **Dark** — a neutral dark interface.
+- **System** — follows your device appearance preference.
+
+On desktop, use the theme control in the header. On mobile, open the bottom-bar menu and use the Theme selector. The preference is stored in the browser and synchronized with the database when available.
+
+### Notifications
+
+Use the notification bell to view website notifications. To receive browser push notifications, open Profile and enable the relevant device settings. Your browser may ask permission; allow notifications only if you want them. If permission was previously blocked, change it in the browser's site settings.
+
+Push support depends on the browser and device. Device focus modes and operating-system notification settings can also suppress alerts.
+
+## Submitting an application
+
+1. Open **Apply** from the site navigation or visit `/apply`.
+2. Choose an available application form. Closed or unavailable forms cannot accept submissions.
+3. Sign in with the Discord account that should be associated with your application.
+4. Read the eligibility message before continuing. Some forms require specific Discord roles.
+5. Complete every question carefully and submit the form once.
+
+### Discord role eligibility
+
+A form may use three role lists:
+
+- **Allowed roles:** when this list is not empty, you must have at least one listed role.
+- **Required roles:** you must have every listed role.
+- **Excluded roles:** having any listed role prevents you from applying.
+
+The form checks the roles on the Discord account you used to sign in. If you believe the result is wrong, contact staff through the official Discord server.
+
+### After submission
+
+The system prevents more than one pending submission per form. Wait for the staff team to review an existing pending application before trying again.
+
+Staff can review answers, apply scores, and record a final approval or denial. Approval does not automatically assign a Discord role, send a direct message, or guarantee an in-game position unless staff separately confirms those steps.
+
+## Using the Staff Panel
+
+The Staff Panel is available only to accounts with the required staff permissions. After signing in, open the account menu and choose **Staff Panel**.
+
+### Overview
+
+The overview displays the live Discord community snapshot, recently active members, your assigned roles, and shortcuts to the tools available to your account.
+
+### Activity logs
+
+Authorized staff can search and filter recorded actions. Export options use the active filters. Logs are intended for operational accountability; use them only for legitimate staff duties.
+
+### Application Center
+
+Depending on your role permissions, you may be able to:
+
+- View submitted applications.
+- Review answers and record decisions.
+- Edit application questions.
+- Change allowed, required, and excluded Discord role rules.
+- Manage application forms.
+
+These capabilities are separate permissions. Not every staff member can perform every action.
+
+### Roles and access
+
+Authorized role managers can manage staff roles and assign website capabilities. Application capabilities include viewing submissions, reviewing applications, editing questions, changing eligibility, and managing forms.
+
+### Site configuration
+
+The owner and authorized settings managers can update supported public-site content and navigation. Each configuration section has its own save action. Wait for the saved confirmation before leaving the page.
+
+### Deployment Center
+
+The Deployment Center is owner-only. It compares the production checkout with GitHub `main`, shows incoming changes, and queues the approved deployment. A deployment may briefly interrupt the site. After confirming an update, follow the live deployment status page until it reports completion.
+
+You may not see every module described here. The menu and API enforce the permissions assigned to your account.
+
+## Updates, maintenance, and missing pages
+
+- **Changelog:** visit `/changelog` to read about recent application and website changes.
+- **Maintenance:** during planned maintenance, visitors may see a temporary notice. Check the official Discord server for updates.
+- **404 page:** if a link is incorrect or outdated, use the custom not-found page to return home or open this guide.
+- **Join the server:** use the Discord and FiveM connection links shown on the homepage.
+
+## Troubleshooting
+
+### Discord login did not return to Phoenix RP
+
+Complete the authorization in the same browser where you started. Make sure redirects are not blocked. If it repeats, sign out of Discord in that browser and try again. Never share your Discord password or authorization code.
+
+### The account menu is missing
+
+Refresh once after the page finishes loading. On mobile, tap your avatar/name in the bottom bar to open account actions. The three-line button opens site navigation, not account actions.
+
+### I cannot submit an application
+
+Check that the form is open, that you are signed in to the correct Discord account, and that you meet the displayed role requirements. If you already have a pending submission, wait for staff review.
+
+### Notifications do not appear
+
+Check browser permission, device notification settings, focus/do-not-disturb mode, and the push settings on your Profile page.
+
+### A staff tool says access is unavailable
+
+Staff features are permission-controlled. Ask the owner to review your role if you believe you should have access. Do not use another person's account to bypass permissions.
+
+## Getting help
+
+For application eligibility, account access, and community questions, contact the team through the official Phoenix RP Discord server. For website and technical support, visit [sejed.dev](https://sejed.dev).
