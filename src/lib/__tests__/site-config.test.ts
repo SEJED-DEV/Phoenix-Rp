@@ -17,9 +17,9 @@ describe("site config helpers", () => {
     );
   });
 
-  it("falls back to the default URL when the configured value is invalid", () => {
+  it("falls back to the local origin when the configured value is invalid", () => {
     expect(validSiteUrl("https://example.com/")).toBe("https://example.com");
-    expect(validSiteUrl("not a url")).toBe(DEFAULT_SITE_CONFIG.siteUrl);
+    expect(validSiteUrl("not a url")).toBe("http://localhost:3000");
   });
 
   it("provides shared labels for header, footer and menus", () => {
