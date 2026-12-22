@@ -52,6 +52,13 @@ export function useNotifications(enabled: boolean) {
     };
   }, [enabled]);
 
+  // Keep the notification bell current while a member has the site open.
+  useEffect(() => {
+    if (!enabled) return;
+    const timer = window.setInterval(() => { void refresh(); }, 30000);
+    return () => window.clearInterval(timer);
+  }, [enabled, refresh]);
+
   const markRead = useCallback(async (id: string) => {
     await fetch("/api/notifications/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) });
     setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: n.read_at ?? new Date().toISOString() } : n)));
