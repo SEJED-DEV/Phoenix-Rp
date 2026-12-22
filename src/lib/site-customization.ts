@@ -492,7 +492,7 @@ export function normalizeSiteCustomizationSection(
 
   for (const key of SECTION_VALUE_KEYS[section]) {
     if (!inputHasKey(input, key)) continue;
-    values[key] = normalized[key];
+    (values as Record<string, unknown>)[key] = normalized[key];
     warnings.push(...listWarnings(key, input, normalized, fallback));
     warnings.push(...stringWarnings(key, input, fallback));
   }

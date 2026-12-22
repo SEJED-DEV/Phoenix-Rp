@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { ContextMenuItem, NavLinkItem, SiteConfig, SiteContentItem } from "@/lib/site-config";
+import type { SiteCustomizationSection } from "@/lib/site-customization";
 import { clientLog } from "@/lib/client-log";
 
 const CONTEXT_ACTIONS: NonNullable<ContextMenuItem["action"]>[] = ["copy_connect", "refresh", "back", "scroll_top"];
@@ -47,7 +49,7 @@ function emptyNav(): NavLinkItem { return { label: "", href: "/" }; }
 function emptyContext(): ContextMenuItem { return { id: "", label: "", href: "/" }; }
 function emptyContent(): SiteContentItem { return { title: "", description: "" }; }
 
-type SectionKey = "maintenance" | "nav" | "context" | "landing" | "tour";
+type SectionKey = SiteCustomizationSection;
 
 function PreviewRow({ label, value }: { label: string; value: string }) {
   return (
@@ -128,25 +130,38 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
   function setLandingField(key: keyof LandingCopy, value: string) { setLanding((current) => ({ ...current, [key]: value })); }
 
   function payloadFor(key: SectionKey) {
-    if (key === "maintenance") return { maintenanceTitle, maintenanceMessage, maintenanceEta };
-    if (key === "nav") return { navLinks };
-    if (key === "context") return { contextMenu };
-    if (key === "landing") return { ...landing, paths, steps };
-    return { tourKicker: landing.tourKicker, tourTitle: landing.tourTitle, tourSubtitle: landing.tourSubtitle, tourItems };
+    if (key === "maintenance") return { section: key, maintenanceTitle, maintenanceMessage, maintenanceEta };
+    if (key === "nav") return { section: key, navLinks };
+    if (key === "context") return { section: key, contextMenu };
+    if (key === "landing") {
+      const { tourKicker: _tk, tourTitle: _tt, tourSubtitle: _ts, ...landingFields } = landing;
+      return { section: key, ...landingFields, paths, steps };
+    }
+    return { section: key, tourKicker: landing.tourKicker, tourTitle: landing.tourTitle, tourSubtitle: landing.tourSubtitle, tourItems };
   }
+
+  const router = useRouter();
 
   async function save(key: SectionKey) {
     setBusyKey(key); setMessage(null); setMessageKey(null);
     void clientLog("staff.site-customization.save.click", { section: key });
     try {
       const response = await fetch("/api/staff/site-customization", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payloadFor(key)) });
-      const data = (await response.json().catch(() => ({}))) as { error?: string };
-      const errMap: Record<string,string> = {
+      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; warnings?: string[] };
+      const errMap: Record<string, string> = {
         db_not_configured: "Database not configured on the server.",
         not_found: "You do not have access to save this.",
+        invalid_body: "The save request was invalid.",
+        site_settings_read_failed: "Could not read current settings. Nothing was changed.",
       };
       const err = data.error ? (errMap[data.error] || data.error) : "Could not save.";
-      setMessage(response.ok ? "Saved." : err);
+      const warnings = Array.isArray(data.warnings) ? data.warnings.filter((w): w is string => typeof w === "string") : [];
+      if (response.ok && data.ok !== false) {
+        setMessage(warnings.length ? `Saved with changes: ${warnings.join(" ")}` : "Saved.");
+        router.refresh();
+      } else {
+        setMessage(err);
+      }
       setMessageKey(key);
     } catch {
       setMessage("Could not save."); setMessageKey(key);

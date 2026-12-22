@@ -152,6 +152,7 @@ function UserDocs({ site }: { site: SiteConfig }) {
           <li className="docs-list-item">
             <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord server stats and activity logs.
             Logs use friendly action labels and per-user chips; the active filters also control CSV/JSON exports. The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
+            In Site Customise, each section saves on its own; if a value is unsafe or empty, the page tells you what was changed and the site updates right away.
           </li>
           <li className="docs-list-item">
             <strong>Tour &amp; maintenance.</strong> The “Take the tour” section is a split-screen preview with Discord and connect buttons.
@@ -328,6 +329,13 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           bot fields (<code className="docs-code">bot_title</code>, <code className="docs-code">bot_description</code>,{" "}
           <code className="docs-code">bot_invite_url</code>) that render only when set. No bot details are
           hardcoded; the main public site does not publish them.
+        </p>
+        <p className="docs-text">
+          Owner settings saves call <code className="docs-code">PATCH /api/staff/site-customization</code> with a
+          <code className="docs-code">section</code> (<code className="docs-code">maintenance|nav|context|landing|tour</code>).
+          The route reads the current row, normalizes only that section, updates only that section&apos;s columns, and returns
+          <code className="docs-code">{"{ok,warnings,values}"}</code>. The UI shows warnings and refreshes the server-rendered site config.
+          A DB trigger updates <code className="docs-code">site_settings.updated_at</code> on writes.
         </p>
         <p className="docs-text">
           The app also stores a local <code className="docs-code">visitorId</code> (localStorage + cookie mirror) and sends it

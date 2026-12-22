@@ -6,6 +6,7 @@
 - Added owner-only settings links to the desktop login dropdown and mobile account menu, and gave the fallback Owner role all five app permissions.
 - Added an idempotent `service_role` grants migration for site settings, staff roles, profiles, notifications, push subscriptions, and audit logs. Existing Supabase projects need it for owner settings saves and audit writes.
 - Polished the staff settings hub and clarified Site Customise save and Discord role import error messages.
+- Fixed Site Customise saves: each section PATCH updates only its own `site_settings` columns, returns normalization warnings/values, rejects invalid bodies/current-row read failures safely, refreshes server-rendered site chrome after save, and touches `site_settings.updated_at` via migration trigger.
 
 ## 2026-12-20
 
