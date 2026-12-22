@@ -1,0 +1,20 @@
+import { StaffWorkspace } from "@/components/StaffWorkspace";
+import { getSession } from "@/lib/auth";
+import { getUserAccess } from "@/lib/staff/access";
+import { PERMISSIONS } from "@/lib/staff/constants";
+
+export default async function StaffLayout({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+  const access = session ? await getUserAccess(session.userId) : null;
+  return (
+    <StaffWorkspace
+      username={session?.username || "Staff"}
+      avatar={session?.avatar || ""}
+      canManageApplications={!!access?.permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE)}
+      canManageRoles={!!access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)}
+      canManageSettings={!!access?.permissions.includes(PERMISSIONS.SETTINGS_MANAGE)}
+    >
+      {children}
+    </StaffWorkspace>
+  );
+}
