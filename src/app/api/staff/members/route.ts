@@ -57,14 +57,17 @@ async function resolveSyncFailures(
   db: NonNullable<ReturnType<typeof createAdminClient>>,
   action: SyncAction,
   scanId: string,
+  actorUserId: string,
 ) {
   try {
     const scanKey = scanId.replace(/-/g, "").slice(0, 12);
+    const match = { endpoint: "/api/staff/members", method: "POST", action, ...(action === "scan_start" ? {} : { scanKey }) };
     const { error } = await db.from("error_incidents")
       .update({ resolved_at: new Date().toISOString() })
       .eq("source", "api.server")
       .eq("route", "/staff/members")
-      .contains("metadata", { endpoint: "/api/staff/members", method: "POST", action, scanKey })
+      .eq("actor_discord_id", actorUserId)
+      .contains("metadata", match)
       .is("resolved_at", null);
     if (error) console.error("[Phoenix RP] Could not resolve recovered Discord sync incidents", error);
   } catch (error) {
@@ -188,7 +191,7 @@ export async function POST(request: Request) {
       await releaseGlobalDiscordRoleSync(db, scanId, false, "scan_start_failed").catch((releaseError) => console.error("[Phoenix RP] Could not release failed scan lease", releaseError));
       return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 });
     }
-    await resolveSyncFailures(db, "scan_start", scanId);
+    await resolveSyncFailures(db, "scan_start", scanId, auth.session.userId);
     return NextResponse.json({ ok: true });
   }
 
@@ -217,7 +220,7 @@ export async function POST(request: Request) {
       const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_page", scanId, error);
       return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 });
     }
-    await resolveSyncFailures(db, "scan_page", scanId);
+    await resolveSyncFailures(db, "scan_page", scanId, auth.session.userId);
     return NextResponse.json({ count: page.members.length, nextAfter: page.nextAfter, waitMs: page.waitMs });
   }
 
@@ -233,7 +236,7 @@ export async function POST(request: Request) {
       discordId: auth.session.userId, username: auth.session.username, action: "staff.members.directory.scan",
       details: { scanId }, page: "/staff/members", userAgent: request.headers.get("user-agent") || "",
     });
-    await resolveSyncFailures(db, "scan_complete", scanId);
+    await resolveSyncFailures(db, "scan_complete", scanId, auth.session.userId);
     return NextResponse.json({ ok: true });
   }
 
