@@ -71,10 +71,6 @@ export function MembersManager() {
   }
 
   useEffect(() => {
-    void loadDirectory("");
-  }, []);
-
-  useEffect(() => {
     const timer = window.setTimeout(() => { void loadDirectory(query); }, 250);
     return () => window.clearTimeout(timer);
   }, [query]);

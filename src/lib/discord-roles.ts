@@ -92,25 +92,30 @@ export function mapDiscordRoles(value: unknown): DiscordRole[] {
     .filter((role): role is DiscordRole => role !== null);
 }
 
+export async function discordApiFetch(url: string, init: RequestInit = {}, maxAttempts = 4): Promise<Response> {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+    const response = await fetch(url, { ...init, signal: AbortSignal.timeout(12000) });
+    if (response.status !== 429 || attempt === maxAttempts - 1) return response;
+    const payload = await response.json().catch(() => ({})) as { retry_after?: unknown };
+    const bodyDelay = typeof payload.retry_after === "number" ? payload.retry_after * 1000 : 0;
+    const headerDelay = Number(response.headers.get("retry-after") || 0) * 1000;
+    await wait(Math.max(1000, Math.ceil(bodyDelay || headerDelay || 1000)) + 150);
+  }
+  throw new Error("Discord retry loop ended unexpectedly.");
+}
+
 export async function fetchDiscordRoles() {
   const token = process.env.DISCORD_BOT_TOKEN?.trim();
   const guildId = process.env.DISCORD_GUILD_ID?.trim();
   if (!token || !guildId) {
     return { ok: false as const, error: "discord_not_configured", roles: [] as DiscordRole[] };
   }
-
   try {
-    const response = await fetch(
+    const response = await discordApiFetch(
       `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/roles`,
-      {
-        headers: { Authorization: `Bot ${token}` },
-        cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      }
+      { headers: { Authorization: `Bot ${token}` }, cache: "no-store" },
     );
-    if (!response.ok) {
-      return { ok: false as const, error: "discord_request_failed", roles: [] as DiscordRole[] };
-    }
+    if (!response.ok) return { ok: false as const, error: "discord_request_failed", roles: [] as DiscordRole[] };
     const payload = (await response.json()) as unknown;
     return { ok: true as const, error: null, roles: mapDiscordRoles(payload) };
   } catch {

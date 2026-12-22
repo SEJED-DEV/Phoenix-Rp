@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PERMISSIONS } from "@/lib/staff/constants";
-import { fetchDiscordRoles, type DiscordRole } from "@/lib/discord-roles";
+import { discordApiFetch, fetchDiscordRoles, type DiscordRole } from "@/lib/discord-roles";
 import { listStaffRoles } from "@/lib/staff/roles";
 import { saveDiscordMemberSnapshot } from "@/lib/member-directory";
 import { logEvent } from "@/lib/audit";
@@ -47,7 +47,7 @@ export async function GET(_request: Request, context: Params) {
   let liveStatus: "online" | "left" | "unavailable" = "unavailable";
   if (token && guildId) {
     try {
-      const response = await fetch(
+      const response = await discordApiFetch(
         `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(discordId)}`,
         { headers: { Authorization: `Bot ${token}` }, cache: "no-store", signal: AbortSignal.timeout(8000) },
       );
@@ -91,7 +91,7 @@ export async function GET(_request: Request, context: Params) {
   // Import Discord's moderator and reason metadata while it is still available.
   if (token && guildId) {
     try {
-      const response = await fetch(
+      const response = await discordApiFetch(
         `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/audit-logs?limit=100`,
         { headers: { Authorization: `Bot ${token}` }, cache: "no-store", signal: AbortSignal.timeout(8000) },
       );
@@ -222,7 +222,7 @@ export async function PATCH(request: Request, context: Params) {
   const guildId = process.env.DISCORD_GUILD_ID?.trim();
   if (!token || !guildId) return NextResponse.json({ error: "discord_not_configured" }, { status: 503 });
   const endpoint = `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(discordId)}/roles/${encodeURIComponent(roleId)}`;
-  const response = await fetch(endpoint, {
+  const response = await discordApiFetch(endpoint, {
     method: "PUT",
     headers: { Authorization: `Bot ${token}`, "X-Audit-Log-Reason": encodeURIComponent(reason) },
   });

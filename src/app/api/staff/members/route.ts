@@ -37,7 +37,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const rawQuery = (url.searchParams.get("q") || "").trim().slice(0, 80);
-  const safeQuery = rawQuery.replace(/[%(),]/g, " ").replace(/\s+/g, " ").trim();
+  const safeQuery = rawQuery.replace(/[^\p{L}\p{N} _.-]/gu, " ").replace(/\s+/g, " ").trim();
   let directoryQuery = db.from("discord_member_directory")
     .select("discord_id,username,display_name,avatar,is_in_guild,first_seen_at,last_seen_at,last_role_sync_at")
     .order("is_in_guild", { ascending: false }).order("username").limit(500);
