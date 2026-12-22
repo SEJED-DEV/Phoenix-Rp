@@ -23,7 +23,7 @@ export default async function StaffApplicationDetailPage({ params }: Props) {
   if (!db) notFound();
   const [form, roles] = await Promise.all([getFormBySlug(db, slug), fetchDiscordRoles()]);
   if (!form) notFound();
-  const canViewSubmissions = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canViewSubmissions = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
   const canReviewSubmissions = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_REVIEW].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
   const canEditQuestions = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_QUESTIONS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
   const canManageEligibility = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_ELIGIBILITY].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
