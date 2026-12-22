@@ -5,6 +5,7 @@ import { PERMISSIONS } from "@/lib/staff/constants";
 import { getSubmission, updateSubmissionReview } from "@/lib/applications-db";
 import { validateReviewInput, type ApplicationField, type ApplicationForm } from "@/lib/applications";
 import { logEvent } from "@/lib/audit";
+import { notifyApplicant } from "@/lib/application-notifications";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -44,7 +45,7 @@ export async function PATCH(request: Request, context: Ctx) {
   if (formRes.error || !formRes.data) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const form = mapForm(formRes.data as unknown as FormRow);
 
-  const body = (await request.json().catch(() => ({}))) as unknown;
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const parsed = validateReviewInput(form, body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
@@ -58,6 +59,30 @@ export async function PATCH(request: Request, context: Ctx) {
   });
   if (!updated) return NextResponse.json({ error: "update_failed" }, { status: 400 });
 
+  await notifyApplicant(updated.discordId, parsed.status, form.title, updated.id, parsed.reviewNote);
+
+  let discordDmSent = false;
+  if (body.sendDiscordDm === true) {
+    const message = typeof body.discordMessage === "string" ? body.discordMessage.trim().slice(0, 1800) : "";
+    if (message && process.env.DISCORD_BOT_TOKEN) {
+      try {
+        const headers = { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`, "Content-Type": "application/json" };
+        const channelResponse = await fetch("https://discord.com/api/v10/users/@me/channels", {
+          method: "POST", headers, body: JSON.stringify({ recipient_id: updated.discordId }),
+        });
+        if (channelResponse.ok) {
+          const channel = await channelResponse.json() as { id?: string };
+          if (channel.id) {
+            const dmResponse = await fetch(`https://discord.com/api/v10/channels/${channel.id}/messages`, {
+              method: "POST", headers, body: JSON.stringify({ content: message }),
+            });
+            discordDmSent = dmResponse.ok;
+          }
+        }
+      } catch { discordDmSent = false; }
+    }
+  }
+
   await logEvent({
     discordId: gate.session.userId,
     username: gate.session.username,
@@ -67,5 +92,5 @@ export async function PATCH(request: Request, context: Ctx) {
     userAgent: gate.userAgent,
   });
 
-  return NextResponse.json({ submission: updated });
+  return NextResponse.json({ submission: updated, discordDmSent, discordDmError: body.sendDiscordDm === true && !discordDmSent ? "Could not send the Discord DM. Check the bot token and the applicant privacy settings." : null });
 }
