@@ -8,7 +8,7 @@ type NotificationRow = { id: string; title: string; body: string; link: string; 
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ authenticated: false, items: [], unreadCount: 0 });
-  await syncUpdateNotifications().catch(() => undefined);
+  void syncUpdateNotifications().catch(() => undefined);
   const db = createAdminClient();
   if (!db) return NextResponse.json({ authenticated: true, items: [], unreadCount: 0, db: false });
   const { data } = await db
