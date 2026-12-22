@@ -15,7 +15,10 @@ export async function requireApplicationPermission(request: Request, required: P
   }
   return { ok: true as const, session, access, userAgent: request.headers.get("user-agent") || "" };
 }
-\nexport const requireApplicationManage = (request: Request) => requireApplicationPermission(request, PERMISSIONS.APPLICATIONS_MANAGE);\n
+
+export const requireApplicationManage = (request: Request) =>
+  requireApplicationPermission(request, PERMISSIONS.APPLICATIONS_MANAGE);
+
 export async function requireApplicationAnyPermission(request: Request, required: PermissionKey[]) {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
