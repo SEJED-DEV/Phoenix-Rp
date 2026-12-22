@@ -2144,7 +2144,7 @@ main[id] {
 /* Phoenix RP — deployment confirmation */
 .staff-update-modal-backdrop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:22px;background:rgba(3,5,9,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .staff-update-modal{width:min(480px,100%);padding:30px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 48%),var(--bg-elev);box-shadow:0 32px 100px rgba(0,0,0,.55)}
-.staff-update-modal-icon{width:42px;height:42px;display:grid;place-items:center;margin-bottom:20px;border:1px solid rgba(227,75,66,.45);border-radius:13px;background:rgba(227,75,66,.12);color:#ff8178;font-weight:900;font-size:20px}
+.staff-update-modal-brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.staff-update-modal-brand img{width:46px;height:46px;object-fit:contain;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.04);padding:5px}.staff-update-modal-brand div{display:grid;gap:3px}.staff-update-modal-brand small{color:var(--ink);font-size:12px;font-weight:850;letter-spacing:.08em}.staff-update-modal-brand span{color:var(--ink-muted);font-size:9px;font-weight:800;letter-spacing:.15em}
 .staff-update-modal>small{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.16em}
 .staff-update-modal h2{margin:10px 0 8px;color:var(--ink);font-size:25px;letter-spacing:-.035em}
 .staff-update-modal>p{margin:0;color:var(--ink-muted);font-size:13px;line-height:1.7}
