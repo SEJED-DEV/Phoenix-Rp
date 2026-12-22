@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireApplicationPermission } from "@/lib/staff/application-access";
 import { ALL_PERMISSIONS, LOCKED_OWNER_DISCORD_ID, PERMISSIONS } from "@/lib/staff/constants";
-import { getSubmission, updateSubmissionReview } from "@/lib/applications-db";
+import { getSubmission, saveSubmissionScores, updateSubmissionReview } from "@/lib/applications-db";
 import { validateReviewInput, type ApplicationField, type ApplicationForm } from "@/lib/applications";
 import { logEvent } from "@/lib/audit";
 import { notifyApplicant } from "@/lib/application-notifications";
@@ -48,6 +48,41 @@ export async function PATCH(request: Request, context: Ctx) {
   const form = mapForm(formRes.data as unknown as FormRow);
 
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+
+  if (body.action === "save_scores") {
+    if (submission.status !== "pending" && submission.status !== "on_hold") {
+      return NextResponse.json({ error: "submission_already_decided" }, { status: 409 });
+    }
+    const rawScores = body.scores && typeof body.scores === "object" && !Array.isArray(body.scores)
+      ? body.scores as Record<string, unknown>
+      : {};
+    const scores: Record<string, number> = {};
+    for (const field of form.fields) {
+      const raw = rawScores[field.key];
+      const score = typeof raw === "number" && Number.isFinite(raw) ? raw : 0;
+      scores[field.key] = Math.min(Math.max(0, Math.round(score * 100) / 100), Math.max(0, field.points));
+    }
+    const totalScore = form.fields.reduce((sum, field) => sum + scores[field.key], 0);
+    const reviewNote = typeof body.reviewNote === "string" ? body.reviewNote.trim().slice(0, 2000) || null : null;
+    const saved = await saveSubmissionScores(db, id, {
+      scores,
+      totalScore: Math.round(totalScore * 100) / 100,
+      reviewerId: gate.session.userId,
+      reviewerName: gate.session.username || gate.session.userId,
+      reviewNote,
+    });
+    if (!saved) return NextResponse.json({ error: "score_save_failed" }, { status: 409 });
+    await logEvent({
+      discordId: gate.session.userId,
+      username: gate.session.username,
+      action: "application.submission.scores_saved",
+      details: { submissionId: id, formId: form.id, slug: form.slug, totalScore: saved.totalScore },
+      page: "/staff/applications",
+      userAgent: gate.userAgent,
+    });
+    return NextResponse.json({ submission: saved, saved: true });
+  }
+
   const parsed = validateReviewInput(form, body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
