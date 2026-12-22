@@ -124,8 +124,8 @@ export async function syncDiscordMemberRoleAssignments(db: Db, members: DiscordG
 }
 
 export async function syncDiscordMemberPage(db: Db, members: DiscordGuildMember[], scanId: string) {
-  await runRoleSyncStage("directory_snapshot_save", () => saveDiscordMemberSnapshots(db, members, scanId));
-  await runRoleSyncStage("role_assignments_sync", () => syncDiscordMemberRoleAssignments(db, members));
+  await saveDiscordMemberSnapshots(db, members, scanId);
+  await syncDiscordMemberRoleAssignments(db, members);
 }
 
 export async function runDiscordRoleDirectoryScan(db: Db, scanId: string, onProgress?: (count: number, pages: number) => void | Promise<void>) {
