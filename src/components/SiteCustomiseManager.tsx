@@ -182,7 +182,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
     void clientLog("staff.site-customization.save.click", { section: key });
     try {
       const response = await fetch("/api/staff/site-customization", { cache: "no-store", method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payloadFor(key)) });
-      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; warnings?: string[] };
+      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; warnings?: string[]; persisted?: { id?: boolean } };
       const errMap: Record<string, string> = {
         db_not_configured: "Database not configured on the server.",
         not_found: "You do not have access to save this.",
@@ -192,11 +192,11 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
       };
       const err = data.error ? (errMap[data.error] || data.error) : "Could not save.";
       const warnings = Array.isArray(data.warnings) ? data.warnings.filter((w): w is string => typeof w === "string") : [];
-      if (response.ok && data.ok === true) {
-        setMessage(warnings.length ? `Saved with changes: ${warnings.join(" ")}` : "Saved.");
+      if (response.ok && data.ok === true && data.persisted?.id === true) {
+        setMessage(warnings.length ? `Saved and verified. ${warnings.join(" ")}` : "Saved and verified.");
         router.refresh();
       } else {
-        setMessage(err);
+        setMessage(data.ok === true ? "The server accepted the save but could not verify the stored configuration. Refresh and check before relying on it." : err);
       }
       setMessageKey(key);
     } catch {
