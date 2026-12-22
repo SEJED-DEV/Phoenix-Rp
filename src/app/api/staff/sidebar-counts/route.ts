@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
-import { PERMISSIONS } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET() {
@@ -25,6 +25,15 @@ export async function GET() {
       applicationsOnHold = holdResult.count ?? 0;
     }
   }
+  const canViewErrors = ALL_PERMISSIONS.every((permission) => permissions.includes(permission));
+  let openErrors = 0;
+  if (canViewErrors) {
+    const db = createAdminClient();
+    if (db) {
+      const { count } = await db.from("error_incidents").select("id", { count: "exact", head: true }).is("resolved_at", null);
+      openErrors = count ?? 0;
+    }
+  }
   let deploymentFailed = false;
   if (canViewUpdates) {
     try {
@@ -32,5 +41,5 @@ export async function GET() {
       deploymentFailed = status.state === "failed";
     } catch {}
   }
-  return NextResponse.json({ applicationsPending, applicationsOnHold, deploymentFailed }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ applicationsPending, applicationsOnHold, deploymentFailed, openErrors }, { headers: { "Cache-Control": "no-store" } });
 }
