@@ -1,3 +1,11 @@
+## 2026-12-22 — Release notification cadence and approval proxy
+
+- Added durable Supabase state for staff release notices, with a 15-minute global dispatch cooldown and a 24-hour reminder cadence while a release remains pending.
+- Resolve pending reminders when a newer release supersedes the previous SHA, the owner starts deployment, or production catches up with GitHub main.
+- Preserve the original public host and protocol through the maintenance reverse proxy so owner approval requests pass same-origin validation behind Cloudflare.
+- Added the release notification cooldown tables to the production migration and consolidated Supabase schema.
+- The deployment-status server is installed separately on the VPS; its logo rendering still needs a read-only inspection before its dynamic branding can be corrected safely.
+
 ## 2026-12-22 — Phoenix Command Suite, profile, and notifications
 
 - Replaced the staff workspace shell and visual system with a new command-suite layout, responsive navigation, animated page transitions, refreshed overview cards, and redesigned deployment center surfaces.
