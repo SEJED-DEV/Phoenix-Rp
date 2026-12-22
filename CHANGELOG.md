@@ -1,3 +1,9 @@
+## 2026-12-22 — Discord network diagnostics and bulk incident export
+
+- Discord member-directory page fetches now retry transient network failures with bounded backoff and retain safe nested network cause details (error name, cause, system code, and syscall) for server incidents.
+- The Errors Center now offers **Copy all incidents**, exporting every stored incident in paginated batches up to a 20,000-record safety limit.
+- Bulk export uses the existing full-access authorization and no-store response policy.
+
 ## 2026-12-22 — Expanded browser diagnostics
 
 - Client incidents now include a privacy-limited browser snapshot: locale/time zone, viewport/screen dimensions, pixel ratio, online and visibility state, service-worker control state, and navigation type.
