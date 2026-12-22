@@ -21,7 +21,7 @@ Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 - **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
 - **Page transitions** — App Router navigation fades and blurs between pages via a named `page-swap` React `ViewTransition` in `src/app/template.tsx` with opacity/filter-only CSS (so fixed chrome stays anchored), a `.page-transition` no-JS fallback, and a broad reduced-motion override.
 - **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and an owner-configured right-click quick menu on desktop. Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
-- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, `/staff/applications` Application Center, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. The owner-only `/staff/updates` center compares the live checkout with GitHub `main`, previews missing commits, detects unpublished server changes, and can build/restart the systemd service only when the checkout is clean. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
+- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, `/staff/applications` Application Center, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. The owner-only `/staff/updates` center reports the automatic deployment service and live release status. A persistent systemd timer checks GitHub `main` approximately every two minutes and automatically applies migrations, builds, restarts, and health-checks approved releases; no manual SSH deployment or Update Center button is required. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
 
 ## Tech stack
 
@@ -124,12 +124,12 @@ supabase/
 - `npm run test` — Vitest test suite
 - `npm run lint` — lint
 
-## Production deployment
+## Production deployment\n\nRoutine releases are deployed automatically after a commit is pushed to GitHub `main`. The host setup enables `phoenix-rp-auto-update.timer`, which checks for updates approximately every two minutes. See [HOSTING.md](./HOSTING.md#automatic-deployments-from-github-main) for the update lifecycle and monitoring commands.
 
-The reference host (`5.175.245.13`) runs this app as a **systemd** service on port **3010** and exposes it through the existing **Cloudflare Tunnel** at **https://next.phoenixrp.online**. The older stack on port `3000` (PM2 `site` + `bot`) still serves `phoenixrp.online` and is intentionally left running and untouched; the apex cutover is deferred to the owner.
+The reference host runs this app as a **systemd** service and exposes it through its own reverse proxy/tunnel. A persistent systemd timer polls GitHub `main` and deploys new releases automatically. Each installation must configure its own domain, tunnel, database, and credentials; the self-hosting guide does not depend on the reference host.
 
 ```bash
-# one command on a fresh Linux host (installs Node if missing, builds, starts systemd)
+# one command on a fresh Linux host (installs Node if missing, builds, starts systemd, enables automatic updates)
 APP_PORT=3010 bash scripts/setup-host.sh
 
 # manual equivalent
