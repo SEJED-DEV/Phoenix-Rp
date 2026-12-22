@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFormBySlug } from "@/lib/applications-db";
@@ -16,6 +17,7 @@ export default async function DynamicApplyPage({ params }: { params: Promise<{ s
   const db = createAdminClient();
   const session = await getSession();
   const form = db ? await getFormBySlug(db, slug, true) : null;
+  if (db && !form) notFound();
   const eligibility = db
     ? await checkApplyEligibility(db, form, session ? { userId: session.userId } : null)
     : { ok: false as const, reason: "unavailable" as const, message: "Applications are not available right now." };
