@@ -117,3 +117,60 @@ export async function fetchDiscordRoles() {
     return { ok: false as const, error: "discord_request_failed", roles: [] as DiscordRole[] };
   }
 }
+
+
+export type DiscordRoleMember = {
+  id: string;
+  username: string;
+  displayName: string;
+  avatar: string;
+};
+
+export async function fetchDiscordRoleMembers(roleId: string) {
+  const token = process.env.DISCORD_BOT_TOKEN?.trim();
+  const guildId = process.env.DISCORD_GUILD_ID?.trim();
+  if (!token || !guildId) return { ok: false as const, error: "discord_not_configured", members: [] as DiscordRoleMember[] };
+
+  const members: DiscordRoleMember[] = [];
+  let after = "0";
+  try {
+    for (let page = 0; page < 100; page += 1) {
+      const url = new URL(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members`);
+      url.searchParams.set("limit", "1000");
+      if (after !== "0") url.searchParams.set("after", after);
+      const response = await fetch(url, {
+        headers: { Authorization: `Bot ${token}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (response.status === 403) {
+        return { ok: false as const, error: "members_intent_required", members: [] as DiscordRoleMember[] };
+      }
+      if (!response.ok) return { ok: false as const, error: "discord_request_failed", members: [] as DiscordRoleMember[] };
+      const batch = await response.json() as Array<{
+        user?: { id?: string; username?: string; global_name?: string | null; avatar?: string | null };
+        roles?: string[];
+      }>;
+      for (const entry of batch) {
+        const user = entry.user;
+        if (!user?.id || !Array.isArray(entry.roles) || !entry.roles.includes(roleId)) continue;
+        const avatar = user.avatar
+          ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
+          : `https://cdn.discordapp.com/embed/avatars/0.png`;
+        members.push({
+          id: user.id,
+          username: user.username || "Unknown user",
+          displayName: user.global_name || user.username || "Unknown user",
+          avatar,
+        });
+      }
+      if (batch.length < 1000) break;
+      const lastId = batch[batch.length - 1]?.user?.id;
+      if (!lastId || lastId === after) break;
+      after = lastId;
+    }
+    return { ok: true as const, error: null, members };
+  } catch {
+    return { ok: false as const, error: "discord_request_failed", members: [] as DiscordRoleMember[] };
+  }
+}
