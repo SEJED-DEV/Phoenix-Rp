@@ -33,9 +33,18 @@ cd "$APP_DIR"
 [[ -d .git ]] || { write_state "blocked" "checking" 100 "Production folder is not a Git checkout."; exit 2; }
 git fetch origin +refs/heads/main:refs/remotes/origin/main
 [[ "$(git branch --show-current)" == "main" ]] || { write_state "blocked" "checking" 100 "Production checkout is not on main. No files changed."; exit 3; }
+
+# A legacy untracked favicon.ico overrides Next.js' dynamic /icon route.
+# Preserve it outside the checkout, then remove it so the uploaded site logo is used.
+LEGACY_FAVICON="$APP_DIR/src/app/favicon.ico"
+if [[ -f "$LEGACY_FAVICON" ]] && ! git -C "$APP_DIR" ls-files --error-unmatch "src/app/favicon.ico" >/dev/null 2>&1; then
+  mkdir -p /root/phoenix-rp-assets-backup
+  cp -n "$LEGACY_FAVICON" "/root/phoenix-rp-assets-backup/favicon.ico.$(date +%Y%m%d%H%M%S)"
+  rm -f "$LEGACY_FAVICON"
+fi
 is_server_asset() {
   case "$1" in
-    bin/*|media-src/*|public/videos/hero.f140.m4a|public/videos/hero.f617.mp4|src/app/favicon.ico) return 0 ;;
+    bin/*|media-src/*|public/videos/hero.f140.m4a|public/videos/hero.f617.mp4) return 0 ;;
     *) return 1 ;;
   esac
 }
