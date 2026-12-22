@@ -1,4 +1,5 @@
 import type { createAdminClient } from "@/lib/supabase/admin";
+import { ALL_PERMISSIONS } from "@/lib/staff/constants";
 
 type DbClient = NonNullable<ReturnType<typeof createAdminClient>>;
 
@@ -53,7 +54,7 @@ export function mapRoleRows(roles: RoleDbRow[], permissions: PermissionDbRow[]):
     locked: !!role.locked,
     is_system: !!role.is_system,
     sort_order: role.sort_order ?? 0,
-    permissions: permissionsByRole.get(role.id) ?? [],
+    permissions: role.locked || role.name === "Owner" ? [...ALL_PERMISSIONS] : permissionsByRole.get(role.id) ?? [],
   }));
 }
 
@@ -69,7 +70,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
       locked: true,
       is_system: true,
       sort_order: 0,
-      permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage", "applications.manage"],
+      permissions: [...ALL_PERMISSIONS],
     },
     {
       id: "admin-default",
