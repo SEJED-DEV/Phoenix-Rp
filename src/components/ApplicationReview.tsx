@@ -8,14 +8,14 @@ type Props = {
   form: ApplicationForm;
   submissions: ApplicationSubmission[];
   canReview?: boolean;
-  currentUserId: string;
-  fullStaffPermissions: boolean;
-  staffApplicantIds: string[];
+  currentUserId?: string;
+  fullStaffPermissions?: boolean;
+  staffApplicantIds?: string[];
 };
 
 type Filter = "all" | "pending" | "on_hold" | "approved" | "denied";
 
-export function ApplicationReview({ form, submissions, canReview = true, currentUserId, fullStaffPermissions, staffApplicantIds }: Props) {
+export function ApplicationReview({ form, submissions, canReview = true, currentUserId = "", fullStaffPermissions = false, staffApplicantIds = [] }: Props) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(submissions.find((s) => s.status === "pending" || s.status === "on_hold")?.id ?? submissions[0]?.id ?? null);
@@ -184,7 +184,7 @@ export function ApplicationReview({ form, submissions, canReview = true, current
                 </div>
               ) : (
                 <div className="app-admin-decision">
-                  <p><strong>Decision:</strong> {selected.status === "on_hold" ? "On hold" : selected.status} · {selected.totalScore ?? 0}/{maxPoints}</p>
+                  <p><strong>Decision:</strong> {selected.status} · {selected.totalScore ?? 0}/{maxPoints}</p>
                   {selected.reviewerName ? <p className="panel-muted">Reviewed by {selected.reviewerName}</p> : null}
                   {selected.reviewNote ? <p className="panel-muted">{selected.reviewNote}</p> : null}
                 </div>
