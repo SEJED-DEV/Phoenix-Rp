@@ -153,6 +153,21 @@ function memberAvatar(userId: string, avatarHash: string | null | undefined) {
  * Discord 429 responses are retried only after Discord's retry_after value;
  * callers also receive the bucket reset delay when the current page exhausts it.
  */
+function describeDiscordNetworkFailure(error: unknown) {
+  const value = error instanceof Error ? error : new Error(String(error ?? "Unknown network failure"));
+  const cause = value.cause && typeof value.cause === "object" ? value.cause as Record<string, unknown> : null;
+  const code = typeof cause?.code === "string" ? cause.code : null;
+  const syscall = typeof cause?.syscall === "string" ? cause.syscall : null;
+  const causeName = typeof cause?.name === "string" ? cause.name : null;
+  return {
+    name: value.name.slice(0, 80),
+    message: value.message.slice(0, 240),
+    causeName,
+    code,
+    syscall,
+  };
+}
+
 export async function fetchDiscordGuildMembersPage(after?: string | null) {
   const token = process.env.DISCORD_BOT_TOKEN?.trim();
   const guildId = process.env.DISCORD_GUILD_ID?.trim();
@@ -219,8 +234,12 @@ export async function fetchDiscordGuildMembersPage(after?: string | null) {
         : 0;
 
       return { ok: true as const, error: null, members, nextAfter, waitMs };
-    } catch {
-      return { ok: false as const, error: "discord_request_failed", members: [] as DiscordGuildMember[] };
+    } catch (error) {
+      const diagnostic = describeDiscordNetworkFailure(error);
+      if (attempt === 3) {
+        return { ok: false as const, error: "discord_network_error", diagnostic, members: [] as DiscordGuildMember[] };
+      }
+      await wait(Math.min(1000 * (attempt + 1), 3000));
     }
   }
 
