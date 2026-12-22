@@ -39,6 +39,10 @@ export function RolesManager({
   const [importOpen, setImportOpen] = useState(false);
   const [selectedDiscordIds, setSelectedDiscordIds] = useState<string[]>([]);
   const [importing, setImporting] = useState(false);
+  const [discordMembers, setDiscordMembers] = useState<{ id: string; username: string; displayName: string; avatar: string }[]>([]);
+  const [discordMembersRoleId, setDiscordMembersRoleId] = useState<string | null>(null);
+  const [discordMembersBusy, setDiscordMembersBusy] = useState(false);
+  const [discordMembersError, setDiscordMembersError] = useState<string | null>(null);
   const selected = useMemo(() => roles.find((r) => r.id === selectedId) ?? null, [roles, selectedId]);
 
   function pick(role: RoleRow) {
@@ -127,6 +131,34 @@ export function RolesManager({
       await refresh();
     } finally {
       setImporting(false);
+    }
+  }
+
+
+  async function viewDiscordMembers() {
+    if (!selected) return;
+    const match = selected.description.match(/Imported from Discord role (\\d{15,22})/);
+    if (!match) return;
+    setDiscordMembersBusy(true);
+    setDiscordMembersError(null);
+    setDiscordMembersRoleId(match[1]);
+    setDiscordMembers([]);
+    try {
+      const response = await fetch(`/api/staff/roles/members?roleId=${encodeURIComponent(match[1])}`, { cache: "no-store" });
+      const data = await response.json().catch(() => ({} as { error?: string; members?: typeof discordMembers }));
+      if (!response.ok) {
+        const messages: Record<string, string> = {
+          members_intent_required: "Enable the Server Members Intent for the Phoenix Discord bot, then try again.",
+          discord_not_configured: "Discord bot token or guild ID is missing on the server.",
+          discord_request_failed: "Discord could not return the member list. Check bot access and try again.",
+        };
+        throw new Error(messages[data.error || ""] || data.error || "Could not load Discord members.");
+      }
+      setDiscordMembers(data.members || []);
+    } catch (error) {
+      setDiscordMembersError(error instanceof Error ? error.message : "Could not load Discord members.");
+    } finally {
+      setDiscordMembersBusy(false);
     }
   }
 
@@ -290,6 +322,21 @@ export function RolesManager({
         <p className="section-kicker">ROLE CONFIGURATION</p>
         <div className="roles-editor-heading"><h2 className="card-title" style={{ marginTop: 8 }}>{selected ? selected.name : "New role"}</h2>{selected ? <span className={`roles-state ${selected.is_active === false ? "is-disabled" : "is-active"}`}>{selected.is_active === false ? "DISABLED" : "ACTIVE"}</span> : <span className="roles-state is-new">NEW ROLE</span>}</div>
         {locked ? <p className="panel-muted" style={{ marginTop: 8 }}>Owner role is locked and cannot be edited or removed.</p> : null}
+        {selected?.description.match(/Imported from Discord role (\\d{15,22})/) ? (
+          <section className="discord-role-members">
+            <div className="discord-role-members-head">
+              <div><strong>Discord members</strong><small>Live membership from the linked Discord role</small></div>
+              <button type="button" className="btn btn-secondary btn-small" onClick={() => void viewDiscordMembers()} disabled={discordMembersBusy}>{discordMembersBusy ? "Loading…" : "Load members"}</button>
+            </div>
+            {discordMembersRoleId === selected.description.match(/Imported from Discord role (\\d{15,22})/)?.[1] ? (
+              discordMembersBusy ? <p className="panel-muted">Fetching members from Discord…</p>
+              : discordMembersError ? <p className="panel-muted">{discordMembersError}</p>
+              : discordMembers.length ? <div className="discord-role-member-list">{discordMembers.map((member) => <div key={member.id}><img src={member.avatar} alt="" /><span><strong>{member.displayName}</strong><small>@{member.username} · {member.id}</small></span></div>)}</div>
+              : <p className="panel-muted">Load the live Discord member list for this role.</p>
+            ) : <p className="panel-muted">Load the live Discord member list for this role.</p>}
+          </section>
+        ) : null}
+
         {selected?.is_active === false ? <p className="role-disabled-notice">This role is disabled. Its assigned members do not receive permissions from it.</p> : null}
         {selected?.name === "User" ? <p className="panel-muted" style={{ marginTop: 8 }}>User is the default role. It can be restyled but cannot be renamed or deleted. Keep at least one role with admin/staff permissions.</p> : null}
 
