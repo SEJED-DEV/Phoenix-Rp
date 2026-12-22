@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => {
   const maybeSingle = vi.fn();
-  const updateEq = vi.fn();
-  const update = vi.fn(() => ({ eq: updateEq }));
+  const savedSingle = vi.fn();
+  const upsertSelect = vi.fn(() => ({ single: savedSingle }));
+  const upsert = vi.fn(() => ({ select: upsertSelect }));
   const selectEq = vi.fn(() => ({ maybeSingle }));
   const select = vi.fn(() => ({ eq: selectEq }));
-  const from = vi.fn(() => ({ select, update }));
+  const from = vi.fn(() => ({ select, upsert }));
   return {
     getSession: vi.fn(),
     getUserAccess: vi.fn(),
@@ -14,8 +15,9 @@ const mocks = vi.hoisted(() => {
     createAdminClient: vi.fn(() => ({ from })),
     logEvent: vi.fn(async () => undefined),
     maybeSingle,
-    updateEq,
-    update,
+    savedSingle,
+    upsertSelect,
+    upsert,
     selectEq,
     select,
     from,
@@ -39,7 +41,7 @@ describe("PATCH /api/staff/site-customization", () => {
     mocks.getUserAccess.mockResolvedValue({ permissions: ["settings.manage"] });
     mocks.isOwner.mockReturnValue(true);
     mocks.maybeSingle.mockResolvedValue({ data: {}, error: null });
-    mocks.updateEq.mockResolvedValue({ error: null });
+    mocks.savedSingle.mockResolvedValue({ data: { id: true }, error: null });
   });
 
   it("updates only the nav column and returns warnings", async () => {
@@ -57,7 +59,7 @@ describe("PATCH /api/staff/site-customization", () => {
     expect(data.ok).toBe(true);
     expect(data.warnings).toContain("Nav link 2 was skipped: a label and safe URL are required.");
     expect(data.values).toEqual({ navLinks: [{ label: "Apply", href: "/apply", external: false }] });
-    expect(mocks.update).toHaveBeenCalledWith({ nav_links: [{ label: "Apply", href: "/apply", external: false }] });
+    expect(mocks.upsert).toHaveBeenCalledWith({ id: true, nav_links: [{ label: "Apply", href: "/apply", external: false }] }, { onConflict: "id" });
     expect(mocks.logEvent).toHaveBeenCalledWith(expect.objectContaining({
       action: "staff.site-customization.update",
       details: { section: "nav", warningCount: 1 },
@@ -84,6 +86,6 @@ describe("PATCH /api/staff/site-customization", () => {
     }));
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "site_settings_read_failed" });
-    expect(mocks.update).not.toHaveBeenCalled();
+    expect(mocks.upsert).not.toHaveBeenCalled();
   });
 });
