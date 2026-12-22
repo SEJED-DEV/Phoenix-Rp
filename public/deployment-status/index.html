@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090b10"><title>Phoenix RP — Deployment Status</title>
+<meta name="theme-color" content="#090b10"><link rel="icon" href="/__phoenix-maintenance-logo"><title>Phoenix RP — Deployment Status</title>
 <style>
 :root{color-scheme:dark;--bg:#090b10;--panel:#11151d;--line:rgba(255,255,255,.09);--muted:#929baa;--ink:#f4f6fb;--accent:#e34b42;--green:#42c58a;--amber:#e8ad52}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,rgba(227,75,66,.16),transparent 55%),var(--bg);color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:28px}
@@ -37,6 +37,7 @@ main{width:min(760px,100%)}.brand{display:flex;align-items:center;gap:12px;margi
 <script>
 const order=["preparing","checking","pulling","installing","migrating","building","restarting","health"];
 const $=id=>document.getElementById(id);
+fetch("/__phoenix-maintenance-brand",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(b=>{if(b?.siteName){$("brand").textContent=b.siteName;document.title=b.siteName+" — Deployment Status";}}).catch(()=>{});
 function render(data){
  const state=data.state||"queued",stage=data.stage||"preparing",progress=Number(data.progress)||0;
  $("state").textContent=state==="success"?"Update complete":state==="failed"?"Update failed":state==="blocked"?"Update blocked":state==="queued"?"Update queued":"Deployment in progress";
