@@ -225,7 +225,8 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
         {navLinks.map((link, index) => (
           <div className="cc-form-grid" key={`nav-${index}`} style={{ marginTop: 12 }}>
             <label className="cc-field"><span>Link {index + 1} label</span><input className="cc-input" value={link.label} onChange={(e) => patchNav(index, { label: e.target.value })} maxLength={40} /></label>
-            <label className="cc-field"><span>Link {index + 1} URL</span><input className="cc-input" value={link.href} onChange={(e) => patchNav(index, { href: e.target.value })} maxLength={200} /></label>
+            <label className="cc-field"><span>Link {index + 1} URL</span><input className="cc-input" value={link.href} onChange={(e) => patchNav(index, { href: e.target.value, external: !e.target.value.startsWith("/") })} maxLength={200} /></label>
+            <label className="cc-perm-item"><input type="checkbox" checked={!!link.external} onChange={(e) => patchNav(index, { external: e.target.checked })} /><span><span className="cc-perm-name">Open in a new tab</span></span></label>
             <button type="button" className="btn btn-ghost btn-small" onClick={() => setNavLinks((rows) => rows.filter((_, i) => i !== index))}>Remove</button>
           </div>
         ))}
