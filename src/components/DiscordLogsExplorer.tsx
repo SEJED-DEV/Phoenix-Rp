@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Channel = { id: string; name: string };
 type Message = {
@@ -17,6 +17,9 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [channelMenuOpen, setChannelMenuOpen] = useState(false);
+  const channelMenuRef = useRef<HTMLDivElement>(null);
+  const channelTriggerRef = useRef<HTMLButtonElement>(null);
 
   const load = useCallback(async (cursor?: string, append = false) => {
     if (!channelId) return;
@@ -27,7 +30,14 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
       if (cursor) params.set("before", cursor);
       const response = await fetch(`/api/staff/logs/discord?${params}`, { cache: "no-store" });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || data.error || "Could not load Discord logs.");
+      if (!response.ok) {
+        const messages: Record<string, string> = {
+          discord_bot_token_missing: "Discord logs are unavailable: DISCORD_BOT_TOKEN is missing from the server environment.",
+          discord_channel_forbidden: "The Discord bot needs View Channel and Read Message History access to this channel.",
+          discord_guild_mismatch: "The configured Discord server ID does not match the Phoenix RP logging server.",
+        };
+        throw new Error(messages[data.error] || data.message || data.error || "Could not load Discord logs.");
+      }
       const incoming = Array.isArray(data.messages) ? data.messages as Message[] : [];
       setMessages((current) => append ? [...current, ...incoming] : incoming);
       setBefore(incoming.length ? incoming[incoming.length - 1].id : null);
@@ -41,6 +51,25 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    if (!channelMenuOpen) return;
+    const closeOnOutside = (event: PointerEvent) => {
+      if (!channelMenuRef.current?.contains(event.target as Node)) setChannelMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setChannelMenuOpen(false);
+        channelTriggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [channelMenuOpen]);
+
   const selected = channels.find((channel) => channel.id === channelId);
   return <div className="logs-explorer">
     <section className="card cc-panel">
@@ -49,13 +78,47 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
         <p className="panel-muted">Live channel history from the Phoenix RP Discord server.</p></div>
         <button type="button" className="btn btn-ghost btn-small" disabled={loading} onClick={() => void load()}>Refresh</button>
       </div>
-      <label className="cc-field" style={{ maxWidth: 420, marginTop: 18 }}><span>Log channel</span>
-        <select className="cc-input" value={channelId} onChange={(event) => { setChannelId(event.target.value); setMessages([]); setBefore(null); }}>
-          {channels.map((channel) => <option key={channel.id} value={channel.id}>#{channel.name}</option>)}
-        </select>
-      </label>
+      <div className="cc-field logs-channel-field" style={{ maxWidth: 420, marginTop: 18 }}>
+        <span id="logs-channel-label">Log channel</span>
+        <div className={`logs-channel-menu${channelMenuOpen ? " is-open" : ""}`} ref={channelMenuRef}>
+          <button
+            ref={channelTriggerRef}
+            type="button"
+            className="logs-channel-trigger"
+            aria-haspopup="listbox"
+            aria-expanded={channelMenuOpen}
+            aria-labelledby="logs-channel-label"
+            onClick={() => setChannelMenuOpen((open) => !open)}
+          >
+            <span className="logs-channel-trigger-name">{selected ? `#${selected.name}` : "Select a channel"}</span>
+            <svg className="logs-channel-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+          {channelMenuOpen ? <div className="logs-channel-popover" role="listbox" aria-labelledby="logs-channel-label">
+            {channels.map((channel) => <button
+              key={channel.id}
+              type="button"
+              role="option"
+              aria-selected={channel.id === channelId}
+              className={`logs-channel-option${channel.id === channelId ? " is-active" : ""}`}
+              onClick={() => {
+                if (channel.id !== channelId) {
+                  setChannelId(channel.id);
+                  setMessages([]);
+                  setBefore(null);
+                  setHasMore(false);
+                }
+                setChannelMenuOpen(false);
+              }}
+            >
+              <span className="logs-channel-hash">#</span>
+              <span>{channel.name}</span>
+              {channel.id === channelId ? <span className="logs-channel-check" aria-hidden="true">✓</span> : null}
+            </button>)}
+          </div> : null}
+        </div>
+      </div>
       <p className="panel-muted" style={{ marginTop: 10 }}>{selected ? `Showing #${selected.name}` : "Select a channel"} · Newest messages first</p>
-      {error ? <p role="alert" className="panel-muted" style={{ marginTop: 12 }}>{error}</p> : null}
+      {error ? <p role="alert" className="panel-muted logs-channel-error" style={{ marginTop: 12 }}>{error}</p> : null}
     </section>
     <section className="card cc-panel">
       {loading && !messages.length ? <p className="panel-muted">Loading messages from Discord…</p> : null}
