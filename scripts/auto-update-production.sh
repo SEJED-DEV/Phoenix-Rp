@@ -24,7 +24,10 @@ if [[ "$(git branch --show-current)" != "main" ]]; then
   exit 0
 fi
 
-# The systemd service holds the shared flock for the full check and deployment.\n# The lock, not the persisted status JSON, is authoritative after crashes/reboots.\n\nlog "Checking origin/main for a new Phoenix RP release."
+# The systemd service holds the shared flock for the full check and deployment.
+# The lock, not the persisted status JSON, is authoritative after crashes/reboots.
+
+log "Checking origin/main for a new Phoenix RP release."
 git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main
 
 dirty="$(git status --porcelain=v1 --untracked-files=all)"
