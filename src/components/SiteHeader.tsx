@@ -108,9 +108,7 @@ export function SiteHeader() {
                           <ShieldIcon /><span>Owner Settings</span>
                         </Link>
                       ) : null}
-                      <a role="menuitem" className="login-dropdown-item" href="/api/auth/logout" onClick={() => { void clientLog("auth.logout.click", { area: "header" }); setOpen(false); }}>
-                        <LogoutIcon /><span>Logout</span>
-                      </a>
+                      <form action="/api/auth/logout" method="post"><button type="submit" role="menuitem" className="login-dropdown-item" onClick={() => { void clientLog("auth.logout.click", { area: "header" }); setOpen(false); }}><LogoutIcon /><span>Logout</span></button></form>
                     </>
                   ) : (
                     <a role="menuitem" className="login-dropdown-item" href={site.loginUrl} onClick={() => { void clientLog("auth.login.click", { area: "header" }); setOpen(false); }}>
