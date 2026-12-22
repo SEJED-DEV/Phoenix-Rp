@@ -213,7 +213,7 @@ export async function PATCH(request: Request, context: Params) {
   if (!historyCheck.data?.length) return NextResponse.json({ error: "role_not_in_history" }, { status: 400 });
   const mappedRole = mappedRoles.find((item) => item.discord_role_id === roleId);
   if (mappedRole && !access.permissions.includes(PERMISSIONS.ROLES_MANAGE) && !access.permissions.includes("members.manage")
-    && mappedRole.permissions.some((permission) => !access.permissions.includes(permission))) {
+    && mappedRole.permissions.some((permission) => !access.permissions.includes(permission as (typeof PERMISSIONS)[keyof typeof PERMISSIONS]))) {
     return NextResponse.json({ error: "role_exceeds_actor_access" }, { status: 403 });
   }
   if ((stored.data?.role_ids as string[] | null)?.includes(roleId)) return NextResponse.json({ error: "role_already_present" }, { status: 409 });
