@@ -83,6 +83,11 @@ export async function GET(request: Request) {
   return NextResponse.json({status},{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request:Request) {
+  let approval: { approved?: boolean } = {};
+  try { approval = await request.json(); } catch { /* missing approval is rejected below */ }
+  if (approval.approved !== true) {
+    return NextResponse.json({ error: "explicit_owner_approval_required" }, { status: 400 });
+  }
   const session=await auth(true);
   if(!session)return NextResponse.json({error:"not_found"},{status:404});
   const origin = request.headers.get("origin");
