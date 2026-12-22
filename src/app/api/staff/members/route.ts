@@ -23,11 +23,13 @@ async function captureSyncFailure(
   db: NonNullable<ReturnType<typeof createAdminClient>>,
   actor: { userId: string; username: string },
   action: SyncAction,
+  scanId: string,
   error: unknown,
 ) {
   const detail = redactDiagnosticText(error instanceof Error ? error.message : String(error ?? "Unknown sync failure"), 3000);
   const stack = redactDiagnosticText(error instanceof Error ? error.stack ?? "" : "", 10000);
   const incidentId = crypto.randomUUID();
+  const scanKey = scanId.replace(/-/g, "").slice(0, 12);
   console.error("[Phoenix RP] Discord member directory sync failed", { incidentId, action, message: detail, stack });
   try {
     await db.from("error_incidents").insert({
@@ -40,7 +42,7 @@ async function captureSyncFailure(
       actor_discord_id: actor.userId,
       actor_username: actor.username,
       environment: process.env.NODE_ENV || "unknown",
-      metadata: { endpoint: "/api/staff/members", method: "POST", action, incidentId },
+      metadata: { endpoint: "/api/staff/members", method: "POST", action, scanKey, incidentId },
       first_seen_at: new Date().toISOString(),
       last_seen_at: new Date().toISOString(),
     });
@@ -53,13 +55,15 @@ async function captureSyncFailure(
 async function resolveSyncFailures(
   db: NonNullable<ReturnType<typeof createAdminClient>>,
   action: SyncAction,
+  scanId: string,
 ) {
   try {
+    const scanKey = scanId.replace(/-/g, "").slice(0, 12);
     await db.from("error_incidents")
       .update({ resolved_at: new Date().toISOString() })
       .eq("source", "api.server")
       .eq("route", "/staff/members")
-      .contains("metadata", { endpoint: "/api/staff/members", method: "POST", action })
+      .contains("metadata", { endpoint: "/api/staff/members", method: "POST", action, scanKey })
       .is("resolved_at", null);
   } catch (error) {
     console.error("[Phoenix RP] Could not resolve recovered Discord sync incidents", error);
@@ -160,7 +164,7 @@ export async function POST(request: Request) {
     try {
       lease = await acquireGlobalDiscordRoleSync(db, scanId, auth.session.userId, true);
     } catch (error) {
-      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_start", error);
+      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_start", scanId, error);
       return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 });
     }
     if (!lease.acquired) {
@@ -182,7 +186,7 @@ export async function POST(request: Request) {
       await releaseGlobalDiscordRoleSync(db, scanId, false, "scan_start_failed").catch((releaseError) => console.error("[Phoenix RP] Could not release failed scan lease", releaseError));
       return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 });
     }
-    await resolveSyncFailures(db, "scan_start");
+    await resolveSyncFailures(db, "scan_start", scanId);
     return NextResponse.json({ ok: true });
   }
 
@@ -208,26 +212,26 @@ export async function POST(request: Request) {
     try {
       await syncDiscordMemberPage(db, page.members, scanId);
     } catch (error) {
-      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_page", error);
+      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_page", scanId, error);
       return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 });
     }
-    await resolveSyncFailures(db, "scan_page");
+    await resolveSyncFailures(db, "scan_page", scanId);
     return NextResponse.json({ count: page.members.length, nextAfter: page.nextAfter, waitMs: page.waitMs });
   }
 
   if (action === "scan_complete") {
     try { await finalizeDiscordMemberDirectoryScan(db, scanId); }
-    catch (error) { const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_complete", error); return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 }); }
+    catch (error) { const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_complete", scanId, error); return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 }); }
     const { error: finishError } = await db.from("discord_member_scans")
       .update({ status: "completed", completed_at: new Date().toISOString() })
       .eq("id", scanId).eq("started_by", auth.session.userId).eq("status", "running");
-    if (finishError) { const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_complete", finishError); return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 }); }
+    if (finishError) { const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_complete", scanId, finishError); return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 }); }
     await releaseGlobalDiscordRoleSync(db, scanId, true);
     await logEvent({
       discordId: auth.session.userId, username: auth.session.username, action: "staff.members.directory.scan",
       details: { scanId }, page: "/staff/members", userAgent: request.headers.get("user-agent") || "",
     });
-    await resolveSyncFailures(db, "scan_complete");
+    await resolveSyncFailures(db, "scan_complete", scanId);
     return NextResponse.json({ ok: true });
   }
 
