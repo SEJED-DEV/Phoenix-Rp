@@ -28,14 +28,18 @@ async function inspect(force = false) {
       git(["rev-list","--count","origin/main..HEAD"]),git(["log","-n","20","--format=%H%x1f%s%x1f%an%x1f%aI","HEAD..origin/main"]),
       git(["diff","--name-status","HEAD..origin/main"]),git(["diff","--shortstat","HEAD..origin/main"])
     ]);
-    const localFiles = dirty ? dirty.split("\n").map((line:string)=>line.slice(3).trim()).filter(Boolean) : [];
+    const allLocalFiles = dirty ? dirty.split("\n").map((line:string)=>line.slice(3).trim()).filter(Boolean) : [];
+    const isServerAsset = (file: string) => file.startsWith("bin/") || file.startsWith("media-src/") ||
+      ["public/videos/hero.f140.m4a","public/videos/hero.f617.mp4","src/app/favicon.ico"].includes(file);
+    const serverAssets = allLocalFiles.filter(isServerAsset);
+    const localFiles = allLocalFiles.filter((file:string)=>!isServerAsset(file));
     const commits = log ? log.split("\n").map((line:string)=>{const [sha,subject,author,date]=line.split("\x1f");return {sha,subject,author,date};}).filter((c:any)=>/^[a-f0-9]{40}$/.test(c.sha)) : [];
     const changedFiles = diff ? diff.split("\n").map((line:string)=>{const [status,...parts]=line.split("\t");return {status,path:parts.join("\t")};}).filter((f:any)=>f.path) : [];
-    const value = {available:true,supported:true,branch,currentSha,remoteSha,behind:Number(behind)||0,ahead:Number(ahead)||0,localChangesCount:localFiles.length,localFiles,commits,changedFiles,diffSummary,checkedAt,error:null};
+    const value = {available:true,supported:true,branch,currentSha,remoteSha,behind:Number(behind)||0,ahead:Number(ahead)||0,localChangesCount:localFiles.length,localFiles,serverAssets,commits,changedFiles,diffSummary,checkedAt,error:null};
     cache={at:Date.now(),value};
     return {...value,job:await readJob()};
   } catch(error) {
-    const value={available:false,supported:process.platform==="linux",branch:"",currentSha:"",remoteSha:"",behind:0,ahead:0,localChangesCount:0,localFiles:[],commits:[],changedFiles:[],diffSummary:"",checkedAt,error:error instanceof Error?error.message.slice(0,300):"Unable to inspect the production checkout."};
+    const value={available:false,supported:process.platform==="linux",branch:"",currentSha:"",remoteSha:"",behind:0,ahead:0,localChangesCount:0,localFiles:[],serverAssets:[],commits:[],changedFiles:[],diffSummary:"",checkedAt,error:error instanceof Error?error.message.slice(0,300):"Unable to inspect the production checkout."};
     cache={at:Date.now(),value};
     return {...value,job:await readJob()};
   }
@@ -55,7 +59,7 @@ export async function GET(request: Request) {
   const session=await auth();
   if(!session)return NextResponse.json({error:"not_found"},{status:404});
   const status=await inspect(new URL(request.url).searchParams.get("refresh") === "1");
-  if(!isOwner(session.userId))return NextResponse.json({status:{available:status.available,behind:status.behind,ahead:status.ahead,localChangesCount:status.localChangesCount,error:status.error}},{headers:{"Cache-Control":"no-store"}});
+  if(!isOwner(session.userId))return NextResponse.json({status:{available:status.available,behind:status.behind,ahead:status.ahead,localChangesCount:status.localChangesCount,serverAssetsCount:status.serverAssets?.length||0,error:status.error}},{headers:{"Cache-Control":"no-store"}});
   return NextResponse.json({status},{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request:Request) {
