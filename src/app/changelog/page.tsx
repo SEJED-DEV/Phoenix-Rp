@@ -32,6 +32,8 @@ function getEntries(siteName: string): Entry[] {
           "A redesigned Staff Operations overview with live Discord metrics, permission-aware quick actions, recently active members, and an account access summary.",
           "A detailed user manual inside /docs and a standalone docs/USER_GUIDE.md for players, applicants, and staff.",
           "A complete independent HOSTING.md guide for deploying a separate copy with your own Supabase project, Discord OAuth application, Linux server, and hostname.",
+          "Server-enforced application approval rules: at least 70/100 points, no self-review, and full-permission administrators required to approve staff applicants.",
+          "Automatic staff workspace refresh every 20 seconds while visible and when returning to the tab, without a full browser reload.",
         ],
       },
       {
