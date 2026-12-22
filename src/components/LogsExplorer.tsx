@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { clientLog } from "@/lib/client-log";
 import { categoryForAction, filterLogRows, labelForAction, summarizeDetails, type LogFilters, type LogRow } from "@/lib/logs";
 
@@ -40,6 +40,14 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<string>("all");
+
+  useEffect(() => {
+    const memberId = new URLSearchParams(window.location.search).get("user");
+    if (memberId && /^\\d{15,22}$/.test(memberId)) {
+      setSelectedUser(memberId);
+      setFilters((current) => ({ ...current, user: memberId }));
+    }
+  }, []);
 
   const users = useMemo(() => Array.from(new Set(rows.map((row) => row.discord_id).filter(Boolean))) as string[], [rows]);
   const visible = useMemo(() => filterLogRows(rows, filters), [rows, filters]);
@@ -132,7 +140,7 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
         <div style={{ marginTop: 16 }}>
           <p className="section-kicker">Per user</p>
           <div className="logs-user-grid" style={{ marginTop: 10 }}>
-            <button type="button" className={`logs-user-chip ${selectedUser === "all" ? "is-active" : ""}`} onClick={() => setSelectedUser("all")}>
+            <button type="button" className={`logs-user-chip ${selectedUser === "all" ? "is-active" : ""}`} onClick={() => { setSelectedUser("all"); update("user", "all"); }}>
               <span>All users</span><strong>{rows.length}</strong>
             </button>
             {perUser.slice(0, 12).map((u) => (
@@ -166,7 +174,7 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
           </label>
           <label className="cc-field">
             <span>User</span>
-            <select className="cc-input" value={filters.user} onChange={(e) => update("user", e.target.value)}>
+            <select className="cc-input" value={filters.user} onChange={(e) => { setSelectedUser(e.target.value); update("user", e.target.value); }}>
               <option value="all">All users</option>
               {users.map((user) => <option key={user} value={user}>{user}</option>)}
             </select>
@@ -186,7 +194,7 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
               <option value="oldest">Oldest first</option>
             </select>
           </label>
-          <button type="button" className="btn btn-ghost btn-small logs-clear" onClick={() => { setFilters(defaultFilters); void clientLog("staff.logs.filter.clear", {}); }}>Clear filters</button>
+          <button type="button" className="btn btn-ghost btn-small logs-clear" onClick={() => { setFilters(defaultFilters); setSelectedUser("all"); void clientLog("staff.logs.filter.clear", {}); }}>Clear filters</button>
         </div>
         {msg ? <p className="panel-muted" style={{ marginTop: 12 }}>{msg}</p> : null}
       </section>
