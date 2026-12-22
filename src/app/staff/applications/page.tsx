@@ -12,8 +12,9 @@ export const metadata = { title: "Application Center" };
 export default async function StaffApplicationsPage() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
-  const canManage = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE);
-  if (!session || !canManage) notFound();
+  const canView = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canCreate = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  if (!session || !canView) notFound();
 
   const db = createAdminClient();
   const [forms, counts] = db ? await Promise.all([listForms(db), listFormCounts(db)]) : [[], {}];
@@ -56,11 +57,11 @@ export default async function StaffApplicationsPage() {
             )}
           </section>
 
-          <section className="card cc-panel">
+          {canCreate ? <section className="card cc-panel">
             <p className="section-kicker">New</p>
             <h2 className="card-title" style={{ marginTop: 8 }}>Create a form</h2>
             <ApplicationCreateForm />
-          </section>
+          </section> : null}
         </div>
       </main>
     );
