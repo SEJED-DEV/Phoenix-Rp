@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import { MobileNav } from "./MobileNav";
 import { useSiteConfig } from "./SiteConfigProvider";
@@ -12,9 +13,11 @@ import { clientLog } from "@/lib/client-log";
 
 export function SiteHeader() {
   const site = useSiteConfig();
+  const pathname = usePathname();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -22,7 +25,10 @@ export function SiteHeader() {
       if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        accountButtonRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
@@ -58,14 +64,14 @@ export function SiteHeader() {
             ) : (
               <Link
                 key={`${item.label}-${item.href}`}
-                className="nav-link"
+                className={`nav-link${pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) ? " is-active" : ""}`}
                 href={item.href}
                 onClick={() => void clientLog("nav.click", { target: item.href, area: "header" })}
               >
                 {item.label}
               </Link>
             ))}
-            {user?.isStaff ? <Link className="nav-link" href="/staff" onClick={() => void clientLog("nav.click", { target: "/staff", area: "header" })}>Staff</Link> : null}
+            {user?.isStaff ? <Link className={`nav-link${pathname === "/staff" || pathname.startsWith("/staff/") ? " is-active" : ""}`} aria-current={pathname === "/staff" || pathname.startsWith("/staff/") ? "page" : undefined} href="/staff" onClick={() => void clientLog("nav.click", { target: "/staff", area: "header" })}>Staff</Link> : null}
           </nav>
 
           <div className="header-actions">
@@ -74,10 +80,12 @@ export function SiteHeader() {
 
             <div className="login-menu" ref={menuRef}>
               <button
+                ref={accountButtonRef}
                 type="button"
                 className={user ? "user-chip-btn" : "btn btn-primary btn-small header-login-btn"}
                 aria-haspopup="menu"
                 aria-expanded={open}
+                aria-controls="public-account-menu"
                 onClick={() => { const next=!open; void clientLog("header.account.toggle", { open: next, authenticated: !!user }); setOpen(next); }}
               >
                 {user ? (
@@ -92,7 +100,7 @@ export function SiteHeader() {
                 <svg className="login-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
               </button>
               {open && (
-                <div className="login-dropdown" role="menu" aria-label={user ? "Account options" : "Login options"}>
+                <div id="public-account-menu" className="login-dropdown" role="menu" aria-label={user ? "Account options" : "Login options"}>
                   {user ? (
                     <>
                       <Link role="menuitem" className="login-dropdown-item" href="/profile" onClick={() => { void clientLog("nav.click", { target: "profile", area: "header" }); setOpen(false); }}>
