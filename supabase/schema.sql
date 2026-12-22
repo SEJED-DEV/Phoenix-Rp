@@ -124,20 +124,31 @@ create table if not exists public.site_settings (
     {"label":"The city","href":"/#city"},
     {"label":"Join","href":"/#join"},
     {"label":"Docs","href":"/docs"},
-    {"label":"Changelog","href":"/changelog"},
-    {"label":"Join Discord","href":"https://discord.gg/rapZCCQBv","external":true}
+    {"label":"Changelog","href":"/changelog"}
   ]'::jsonb,
   context_menu jsonb not null default '[
     {"id":"home","label":"Home","href":"/"},
     {"id":"join","label":"Join","href":"/#join"},
     {"id":"docs","label":"Docs","href":"/docs"},
-    {"id":"discord","label":"Join Discord","href":"https://discord.gg/rapZCCQBv","external":true},
     {"id":"copy","label":"Copy connect code","action":"copy_connect"},
     {"id":"top","label":"Back to top","action":"scroll_top"}
   ]'::jsonb,
   updated_at timestamptz not null default now()
 );
 insert into public.site_settings (id) values (true) on conflict (id) do nothing;
+-- Pull external destinations from their dedicated database columns.
+update public.site_settings
+set nav_links = nav_links || jsonb_build_array(
+  jsonb_build_object('label', 'Join Discord', 'href', discord_url, 'external', true)
+)
+where id = true
+  and not exists (select 1 from jsonb_array_elements(nav_links) item where item->>'label' = 'Join Discord');
+update public.site_settings
+set context_menu = context_menu || jsonb_build_array(
+  jsonb_build_object('id', 'discord', 'label', 'Join Discord', 'href', discord_url, 'external', true)
+)
+where id = true
+  and not exists (select 1 from jsonb_array_elements(context_menu) item where item->>'id' = 'discord');
 alter table public.site_settings enable row level security;
 create policy "Anyone can read site settings" on public.site_settings for select to anon using (true);
 
