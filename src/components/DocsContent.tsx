@@ -39,6 +39,12 @@ export function DocsContent() {
       </div>
 
       {mode === "user" ? <UserDocs site={site} /> : <DevDocs site={site} />}
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">Staff operations</p>
+        <h2 className="docs-heading">Discord and FiveM log sources</h2>
+        <p className="docs-text">The desktop-only <code className="docs-code">/staff/logs</code> page requires staff panel access and asks staff to choose a source each time; the choice is not persisted. Discord Logs and FiveM Logs read message history from the allow-listed channels in Phoenix RP's Discord server <code className="docs-code">1537457377689866431</code>. The server API requires <code className="docs-code">DISCORD_BOT_TOKEN</code>; <code className="docs-code">DISCORD_GUILD_ID</code>, when configured, must match that server ID. The bot needs View Channel and Read Message History in every configured log channel. Channel selection uses the custom staff dropdown. Website Logs remains the separate audit-log explorer.</p>
+      </section>
     </div>
   );
 }
