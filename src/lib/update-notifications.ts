@@ -97,15 +97,29 @@ function once(key: string, task: () => Promise<void>) {
   return pending;
 }
 
-export function notifyStaffReleaseAvailable(sha: string, commitCount: number) {
-  if (!SHA_PATTERN.test(sha)) return Promise.resolve();
-  return once("staff:" + sha, () => publish(
-    "release_available:" + sha,
-    "A new update is ready for staff review",
-    "There is a fresh Phoenix RP update waiting for review. Open the Staff Update Center to see what changed. Nothing goes live until the owner approves it.",
-    "/staff/updates",
-    "staff",
-  ));
+const STAFF_RELEASE_REMINDER_MS = 24 * 60 * 60 * 1000;
+const STAFF_RELEASE_GLOBAL_COOLDOWN_MS = 15 * 60 * 1000;
+
+async function notifyStaffReleaseAvailable(sha: string, commitCount: number) {
+  if (!SHA_PATTERN.test(sha)) return;
+  const db = createAdminClient();
+  if (!db) return;
+  const now = Date.now();
+  const nowIso = new Date(now).toISOString();
+  const { data: state } = await db.from("release_notification_state").select("release_sha,last_notified_at,notification_count,resolved_at").eq("release_sha", sha).maybeSingle();
+  if (state?.resolved_at) return;
+  const lastNotifiedAt = state?.last_notified_at ? new Date(state.last_notified_at).getTime() : 0;
+  if (state && now - lastNotifiedAt < STAFF_RELEASE_REMINDER_MS) return;
+  const { data: throttle } = await db.from("release_notification_throttle").select("last_dispatched_at").eq("id", true).maybeSingle();
+  const lastGlobalDispatch = throttle?.last_dispatched_at ? new Date(throttle.last_dispatched_at).getTime() : 0;
+  if (now - lastGlobalDispatch < STAFF_RELEASE_GLOBAL_COOLDOWN_MS) return;
+  const reminderNumber = Number(state?.notification_count || 0) + 1;
+  const title = reminderNumber === 1 ? "A new Phoenix RP update is ready for review" : "Reminder: a Phoenix RP update is still awaiting approval";
+  const body = reminderNumber === 1 ? "There are " + commitCount + " new commit(s) waiting for staff review. Open the Staff Update Center to review the changes. Nothing goes live until the owner approves it." : "This release is still waiting for owner action after 24 hours. Open the Staff Update Center to review or approve the pending update. Nothing has been deployed automatically.";
+  const published = await publish("release_available:" + sha + ":reminder:" + reminderNumber, title, body, "/staff/updates", "staff");
+  if (!published) return;
+  await db.from("release_notification_state").upsert({ release_sha: sha, last_notified_at: nowIso, notification_count: reminderNumber, resolved_at: null, updated_at: nowIso }, { onConflict: "release_sha" });
+  await db.from("release_notification_throttle").upsert({ id: true, last_dispatched_at: nowIso }, { onConflict: "id" });
 }
 
 export function notifyEveryoneReleaseDeployed(sha: string) {
