@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SettingsNavigation } from "@/components/SettingsNavigation";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
@@ -24,6 +25,7 @@ export default async function StaffSettingsPage() {
         </div>
         <span className="cc-pill"><span className="cc-pill-dot"/> Owner access</span>
       </section>
+      <SettingsNavigation />
       <section className="settings-intro">
         <div><span className="settings-intro-mark">⚙</span><div><strong>Configuration center</strong><p>Changes are saved to the production configuration store and take effect across the site.</p></div></div>
         <span>OWNER ONLY</span>

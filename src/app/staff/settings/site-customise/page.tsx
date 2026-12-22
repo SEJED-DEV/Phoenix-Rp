@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SettingsNavigation } from "@/components/SettingsNavigation";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { SiteCustomiseManager } from "@/components/SiteCustomiseManager";
@@ -17,6 +18,7 @@ export default async function StaffSiteCustomisePage() {
   return (
       <main className="staff-page">
         <div className="container section-stack staff-page-inner">
+          <SettingsNavigation />
           <section className="cc-hero">
             <div>
               <p className="eyebrow">
