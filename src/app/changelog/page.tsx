@@ -19,6 +19,36 @@ type Entry = {
 function getEntries(siteName: string): Entry[] {
   return [
   {
+    version: "Owner Errors & Incident Center",
+    date: "2026-12-22",
+    note: "Automatic application diagnostics and a full-permission incident investigation workspace.",
+    sections: [
+      {
+        title: "Added",
+        items: [
+          "Automatic capture of uncaught browser errors, unhandled promise rejections, root rendering failures, and same-origin API responses with HTTP 500 or higher.",
+          "Persistent Supabase incident records with severity, source, route, occurrence counts, and available signed-in actor context.",
+          "A full-permission-only Errors Center with incident cards, technical details, and a copy action that includes the 60 seconds of recorded activity before the latest occurrence.",
+          "Credential redaction and a best-effort diagnostics intake so reporting failures do not interrupt the original page.",
+          "Migration 20261222000800_error_incident_logger.sql and dedicated monitoring documentation."
+        ]
+      },
+      {
+        title: "Security",
+        items: [
+          "Both the Errors page and its staff APIs require every permission in the current permission registry, enforced server-side.",
+          "The incident report includes only activity already recorded in audit logs; it does not claim to reconstruct unlogged actions."
+        ]
+      },
+      {
+        title: "Deployment note",
+        items: [
+          "This update is committed to GitHub main. Production remains unchanged until explicit owner approval in the Staff Update Center."
+        ]
+      }
+    ]
+  },
+  {
     version: "Discord Role Sync & Staff Directory Update",
     date: "2026-12-22",
     note: "A major staff administration update for importing Discord roles, synchronizing the member directory, and preserving role history.",
