@@ -44,8 +44,9 @@ async function runDirectoryStage<T>(stage: string, operation: () => Promise<T>):
 export async function saveDiscordMemberSnapshots(db: Db, members: DiscordGuildMember[], scanId?: string) {
   if (!members.length) return;
   const ids = members.map((member) => member.id);
-  const { data: previousRows, error: readError } = await runDirectoryStage("directory_read", async () =>
-    await db.from("discord_member_directory").select("discord_id,role_ids").in("discord_id", ids));
+  const { data: previousRows, error: readError } = await runDirectoryStage("directory_read", () =>
+    retryDirectoryRead(async () =>
+      await db.from("discord_member_directory").select("discord_id,role_ids").in("discord_id", ids)));
   if (readError) throw new Error(`directory_read: ${readError.message}`);
   const previous = new Map(((previousRows ?? []) as StoredMember[]).map((row) => [row.discord_id, row]));
   const now = new Date().toISOString();
