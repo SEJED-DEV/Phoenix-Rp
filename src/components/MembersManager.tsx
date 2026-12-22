@@ -107,6 +107,13 @@ export function MembersManager() {
     let count = 0;
     let pages = 0;
     try {
+      const started = await fetch("/api/staff/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "scan_start", scanId }),
+      });
+      const startedData = await started.json().catch(() => ({}));
+      if (!started.ok) throw new Error(String(startedData.error || "Could not start directory sync."));
       while (true) {
         let response: Response;
         let data: Record<string, unknown>;

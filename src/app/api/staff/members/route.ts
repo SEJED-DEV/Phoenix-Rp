@@ -105,6 +105,19 @@ export async function POST(request: Request) {
   const scanId = typeof body?.scanId === "string" ? body.scanId : "";
   if (!/^[0-9a-f-]{36}$/i.test(scanId)) return NextResponse.json({ error: "invalid_scan_id" }, { status: 400 });
 
+  if (action === "scan_start") {
+    const { error } = await db.from("discord_member_scans").insert({
+      id: scanId, started_by: auth.session.userId, status: "running",
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ ok: true });
+  }
+
+  const { data: scan, error: scanError } = await db.from("discord_member_scans")
+    .select("id").eq("id", scanId).eq("started_by", auth.session.userId).eq("status", "running").maybeSingle();
+  if (scanError) return NextResponse.json({ error: scanError.message }, { status: 500 });
+  if (!scan) return NextResponse.json({ error: "scan_not_found" }, { status: 404 });
+
   if (action === "scan_page") {
     const after = typeof body?.after === "string" && body.after ? body.after : null;
     if (after && !/^\d{15,22}$/.test(after)) return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
@@ -128,6 +141,10 @@ export async function POST(request: Request) {
   if (action === "scan_complete") {
     const { error } = await db.from("discord_member_directory").update({ is_in_guild: false }).neq("last_scan_id", scanId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    const { error: finishError } = await db.from("discord_member_scans")
+      .update({ status: "completed", completed_at: new Date().toISOString() })
+      .eq("id", scanId).eq("started_by", auth.session.userId).eq("status", "running");
+    if (finishError) return NextResponse.json({ error: finishError.message }, { status: 500 });
     await logEvent({
       discordId: auth.session.userId, username: auth.session.username, action: "staff.members.directory.scan",
       details: { scanId }, page: "/staff/members", userAgent: request.headers.get("user-agent") || "",

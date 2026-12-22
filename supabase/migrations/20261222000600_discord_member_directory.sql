@@ -35,3 +35,15 @@ alter table public.discord_member_directory enable row level security;
 alter table public.discord_member_role_events enable row level security;
 grant select, insert, update, delete on table public.discord_member_directory to service_role;
 grant select, insert, update, delete on table public.discord_member_role_events to service_role;
+
+create table if not exists public.discord_member_scans (
+  id uuid primary key,
+  started_by text not null,
+  status text not null check (status in ('running','completed','failed')),
+  started_at timestamptz not null default now(),
+  completed_at timestamptz null
+);
+create index if not exists discord_member_scans_started_by_idx
+  on public.discord_member_scans (started_by, started_at desc);
+alter table public.discord_member_scans enable row level security;
+grant select, insert, update, delete on table public.discord_member_scans to service_role;
