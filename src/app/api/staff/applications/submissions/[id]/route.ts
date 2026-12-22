@@ -31,6 +31,8 @@ function mapForm(row: FormRow): ApplicationForm {
 export async function PATCH(request: Request, context: Ctx) {
   const gate = await requireApplicationPermission(request, PERMISSIONS.APPLICATIONS_REVIEW);
   if (!gate.ok) return gate.response;
+  const reviewerAccess = gate.access;
+  if (!reviewerAccess) return NextResponse.json({ error: "reviewer_access_unavailable" }, { status: 503 });
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
   const { id } = await context.params;
@@ -72,8 +74,8 @@ export async function PATCH(request: Request, context: Ctx) {
       row.staff_roles?.is_active !== false && (row.staff_roles?.staff_role_permissions ?? []).some((permission) => permission.permission_key === PERMISSIONS.PANEL_ACCESS)
     );
     if (applicantIsStaff) {
-      const reviewerIsAdmin = gate.session.userId === LOCKED_OWNER_DISCORD_ID || gate.access.roles.some((role) => /admin/i.test(role.name));
-      const reviewerHasFullPermissions = reviewerIsAdmin && ALL_PERMISSIONS.every((permission) => gate.access.permissions.includes(permission));
+      const reviewerIsAdmin = gate.session.userId === LOCKED_OWNER_DISCORD_ID || reviewerAccess.roles.some((role) => /admin/i.test(role.name));
+      const reviewerHasFullPermissions = reviewerIsAdmin && ALL_PERMISSIONS.every((permission) => reviewerAccess.permissions.includes(permission));
       if (!reviewerHasFullPermissions) {
         return NextResponse.json({ error: "full_permissions_required_for_staff_applicant", message: "Only an administrator with every staff permission can approve an application submitted by a staff member." }, { status: 403 });
       }
