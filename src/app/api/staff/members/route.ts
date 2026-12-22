@@ -55,7 +55,7 @@ export async function GET() {
     .filter((member) => member.discord_id !== LOCKED_OWNER_DISCORD_ID)
     .map((member) => {
       const roleIds = assignments.get(member.discord_id) ?? [];
-      const memberRoles = roleIds.map((id) => roleById.get(id)).filter((role) => !!role);
+      const memberRoles = roleIds.flatMap((id) => { const role = roleById.get(id); return role ? [role] : []; });
       return {
         discordId: member.discord_id,
         username: member.username,
