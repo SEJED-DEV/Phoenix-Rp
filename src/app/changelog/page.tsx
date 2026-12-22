@@ -19,6 +19,42 @@ type Entry = {
 function getEntries(siteName: string): Entry[] {
   return [
   {
+    version: "Phoenix RP — Public Navigation & Operations Patch",
+    date: "2026-12-22",
+    note: "A broad quality-of-life release focused on consistent navigation, staff operations, applications, documentation, and safer production updates.",
+    sections: [
+      {
+        title: "Added",
+        items: [
+          "Shared desktop navigation, mobile bottom bar, account dropdown, and footer across every public page, including applications, profile, documentation, changelog, and legal pages.",
+          "Database-driven application form routes so every active form published in the Apply Center opens its own page.",
+          "A first-party Phoenix RP 404 page with the configured community logo and clear routes back to the homepage and help guide.",
+          "A redesigned Staff Operations overview with live Discord metrics, permission-aware quick actions, recently active members, and an account access summary.",
+          "A detailed user manual inside /docs and a standalone docs/USER_GUIDE.md for players, applicants, and staff.",
+          "A complete independent HOSTING.md guide for deploying a separate copy with your own Supabase project, Discord OAuth application, Linux server, and hostname.",
+        ],
+      },
+      {
+        title: "Fixed",
+        items: [
+          "The missing mobile account dropdown on application pages by rendering the shared SiteHeader and MobileNav consistently across public routes.",
+          "Relative uploaded logo and favicon resolution so the dynamic /icon route uses the deployed app host, matching the navbar instead of a different canonical host.",
+          "The owner Update Center's same-origin validation behind Cloudflare/reverse proxies, which could reject valid deployment requests with HTTP 403.",
+          "The post-confirmation deployment redirect so accepted updates open the live /deployment-status/ progress page.",
+          "Unknown application slugs now use the custom 404 experience instead of an empty application state.",
+        ],
+      },
+      {
+        title: "Improved",
+        items: [
+          "Removed the recent Audit event feed from the Staff overview; the dedicated Activity Logs module remains available.",
+          "Refined the documentation layout with a clearer hierarchy, responsive guide switcher, readable content panels, and mobile spacing.",
+          "Documented and enforced the repository's main-only workflow: direct commits to main, no branches or pull requests unless the owner explicitly requests them, and detailed release-note-style commit descriptions.",
+        ],
+      },
+    ],
+  },
+  {
     version: "Website update",
     date: "2026-12-18",
     note: "Latest website improvements.",
