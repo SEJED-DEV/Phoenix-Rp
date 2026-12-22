@@ -36,3 +36,20 @@ Apply `supabase/migrations/20261222000800_error_incident_logger.sql` to an exist
 ## Hosting and machine requirements
 
 No separate worker, queue, or third-party monitoring service is required. The existing Phoenix RP runtime and Supabase database store incidents. The recommended production machine remains **2 vCPU, 4 GB RAM, and 40 GB SSD** on Ubuntu/Debian. If the same VPS also hosts Supabase/PostgreSQL, use **at least 4 vCPU and 8–16 GB RAM**. A Linux VPS is recommended; compatible managed Node/container platforms are documented in [HOSTING.md](../HOSTING.md). Static-only hosting is not supported.
+
+
+## Discord member-directory sync diagnostics
+
+The `POST /api/staff/members` scan workflow records server-side incidents for failed `scan_start`, `scan_page`, and `scan_complete` operations. Each record includes a sanitized exception and stack when available, a safe operation name, actor identity, and a correlation ID. The browser receives a generic `sync_failed` response and the incident ID; raw database or Discord exception text is not returned.
+
+A server-recorded incident is automatically resolved only when the same operation succeeds for the same scan. A successful page from another scan, a page from a different stage, or an unrelated API request cannot resolve it. Client-side HTTP failure records remain separate from server operation records.
+
+Diagnostic metadata never includes the scan UUID, cursor, request body, Discord tokens, cookies, or authorization headers. The server logs the correlation ID and sanitized error for operational investigation.
+
+## Site settings and rendering
+
+The site configuration reader uses Next.js `connection()` before querying Supabase. This marks the settings read as request-time work when Cache Components are enabled, avoiding a fetch continuing after prerender completion. If the database is unavailable, the existing safe default configuration remains in effect.
+
+## Runtime and hosting
+
+This change adds no worker, timer, or additional service. The existing deployment sizing remains recommended at **2 vCPU, 4 GB RAM, and 40 GB SSD** (or **4 vCPU and 8–16 GB RAM** when Supabase/PostgreSQL share the VPS). A Linux VPS remains the reference environment. Railway, Render, and Fly.io require platform-specific scheduling/deployment adjustments; Vercel requires background-worker separation for long-running Discord scans; static-only hosting is unsupported. See [HOSTING.md](../HOSTING.md).
