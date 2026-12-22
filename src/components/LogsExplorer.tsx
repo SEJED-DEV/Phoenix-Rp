@@ -44,7 +44,7 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
 
   useEffect(() => {
     const memberId = new URLSearchParams(window.location.search).get("user");
-    if (memberId && /^\\d{15,22}$/.test(memberId)) {
+    if (memberId && /^\d{15,22}$/.test(memberId)) {
       setSelectedUser(memberId);
       setFilters((current) => ({ ...current, user: memberId }));
     }
