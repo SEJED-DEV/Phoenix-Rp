@@ -19,7 +19,13 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const exportAll = url.searchParams.get("all") === "1";
-  const columns = "id,source,severity,message,stack,route,actor_discord_id,actor_username,user_agent,environment,metadata,occurrences,first_seen_at,last_seen_at,created_at,resolved_at";
+  const quietPeriodCutoff = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+  const { error: autoResolveError } = await db.from("error_incidents").update({
+    resolved_at: new Date().toISOString(),
+    resolution_note: "Automatically resolved: no new occurrence was recorded for 48 hours after the last observed occurrence. This inactivity-based closure does not confirm that the underlying cause was fixed.",
+  }).is("resolved_at", null).lte("last_seen_at", quietPeriodCutoff);
+  if (autoResolveError) console.error("[error-center] Could not auto-resolve quiet incidents", autoResolveError);
+  const columns = "id,source,severity,message,stack,route,actor_discord_id,actor_username,user_agent,environment,metadata,occurrences,first_seen_at,last_seen_at,created_at,resolved_at,resolution_note";
   if (!exportAll) {
     const { data, error } = await db.from("error_incidents")
       .select(columns)
