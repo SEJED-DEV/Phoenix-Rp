@@ -14,6 +14,7 @@ type UserRoleJoinRow = {
     description: string;
     locked: boolean;
     is_system: boolean;
+    is_active?: boolean;
     staff_role_permissions: { permission_key: string }[] | null;
   } | null;
 };
@@ -73,7 +74,7 @@ export async function getUserAccess(discordId: string) {
     };
   }
   let roleRows: unknown[] | null = null;
-  const q = "role_id, staff_roles(id,name,color,icon,description,locked,is_system,staff_role_permissions(permission_key))";
+  const q = "role_id, staff_roles(id,name,color,icon,description,locked,is_system,is_active,staff_role_permissions(permission_key))";
   const qFallback = "role_id, staff_roles(id,name,color,description,locked,is_system,staff_role_permissions(permission_key))";
   const res = await db.from("staff_user_roles").select(q).eq("discord_id", discordId);
   if (res.error) {
@@ -86,7 +87,7 @@ export async function getUserAccess(discordId: string) {
   const roles: StaffRole[] = ((roleRows ?? []) as unknown as UserRoleJoinRow[]).map((row) => {
     const r = row.staff_roles;
     const perms = (r?.staff_role_permissions ?? []).map((p) => p.permission_key).filter((p): p is PermissionKey => (Object.values(PERMISSIONS) as string[]).includes(p));
-    return { id: r?.id || row.role_id, name: r?.name || "Role", color: r?.color || "#8aa0b8", icon: r?.icon || (r?.name === 'Owner' ? 'crown' : r?.name === 'Admin' ? 'shield' : 'user'), description: r?.description || "", locked: !!r?.locked, is_system: !!r?.is_system, permissions: perms };
+    return { id: r?.id || row.role_id, name: r?.name || "Role", color: r?.color || "#8aa0b8", icon: r?.icon || (r?.name === 'Owner' ? 'crown' : r?.name === 'Admin' ? 'shield' : 'user'), description: r?.description || "", locked: !!r?.locked, is_system: !!r?.is_system, permissions: r?.is_active === false ? [] : perms };
   });
   // locked owner always has all permissions
   const isLockedOwner = discordId === LOCKED_OWNER_DISCORD_ID;

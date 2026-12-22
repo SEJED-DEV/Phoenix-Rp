@@ -53,5 +53,5 @@ export const PERMISSION_DESCRIPTIONS: Record<PermissionKey, string> = {
   "updates.manage": "Allows the member to inspect GitHub release status and trigger production application deployments. Reserved for trusted operators.",
 };
 
-export const ROLE_ICONS = ["crown", "shield", "star", "bolt", "wrench", "user"] as const;
+export const ROLE_ICONS = ["crown", "shield", "star", "bolt", "wrench", "user", "users", "sword", "heart", "flame", "gem", "trophy", "briefcase", "code", "headset", "camera", "compass", "flag", "badge", "leaf", "sparkles", "building", "rocket", "eye"] as const;
 export type RoleIconName = (typeof ROLE_ICONS)[number];

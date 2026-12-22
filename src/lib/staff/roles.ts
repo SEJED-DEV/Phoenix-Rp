@@ -11,6 +11,7 @@ export type StaffRoleRow = {
   description: string;
   locked: boolean;
   is_system: boolean;
+  is_active: boolean;
   sort_order: number;
   permissions: string[];
 };
@@ -23,6 +24,7 @@ type RoleDbRow = {
   description: string | null;
   locked: boolean | null;
   is_system: boolean | null;
+  is_active?: boolean | null;
   sort_order?: number | null;
 };
 
@@ -53,6 +55,7 @@ export function mapRoleRows(roles: RoleDbRow[], permissions: PermissionDbRow[]):
     description: role.description || "",
     locked: !!role.locked,
     is_system: !!role.is_system,
+    is_active: role.is_active !== false,
     sort_order: role.sort_order ?? 0,
     permissions: role.locked || role.name === "Owner" ? [...ALL_PERMISSIONS] : permissionsByRole.get(role.id) ?? [],
   }));
@@ -69,6 +72,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
       description: "Locked owner",
       locked: true,
       is_system: true,
+      is_active: true,
       sort_order: 0,
       permissions: [...ALL_PERMISSIONS],
     },
@@ -100,7 +104,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
 export async function listStaffRoles(db: DbClient): Promise<StaffRoleRow[]> {
   const rolesRes = await db
     .from("staff_roles")
-    .select("id,name,color,icon,description,locked,is_system,sort_order")
+    .select("id,name,color,icon,description,locked,is_system,is_active,sort_order")
     .order("sort_order")
     .order("name");
   if (rolesRes.error) return [];
@@ -115,7 +119,7 @@ export async function listEditableAdminPermissionsByRole(db: DbClient) {
   const result: Record<string, string[]> = {};
   for (const role of roles) {
     if (role.locked || role.name === "Owner") continue;
-    result[role.id] = role.permissions;
+    result[role.id] = role.is_active ? role.permissions : [];
   }
   return result;
 }
