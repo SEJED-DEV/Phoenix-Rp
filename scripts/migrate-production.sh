@@ -65,7 +65,7 @@ found=0
 for file in "$MIGRATIONS_DIR"/*.sql; do
   [[ -f "$file" ]] || continue
   version="$(basename "$file" .sql)"
-  [[ "$version" =~ ^[0-9]{14}_.+ ]] || { echo "Invalid migration filename: $file"; exit 23; }
+  [[ "$version" =~ ^[0-9]{14}_[A-Za-z0-9_-]+$ ]] || { echo "Invalid migration filename: $file"; exit 23; }
   found=1
   already_applied=$(psql_run -Atc "select exists(select 1 from public.phoenix_schema_migrations where version = '$version')::text;")
   if [[ "$already_applied" == "true" ]]; then
