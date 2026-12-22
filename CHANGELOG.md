@@ -1,3 +1,13 @@
+## 2026-12-22 — Discord role directory, member history, and deployment documentation
+
+- Added a global Discord member/role directory sync with one shared lock, Discord rate-limit retries, manual owner-triggered scans, and a daily 24-hour scheduler.
+- Added Discord role import and login-time mapping into Phoenix site roles, while preserving manually assigned roles and respecting intentionally excluded role mappings.
+- Added member role history, departure cleanup, and controlled restoration records; external actor details are shown only when Discord audit data can verify them.
+- Added persistent application review score saving and updated the staff settings labels for Manage Site Roles.
+- Added deployment-machine sizing and hosting-platform guidance to the self-hosting documentation.
+- Fixed the internal Discord sync route's Next.js Cache Components build incompatibility by removing the unsupported `dynamic = "force-dynamic"` route export. The route remains request-driven through its handlers.
+- The first attempted deployment of this feature set failed at the build stage and was rolled back. Migration `20261222000700_discord_role_sync_scheduler` was successfully applied and remains in the database; this changelog entry does not mean the release is deployed.
+
 ## 2026-12-22 — Application review safeguards and live staff workspace
 
 - Added a floating, translucent glass navigation rail for desktop staff workspaces (1200px and wider), retaining the existing collapsible rail, compact-screen layout, and mobile drawer/bottom navigation.
