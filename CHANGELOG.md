@@ -1,3 +1,13 @@
+## 2026-12-22 — Owner Errors & Incident Center
+
+- Added automatic capture for uncaught browser errors, unhandled promise rejections, Next.js root rendering failures, and same-origin API responses returning HTTP 500 or higher.
+- Added persistent Supabase incident records with deduplication, timestamps, source, route, severity, occurrence counts, and available signed-in actor context.
+- Added a full-permission-only Staff Errors Center with incident cards, technical details, refresh, and a copyable JSON report containing the 60 seconds of recorded activity immediately before the latest occurrence.
+- Added server-side permission enforcement for both the page and incident APIs; access requires every permission in the current permission registry.
+- Redact credential-like fields and values from diagnostic text and activity metadata. Diagnostic intake is best-effort and must not interrupt the original request or page.
+- Added migration `20261222000800_error_incident_logger.sql`. Apply the repository migrations to existing Supabase installations before expecting incident persistence.
+- This release is committed to GitHub `main`; production remains unchanged until explicit owner approval in the Staff Update Center.
+
 ## 2026-12-22 — Discord role directory, member history, and deployment documentation
 
 - Added a global Discord member/role directory sync with one shared lock, Discord rate-limit retries, manual owner-triggered scans, and a daily 24-hour scheduler.
