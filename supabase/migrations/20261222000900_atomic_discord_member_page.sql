@@ -15,7 +15,7 @@ declare
   previous_roles text[];
   member_count integer := 0;
   member_exists boolean;
-  role_id text;
+  v_role_id text;
 begin
   if p_members is null or jsonb_typeof(p_members) <> 'array' then
     raise exception 'p_members must be a JSON array';
@@ -65,18 +65,18 @@ begin
     if member_exists then
       -- Role history is derived from the locked previous snapshot and is committed
       -- in the same transaction as the new snapshot and assignment set.
-      for role_id in select unnest(member_roles) except select unnest(previous_roles)
+      for v_role_id in select unnest(member_roles) except select unnest(previous_roles)
       loop
         insert into public.discord_member_role_events
           (discord_id, role_id, action, reason, source)
-        values (member_id, role_id, 'added',
+        values (member_id, v_role_id, 'added',
           'Detected during directory sync.', 'discord_scan');
       end loop;
-      for role_id in select unnest(previous_roles) except select unnest(member_roles)
+      for v_role_id in select unnest(previous_roles) except select unnest(member_roles)
       loop
         insert into public.discord_member_role_events
           (discord_id, role_id, action, reason, source)
-        values (member_id, role_id, 'removed',
+        values (member_id, v_role_id, 'removed',
           'Detected during directory sync.', 'discord_scan');
       end loop;
     end if;
