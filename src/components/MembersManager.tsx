@@ -218,6 +218,10 @@ export function MembersManager() {
   }
 
   const currentRoleIds = new Set(profile?.currentRoles.map((role) => role.id) || []);
+  const latestEventIds = new Map<string, string>();
+  for (const event of profile?.history || []) {
+    if (!latestEventIds.has(event.roleId)) latestEventIds.set(event.roleId, event.id);
+  }
   const isSelectedSelf = profile?.discordId === capabilities?.actorDiscordId;
   const canEditProfile = !!profile && !profile.isProtected
     && (isSelectedSelf ? !!capabilities?.manageSelf : (!profile.isStaff || !!capabilities?.manageStaff));
@@ -349,7 +353,7 @@ export function MembersManager() {
                   <div className="member-timeline">
                     {profile.history.map((event) => {
                       const removed = event.action === "removed";
-                      const restorable = removed && profile.canRestore && !currentRoleIds.has(event.roleId) && profile.liveStatus === "online" && !profile.isProtected
+                      const restorable = removed && latestEventIds.get(event.roleId) === event.id && profile.canRestore && !currentRoleIds.has(event.roleId) && profile.liveStatus === "online" && !profile.isProtected
                         && (isSelectedSelf ? profile.canManageSelf : (!profile.isStaff || profile.canManageStaff));
                       return (
                         <article className="member-timeline-item" key={event.id}>
