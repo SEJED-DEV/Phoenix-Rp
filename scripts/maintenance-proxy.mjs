@@ -9,13 +9,21 @@ const PROXY_PORT = Number(process.env.PHOENIX_MAINTENANCE_PROXY_PORT || 3012);
 const STATE_FILE = process.env.PHOENIX_UPDATE_STATE_FILE || "/var/lib/phoenix-rp-updater/status.json";
 const LOGO_FILE = process.env.PHOENIX_UPDATE_LOGO_FILE || "/var/lib/phoenix-rp-updater/site-logo";
 const LOGO_TYPE_FILE = process.env.PHOENIX_UPDATE_LOGO_TYPE_FILE || "/var/lib/phoenix-rp-updater/site-logo.type";
+const SITE_NAME_FILE = process.env.PHOENIX_UPDATE_SITE_NAME_FILE || "/var/lib/phoenix-rp-updater/site-name.txt";
 const PAGE_FILE = process.env.PHOENIX_MAINTENANCE_PAGE || "/opt/phoenix-rp/scripts/maintenance-screen.html";
 
-let pagePromise;
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
 async function maintenancePage() {
-  pagePromise ??= readFile(PAGE_FILE);
-  try { return await pagePromise; }
-  catch { pagePromise = null; return Buffer.from("<!doctype html><title>Phoenix RP update</title><h1>Phoenix RP is temporarily unavailable.</h1><p>Please check back shortly.</p>"); }
+  let html;
+  try { html = await readFile(PAGE_FILE, "utf8"); }
+  catch { html = "<!doctype html><title>Phoenix RP update</title><h1>Service update in progress</h1><p>Please check back shortly.</p>"; }
+  let siteName = "Phoenix RP";
+  try { siteName = (await readFile(SITE_NAME_FILE, "utf8")).trim() || siteName; } catch {}
+  return Buffer.from(html.replaceAll("__PHOENIX_SITE_NAME__", escapeHtml(siteName)));
 }
 async function status() {
   try { return JSON.parse(await readFile(STATE_FILE, "utf8")); }
