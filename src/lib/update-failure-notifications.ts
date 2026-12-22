@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
+import { sendBrowserPush } from "@/lib/application-notifications";
 
 export async function notifyDeploymentFailure(job: { state?: string; updatedAt?: string; message?: string }) {
   if (job.state !== "failed") return;
@@ -26,5 +27,6 @@ export async function notifyDeploymentFailure(job: { state?: string; updatedAt?:
     link: "/staff/updates/logs",
     kind,
   }));
-  await db.from("notifications").insert(rows);
+  const { error } = await db.from("notifications").insert(rows);
+  if (!error) await sendBrowserPush(db, rows);
 }
