@@ -11,7 +11,7 @@ const SHA_PATTERN = /^[a-f0-9]{40}$/;
 const run = promisify(execFile);
 let lastSyncAt = 0;
 let syncInFlight: Promise<void> | null = null;
-const inFlight = new Map<string, Promise<void>>();
+const inFlight = new Map<string, Promise<unknown>>();
 
 async function publish(kind: string, title: string, body: string, link: string, audience: "staff" | "everyone"): Promise<boolean> {
   const db = createAdminClient();
@@ -93,7 +93,7 @@ async function publish(kind: string, title: string, body: string, link: string, 
   return insertedAny;
 }
 
-function once(key: string, task: () => Promise<void>) {
+function once(key: string, task: () => Promise<unknown>) {
   const current = inFlight.get(key);
   if (current) return current;
   const pending = task().finally(() => inFlight.delete(key));
