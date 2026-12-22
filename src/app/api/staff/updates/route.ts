@@ -77,14 +77,23 @@ async function auth(ownerOnly=false) {
 export async function GET(request: Request) {
   const session=await auth();
   if(!session)return NextResponse.json({error:"not_found"},{status:404});
-  const status=await inspect(new URL(request.url).searchParams.get("refresh") === "1");
+  const forceRefresh = new URL(request.url).searchParams.get("refresh") === "1";
+  if (forceRefresh && isOwner(session.userId)) {
+    try {
+      await git(["fetch","--quiet","origin","+refs/heads/main:refs/remotes/origin/main"]);
+      cache = null;
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message.slice(0,300) : "Could not refresh GitHub main." }, { status: 503 });
+    }
+  }
+  const status=await inspect(forceRefresh);
   if(!isOwner(session.userId))return NextResponse.json({status:{available:status.available,behind:status.behind,ahead:status.ahead,localChangesCount:status.localChangesCount,serverAssetsCount:status.serverAssets?.length||0,error:status.error}},{headers:{"Cache-Control":"no-store"}});
   return NextResponse.json({status},{headers:{"Cache-Control":"no-store"}});
 }
 export async function POST(request:Request) {
-  let approval: { approved?: boolean } = {};
+  let approval: { approved?: boolean; approvedSha?: string } = {};
   try { approval = await request.json(); } catch { /* missing approval is rejected below */ }
-  if (approval.approved !== true) {
+  if (approval.approved !== true || !/^[a-f0-9]{40}$/.test(approval.approvedSha || "")) {
     return NextResponse.json({ error: "explicit_owner_approval_required" }, { status: 400 });
   }
   const session=await auth(true);
@@ -122,6 +131,7 @@ export async function POST(request:Request) {
   if(status.branch!=="main")return NextResponse.json({error:"The production checkout must be on main."},{status:409});
   if(status.localChangesCount||status.ahead)return NextResponse.json({error:"Local server changes were detected. Review and publish approved application changes directly to GitHub main, then retry the update."},{status:409});
   if(!status.behind)return NextResponse.json({error:"The application is already up to date."},{status:409});
+  if(status.remoteSha !== approval.approvedSha)return NextResponse.json({error:"GitHub main changed after your review. Refresh the Update Center and review the new release before approving."},{status:409});
   if(status.job&&["queued","running"].includes(status.job.state))return NextResponse.json({error:"An update is already running."},{status:409});
   try {
     const script=join(process.cwd(),"scripts","update-production.sh");
