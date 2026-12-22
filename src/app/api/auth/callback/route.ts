@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
       : `https://cdn.discordapp.com/embed/avatars/${Number.parseInt(user.discriminator || "0", 10) % 5}.png`;
 
     // Store profile + roles + welcome notification in DB (best-effort).
-    await upsertProfile({ discordId: user.id, username: user.username, avatar });
+    await upsertProfile({ discordId: user.id, username: user.username, avatar, accessToken: access_token });
     await logEvent({ discordId: user.id, username: user.username, action: "auth.login.success", page: "/api/auth/callback", userAgent: req.headers.get("user-agent") || "" });
 
     const token = await createSession({
