@@ -117,7 +117,7 @@ function UserDocs({ site }: { site: SiteConfig }) {
           <li className="docs-list-item"><strong>Sign in with Discord.</strong> Applications are linked to your Discord account so staff can identify the submission.</li>
           <li className="docs-list-item"><strong>Check eligibility.</strong> Some forms require specific Discord roles. Depending on the rules configured for that form, you may need at least one allowed role, every required role, and must not have any excluded role. If you are not eligible, the form explains that it cannot be submitted.</li>
           <li className="docs-list-item"><strong>Answer every question carefully.</strong> Read the wording and any instructions before submitting. Do not submit jokes, copied answers, or information that is not yours.</li>
-          <li className="docs-list-item"><strong>Submit once and wait.</strong> The system prevents more than one pending submission per form. If you already have a pending application, wait for staff to review it instead of submitting another.</li>
+          <li className="docs-list-item"><strong>Submit once and wait.</strong> The system prevents more than one active submission per form. An application that is pending or on hold remains active; wait for staff to complete the review instead of submitting another.</li>
         </ol>
         <h3 className="docs-card-title">What happens after submission?</h3>
         <p className="docs-text">Your application is stored for the staff team to review. Staff may score answers, place the application on hold, approve, or deny the submission. Approval requires at least 70/100. Applicants cannot review their own submissions, including staff members. Approval of an application submitted by a staff member is restricted to reviewers with every staff permission. Applicants receive website notifications for submission and status changes; staff may optionally send a separate Discord direct message. Approval does not automatically assign a Discord role or guarantee an in-game position.</p>
@@ -335,9 +335,9 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           the seeded <code className="docs-code">whitelist</code> form carries the exact 12 questions and 100-point rubric.
           <code className="docs-code">allowed_discord_role_ids</code> is optional: empty allows any logged-in Discord member,
           otherwise <code className="docs-code">fetchDiscordMemberRoleIds()</code> checks guild membership and fails closed.
-          A partial unique index allows one <code className="docs-code">pending</code> submission per{" "}
-          <code className="docs-code">(form_id, discord_id)</code>. Review scores are capped per field, decisions
-          (<code className="docs-code">approved|denied</code>) are final, and approval sends no DMs/announcements and assigns
+          A partial unique index allows one active <code className="docs-code">pending</code> submission per{" "}
+          <code className="docs-code">(form_id, discord_id)</code>; an <code className="docs-code">on_hold</code> submission also blocks a duplicate application. Review scores are capped per field, decisions
+          (<code className="docs-code">approved|denied|on_hold</code>) are recorded, approval requires at least 70/100, self-review is forbidden, and staff applicants require a full-permission reviewer. Applicants receive status notifications, and a reviewer can optionally send a Discord DM. Approval does not automatically assign
           no Discord roles automatically. Staff access requires <code className="docs-code">panel.access</code> plus{" "}
           <code className="docs-code">applications.manage</code> (Owner always has it; Whitelister and Head Whitelister
           receive it by name). Historical rows can be imported once via{" "}
