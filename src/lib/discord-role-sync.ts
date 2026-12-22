@@ -1,5 +1,5 @@
 import { fetchDiscordGuildMembersPage, fetchDiscordRoles, type DiscordGuildMember, type DiscordRole } from "@/lib/discord-roles";
-import { saveDiscordMemberSnapshots } from "@/lib/member-directory";
+import { persistDiscordMemberPage } from "@/lib/member-directory";
 import { isProtectedRoleName } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -124,8 +124,7 @@ export async function syncDiscordMemberRoleAssignments(db: Db, members: DiscordG
 }
 
 export async function syncDiscordMemberPage(db: Db, members: DiscordGuildMember[], scanId: string) {
-  await saveDiscordMemberSnapshots(db, members, scanId);
-  await syncDiscordMemberRoleAssignments(db, members);
+  await persistDiscordMemberPage(db, members, scanId);
 }
 
 export async function runDiscordRoleDirectoryScan(db: Db, scanId: string, onProgress?: (count: number, pages: number) => void | Promise<void>) {
