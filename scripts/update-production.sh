@@ -26,7 +26,25 @@ cd "$APP_DIR"
 [[ -d .git ]] || { write_state "blocked" "Production folder is not a Git checkout."; exit 2; }
 git fetch origin +refs/heads/main:refs/remotes/origin/main
 [[ "$(git branch --show-current)" == "main" ]] || { write_state "blocked" "Production checkout is not on main. No files changed."; exit 3; }
-[[ -z "$(git status --porcelain=v1 --untracked-files=all)" ]] || { write_state "blocked" "Local server changes detected. Publish them through a pull request first."; exit 4; }
+# Keep production-only media and bundled tools out of Git without treating them as code changes.
+# Unknown untracked files and all tracked modifications still block deployment.
+is_server_asset() {
+  case "$1" in
+    bin/*|media-src/*|public/videos/hero.f140.m4a|public/videos/hero.f617.mp4|src/app/favicon.ico) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+unpublished="$(git status --porcelain=v1 --untracked-files=all)"
+while IFS= read -r entry; do
+  [[ -z "$entry" ]] && continue
+  code="${entry:0:2}"
+  path="${entry:3}"
+  if [[ "$code" == "??" ]] && is_server_asset "$path"; then
+    continue
+  fi
+  write_state "blocked" "Unpublished code changes were detected. Production-only assets are preserved; review other working-tree changes before deploying."
+  exit 4
+done <<< "$unpublished"
 PREVIOUS_SHA="$(git rev-parse HEAD)"
 git merge-base --is-ancestor "$PREVIOUS_SHA" origin/main || { write_state "blocked" "Checkout cannot fast-forward to main."; exit 5; }
 git merge --ff-only origin/main
