@@ -23,7 +23,7 @@ Incident timestamps are rendered in an explicit UTC ISO-like format. Do not use 
 
 ## Discord member-sync network failures
 
-Discord member-directory page requests retry transient network failures with bounded backoff. If all attempts fail, the server incident records a safe network diagnostic snapshot containing the error name/message and available nested cause name, system error code, and syscall. These fields help distinguish DNS failures, connection resets/refusals, and timeouts without recording the Discord URL, bot token, authorization headers, or response payload. A generic `TypeError: fetch failed` alone is not enough to identify the network root cause; inspect the nested cause fields and host network/DNS logs.
+Discord member-directory page requests retry transient network failures with bounded backoff. The Supabase snapshot `directory_read` stage also retries thrown transport-level failures up to two times (three attempts total), using 250 ms and 750 ms delays. Structured Supabase query errors and non-network exceptions are not retried. If all attempts fail, the original stage and final nested cause are retained for server incident diagnostics. Safe network fields help distinguish connection resets/refusals and timeouts without recording URLs, bot tokens, authorization headers, or response payloads. A generic `TypeError: fetch failed` alone is not enough to identify the network root cause; inspect nested cause fields and host network/DNS logs.
 
 The Errors Center **Copy all incidents** action exports all stored incidents in pages, up to a safety cap of 20,000 records, as formatted JSON. The export is restricted by the same full-access permission check as the Errors Center and is copied to the administrator's clipboard.
 
