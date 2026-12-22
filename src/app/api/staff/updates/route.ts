@@ -7,6 +7,7 @@ import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { getSiteConfig } from "@/lib/site";
+import { notifyDeploymentFailure } from "@/lib/update-failure-notifications";
 
 const run = promisify(execFile);
 const statusFile = "/var/lib/phoenix-rp-updater/status.json";
@@ -87,6 +88,7 @@ export async function GET(request: Request) {
     }
   }
   const status=await inspect(forceRefresh);
+  if (status.job?.state === "failed") await notifyDeploymentFailure(status.job);
   if(!isOwner(session.userId))return NextResponse.json({status:{available:status.available,behind:status.behind,ahead:status.ahead,localChangesCount:status.localChangesCount,serverAssetsCount:status.serverAssets?.length||0,error:status.error}},{headers:{"Cache-Control":"no-store"}});
   return NextResponse.json({status},{headers:{"Cache-Control":"no-store"}});
 }
