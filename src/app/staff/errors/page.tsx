@@ -20,7 +20,7 @@ export default async function StaffErrorsPage() {
   }
 
   const { data, error } = await db.from("error_incidents")
-    .select("id,source,severity,message,stack,route,actor_discord_id,actor_username,environment,occurrences,first_seen_at,last_seen_at,created_at,resolved_at")
+    .select("id,source,severity,message,stack,route,actor_discord_id,actor_username,user_agent,environment,metadata,occurrences,first_seen_at,last_seen_at,created_at,resolved_at")
     .order("last_seen_at", { ascending: false })
     .limit(200);
 
