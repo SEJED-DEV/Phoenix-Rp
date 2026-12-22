@@ -8,6 +8,9 @@ type Props = {
   form: ApplicationForm;
   submissions: ApplicationSubmission[];
   canReview?: boolean;
+  currentUserId: string;
+  fullStaffPermissions: boolean;
+  staffApplicantIds: string[];
 };
 
 type Filter = "all" | "pending" | "on_hold" | "approved" | "denied";
