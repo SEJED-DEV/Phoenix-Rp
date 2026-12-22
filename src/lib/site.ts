@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import {
   DEFAULT_SITE_CONFIG,
   DEFAULT_UI_LABELS,
@@ -39,7 +39,7 @@ function parseUiLabels(value: unknown): SiteUiLabels {
 
 export async function getSiteConfig(): Promise<SiteConfig> {
   try {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
     if (!supabase) return DEFAULT_SITE_CONFIG;
     const { data, error } = await supabase
       .from("site_settings")
