@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { getSiteConfig } from "@/lib/site";
 import { getSession } from "@/lib/auth";
 import { canBypassMaintenance } from "@/lib/site-maintenance";
@@ -10,7 +10,7 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
   const site = await getSiteConfig();
 
   if (!site.maintenanceEnabled) {
-    return <PublicSiteFrame>{children}</PublicSiteFrame>;
+    return <Suspense fallback={<>{children}</>}><PublicSiteFrame>{children}</PublicSiteFrame></Suspense>;
   }
 
   const session = await getSession();
