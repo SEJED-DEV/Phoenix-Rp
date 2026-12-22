@@ -48,8 +48,11 @@ export async function GET(request: Request) {
 
   const token = process.env.DISCORD_BOT_TOKEN?.trim();
   const configuredGuild = process.env.DISCORD_GUILD_ID?.trim();
-  if (!token || (configuredGuild && configuredGuild !== GUILD_ID)) {
-    return NextResponse.json({ error: "discord_not_configured" }, { status: 503 });
+  if (!token) {
+    return NextResponse.json({ error: "discord_bot_token_missing" }, { status: 503 });
+  }
+  if (configuredGuild && configuredGuild !== GUILD_ID) {
+    return NextResponse.json({ error: "discord_guild_mismatch" }, { status: 503 });
   }
 
   const before = url.searchParams.get("before");
