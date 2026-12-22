@@ -21,6 +21,12 @@ Each incident records its source, severity, message, stack when available, route
 
 Incident timestamps are rendered in an explicit UTC ISO-like format. Do not use environment-dependent `toLocaleString()` output during the initial render of client components: server and browser locale/time-zone differences can produce a React hydration mismatch (including minified React error #418).
 
+## Discord member-sync network failures
+
+Discord member-directory page requests retry transient network failures with bounded backoff. If all attempts fail, the server incident records a safe network diagnostic snapshot containing the error name/message and available nested cause name, system error code, and syscall. These fields help distinguish DNS failures, connection resets/refusals, and timeouts without recording the Discord URL, bot token, authorization headers, or response payload. A generic `TypeError: fetch failed` alone is not enough to identify the network root cause; inspect the nested cause fields and host network/DNS logs.
+
+The Errors Center **Copy all incidents** action exports all stored incidents in pages, up to a safety cap of 20,000 records, as formatted JSON. The export is restricted by the same full-access permission check as the Errors Center and is copied to the administrator's clipboard.
+
 ## Browser environment snapshot
 
 Client-side incidents include a limited environment snapshot: browser locale and time zone, viewport and screen dimensions, device pixel ratio, online/visibility state, service-worker support/control state, and navigation type. The incident card exposes this metadata alongside the user-agent string and stack trace. The snapshot deliberately excludes full URLs, query strings, cookies, storage contents, request bodies, and page content. It describes the browser at report time; it is not proof that a particular browser feature caused the failure.
