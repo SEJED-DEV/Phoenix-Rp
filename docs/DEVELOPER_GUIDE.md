@@ -83,6 +83,18 @@ Then copy local API URL + anon key into `.env.local`. Migrations in `supabase/mi
 1. Create a Supabase project.
 2. Put project URL + anon key in `.env.local`.
 3. Run `supabase/schema.sql` (or apply migration) in Supabase SQL editor. For an existing project, also apply the `service_role` grants migration so server-side owner settings and audit writes can access app tables.
+4. Apply incremental migrations in `supabase/migrations/` in chronological order. The 2026-12-21 set adds `site_settings.updated_at`, `staff_roles.sort_order`, `application_forms` + `application_submissions` (seeded with the exact 12-field whitelist form), and `applications.manage` grants for Owner/Whitelister/Head Whitelister. Both tables have RLS enabled with service_role-only grants; the public routes never use the anon key.
+
+### One-time historical whitelist import
+
+On the server with `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`) and `SUPABASE_SERVICE_ROLE_KEY` exported:
+
+```bash
+python3 scripts/import-whitelist-applications.py --dry-run   # expect source=19 would_insert=19
+python3 scripts/import-whitelist-applications.py             # idempotent on (form_id, discord_id, created_at)
+```
+
+Optional `SOURCE_DB` (default `/var/www/phoenix-site/data/tickets.db`) and `FORM_SLUG` (default `whitelist`) override the source. Never log tokens, keys, or full answer bodies.
 
 ## Site settings
 

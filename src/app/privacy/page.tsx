@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const LAST_UPDATED = "2026-12-19";
+const LAST_UPDATED = "2026-12-21";
 
 export default async function PrivacyPage() {
   const site = await getSiteConfig();
@@ -67,6 +67,12 @@ export default async function PrivacyPage() {
                   Push subscription keys are stored encrypted.
                 </li>
                 <li className="docs-list-item">
+                  <strong>Applications:</strong> when you submit a character application, we store your Discord ID,
+                  username, your answers, reviewer name/ID and review note, per-question scores, total score, status,
+                  and creation/review timestamps so staff can review your submission. Applications are not announced and
+                  we do not send you DMs about them; approval does not automatically assign Discord roles.
+                </li>
+                <li className="docs-list-item">
                   <strong>Audit logs:</strong> action logs (for example login, role
                   changes, site-customization saves, Discord role imports, and UI
                   actions) for security and staff operations.
@@ -83,7 +89,9 @@ export default async function PrivacyPage() {
             <section className="docs-section">
               <h2 className="docs-heading">Where it is stored</h2>
               <p className="docs-text">
-                Theme preferences are stored in a Supabase database managed for
+                Application forms and submissions are also stored in Supabase and are readable/writable only by the
+                server using service-role credentials; staff with the <code className="docs-code">applications.manage</code>
+                permission can view and review them. Theme preferences are stored in a Supabase database managed for
                 this project. A copy is also kept in your browser (local storage
                 and a cookie) to make the site load with your chosen theme. Public
                 site settings (name, links, logo, media, and copy) are also read

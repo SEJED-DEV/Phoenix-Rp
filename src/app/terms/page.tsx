@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const LAST_UPDATED = "2026-12-19";
+const LAST_UPDATED = "2026-12-21";
 
 export default async function TermsPage() {
   const site = await getSiteConfig();
@@ -61,6 +61,17 @@ export default async function TermsPage() {
                 Joining the {site.siteName} community/server is subject to the
                 community&apos;s rules and staff decisions. The Discord and in-game
                 server may have their own rules that you must follow.
+              </p>
+            </section>
+
+            <section className="docs-section">
+              <h2 className="docs-heading">Applications</h2>
+              <p className="docs-text">
+                Applying requires a Discord login and may require an eligible Discord role set by staff. Only one
+                pending submission per application form is allowed at a time; once a submission has been reviewed,
+                you may reapply with a new application. Staff review decisions (approve or deny) are final. Providing
+                false or non-original character information, or breaking roleplay rules, can result in denial. Approval
+                does not automatically assign a Discord role or send announcements/DMs.
               </p>
             </section>
 

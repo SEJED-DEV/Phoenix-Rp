@@ -12,6 +12,7 @@ Thanks for helping improve the Phoenix RP website.
 - **Keep site content in Supabase.** Public site data (name, canonical URL, metadata, links, media, specs, shared UI labels, headings, CTAs, paths/steps/tour JSONB, nav links, quick-menu items, maintenance copy, and optional bot info) belongs in `site_settings`; don't hardcode it in components. Use `{site}`/`{short}` placeholders for the community name. Update schema/migrations and docs when fields change.
 - **Keep owner settings owner-only.** New staff settings routes must verify the locked owner session plus the required permission, return `404` for other users, and never echo Discord bot credentials or guild IDs.
 - **Validate configured links.** Nav/context-menu hrefs must pass the shared safe-href normalization before being rendered or persisted.
+- **Ship migrations with schema changes.** Mirror incremental SQL in `supabase/migrations/` and `supabase/schema.sql`; apply migrations in order (including `application_forms`/`application_submissions` and `applications.manage`) before relying on new data. Application field/answer/score changes need validation tests in `src/lib/__tests__/applications*.test.ts` and route/component tests for save/review flows.
 - **Keep the site content accurate.** The landing page reflects the real community (links, names, copy). Don't invent features or links.
 - **Prefer small, focused changes.** One purpose per PR.
 

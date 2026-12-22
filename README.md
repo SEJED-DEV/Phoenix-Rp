@@ -12,6 +12,7 @@ Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 ## What’s in the site
 
 - **Landing page (`/`)** — full-viewport cinematic hero over the configured community video, a cinematic split-screen tour with numbered itinerary and join/connect CTAs, DB-driven server spec strip, about section, four roleplay paths, a three-step onboarding, and a join card.
+- **Apply Center (`/apply`, `/apply/whitelist`)** - DB-driven application hub with the exact Season III whitelist character form (12 bilingual questions, 100-point rubric), Discord login and configurable role eligibility, one pending application per form, and a staff Application Center (`/staff/applications`) to edit forms/eligibility and score, approve, or deny submissions. Approval is final and does not automatically assign Discord roles or send DMs.
 - **Docs (`/docs`)** — in-site documentation with a **User guide** / **Developer docs** toggle, covering the DB-backed site settings, login menu, and mobile bottom bar.
 - **Changelog (`/changelog`)** — on-site summary of notable changes.
 - **404 (`not-found`)** — themed interactive desert 404 (vendored from `SShehan716/shake-404`, MIT) that follows the active site theme.
@@ -19,7 +20,7 @@ Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 - **Privacy (`/privacy`)** and **Terms (`/terms`)** — kept up to date with actual behavior.
 - **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
 - **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and an owner-configured right-click quick menu on desktop. Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
-- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
+- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, `/staff/applications` Application Center, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
 
 ## Tech stack
 
@@ -58,6 +59,9 @@ src/
     globals.css              # Theme tokens + base styles
     api/theme/route.ts       # Theme preference API (GET/POST)
     icon.tsx                 # Dynamic favicon from site settings
+    apply/page.tsx           # Public Apply Center hub
+    apply/whitelist/page.tsx # Whitelist application form
+    staff/applications/page.tsx # Staff Application Center
     docs/page.tsx            # In-site docs (user/dev toggle)
     changelog/page.tsx       # On-site changelog
     not-found.tsx            # Themed desert 404
@@ -147,7 +151,7 @@ Notes:
 - Never stop or reconfigure unrelated services to free a port — pick another port (`APP_PORT=3011`).
 - This build enables **Cache Components**; cookie-reading routes declare `export const instant = false` (see `src/app/layout.tsx`). The Supabase session refresh lives in `src/proxy.ts` (the `middleware.ts` convention is deprecated in Next 16).
 - Supabase is optional at runtime; without env values the theme falls back to cookie/localStorage.
-- Before deploying, apply new migrations (for example `20261219000000_site_customization_and_maintenance.sql`) to the local Supabase instance. `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, and the optional `SITE_MAINTENANCE` override belong only in server-side `.env.local`.
+- Before deploying, apply new migrations in `supabase/migrations/` in order (including `20261221000000_site_settings_updated_at.sql`, `20261221000001_role_sort_order.sql`, `20261221000002_application_center.sql`, and `20261221000003_application_permissions.sql`) to the local Supabase instance. To migrate legacy whitelist rows once, run `python3 scripts/import-whitelist-applications.py --dry-run` then without `--dry-run` with `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`) and `SUPABASE_SERVICE_ROLE_KEY` exported. `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID`, and the optional `SITE_MAINTENANCE` override belong only in server-side `.env.local`.
 
 ## APISIX (security gateway / reverse proxy)
 
@@ -196,6 +200,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Please keep `README.md`, `CHANGELOG.md
 - Owner settings: `/staff/settings` (owner-only gear on `/staff`; manages DB roles/permissions)
 - Roles API/UI: `/api/staff/roles` + `/staff/settings` (Owner locked/first, User default/non-deletable, owner-only reorder via up/down controls + `POST /api/staff/roles/reorder`, at least one admin-capable role required)
 - Activity logs: `/staff/logs` (search/filter/sort/export audit logs)
+- Application Center: `/apply` hub, `/apply/whitelist` public form, `/staff/applications` (form editing, eligible Discord roles, 100-point review scoring, final approve/deny)
 - Profile: `/profile` (push notification device settings; not shown inside staff panel)
 - Notifications: header bell + `/api/notifications*`
 - Push: `/api/push/subscribe`, `/api/push/test` (requires VAPID keys)

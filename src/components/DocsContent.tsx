@@ -6,7 +6,7 @@ import type { SiteConfig } from "@/lib/site-config";
 
 type DocMode = "user" | "dev";
 
-const LAST_UPDATED = "2026-12-19";
+const LAST_UPDATED = "2026-12-21";
 
 export function DocsContent() {
   const [mode, setMode] = useState<DocMode>("user");
@@ -153,6 +153,14 @@ function UserDocs({ site }: { site: SiteConfig }) {
             <strong>Staff panel.</strong> Staff can open <a className="docs-link" href="/staff">/staff</a> to see Discord server stats and activity logs.
             Logs use friendly action labels and per-user chips; the active filters also control CSV/JSON exports. The owner-only gear opens settings for roles, permissions, Site Customise, and Discord connection status.
             In Site Customise, each section saves on its own; if a value is unsafe or empty, the page tells you what was changed and the site updates right away.
+          </li>
+          <li className="docs-list-item">
+            <strong>Apply Center.</strong> Start at <a className="docs-link" href="/apply">/apply</a> and choose the
+            Whitelist application (<a className="docs-link" href="/apply/whitelist">/apply/whitelist</a>). Sign in with
+            Discord first; depending on staff configuration, an eligible Discord role may also be required. The Season III
+            character application has 12 questions (English and Arabic) scored against a 100-point rubric. You may have
+            only one pending application per form. Staff review decisions are final, and approval does not automatically
+            assign a Discord role or send a DM/announcement.
           </li>
           <li className="docs-list-item">
             <strong>Tour &amp; maintenance.</strong> The “Take the tour” section is a split-screen preview with Discord and connect buttons.
@@ -344,6 +352,22 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           (full <code className="docs-code">{"{ orderedIds: string[] }"}</code> permutation; rejects invalid, Owner-not-first, or admin-capability-breaking orders).
         </p>
         <p className="docs-text">
+          Applications live in <code className="docs-code">application_forms</code> and{" "}
+          <code className="docs-code">application_submissions</code> (service_role only, RLS enabled, no public policies).
+          <code className="docs-code">application_forms.fields</code> is a JSONB array of{" "}
+          <code className="docs-code">{`{ key, labelEn, labelAr, type, required, placeholderEn?, placeholderAr?, options?, points, rubricEn?, rubricAr? }`}</code>;
+          the seeded <code className="docs-code">whitelist</code> form carries the exact 12 questions and 100-point rubric.
+          <code className="docs-code">allowed_discord_role_ids</code> is optional: empty allows any logged-in Discord member,
+          otherwise <code className="docs-code">fetchDiscordMemberRoleIds()</code> checks guild membership and fails closed.
+          A partial unique index allows one <code className="docs-code">pending</code> submission per{" "}
+          <code className="docs-code">(form_id, discord_id)</code>. Review scores are capped per field, decisions
+          (<code className="docs-code">approved|denied</code>) are final, and approval sends no DMs/announcements and assigns
+          no Discord roles automatically. Staff access requires <code className="docs-code">panel.access</code> plus{" "}
+          <code className="docs-code">applications.manage</code> (Owner always has it; Whitelister and Head Whitelister
+          receive it by name). Historical rows can be imported once via{" "}
+          <code className="docs-code">scripts/import-whitelist-applications.py</code> (idempotent on form/discord/created_at).
+        </p>
+        <p className="docs-text">
           The app also stores a local <code className="docs-code">visitorId</code> (localStorage + cookie mirror) and sends it
           with theme API requests. The server resolves identity from cookie/header/query/body and
           upserts the preference. RLS policies in the schema allow anon read/write for this
@@ -398,6 +422,14 @@ src/components/SiteChrome.tsx      # Maintenance gate for public site
 src/components/SiteCustomiseManager.tsx # Owner settings form
 src/components/DiscordSettingsManager.tsx # Owner Discord status panel
 src/components/RolesManager.tsx    # Owner role editor + Discord import + reorder
+src/app/apply/page.tsx             # Public application hub (/apply)
+src/app/apply/whitelist/page.tsx   # Whitelist form (/apply/whitelist)
+src/app/staff/applications/page.tsx # Staff Application Center
+src/lib/applications.ts            # Exact whitelist seed + validators
+src/lib/applications-db.ts         # Supabase form/submission helpers
+src/lib/applications-access.ts     # Discord login/role/pending eligibility
+src/lib/discord-members.ts         # Guild member role lookup
+scripts/import-whitelist-applications.py # One-time historical import
 src/app/api/staff/roles/reorder/route.ts # Owner-only role reorder API
 src/components/Reveal.tsx          # Scroll reveal observer
 src/components/SiteFooter.tsx      # Footer
