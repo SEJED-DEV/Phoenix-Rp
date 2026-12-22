@@ -29,7 +29,7 @@ export default async function WebsiteLogsPage() {
             <p className="section-kicker">Desktop workspace</p>
             <h1 className="page-title">Logs are <span className="text-accent">desktop only</span></h1>
             <p className="page-lead" style={{ margin: "14px auto 22px" }}>
-              The Activity Logs explorer is currently available on desktop and laptop browsers only.
+              Website Logs are available on desktop and laptop browsers only.
               Open Phoenix RP on a computer to search, filter, inspect, and export audit records.
             </p>
             <Link className="btn btn-primary" href="/staff">Return to Staff Workspace</Link>
@@ -64,7 +64,7 @@ export default async function WebsiteLogsPage() {
           <section className="cc-hero">
             <div>
               <p className="eyebrow"><Link href="/staff/logs">Logs</Link> / Website Logs</p>
-              <h1 className="page-title"><span className="text-accent">Logs</span></h1>
+              <h1 className="page-title">Website <span className="text-accent">Logs</span></h1>
               <p className="page-lead">Website activity records. Search, filter, sort, inspect details, and export.</p>
             </div>
           </section>
