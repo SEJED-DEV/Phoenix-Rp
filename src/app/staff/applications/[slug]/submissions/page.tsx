@@ -23,7 +23,8 @@ export default async function ApplicationSubmissionsPage({ params }: Props) {
   if (!form) notFound();
   const submissions = await listSubmissions(db, form.id);
   const canReview = permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE) || permissions.includes(PERMISSIONS.APPLICATIONS_REVIEW);
-  const fullStaffPermissions = ALL_PERMISSIONS.every((permission) => permissions.includes(permission));
+  const reviewerIsAdmin = session.userId === LOCKED_OWNER_DISCORD_ID || (access?.roles ?? []).some((role) => /admin/i.test(role.name));
+  const fullStaffPermissions = reviewerIsAdmin && ALL_PERMISSIONS.every((permission) => permissions.includes(permission));
   const applicantIds = [...new Set(submissions.map((item) => item.discordId))];
   const staffApplicantIds = new Set<string>(applicantIds.filter((discordId) => discordId === LOCKED_OWNER_DISCORD_ID));
   if (applicantIds.length) {
