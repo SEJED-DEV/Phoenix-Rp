@@ -19,6 +19,7 @@ type Incident = {
   last_seen_at: string;
   created_at: string;
   resolved_at: string | null;
+  resolution_note?: string | null;
 };
 
 function formatTimestamp(value: string): string {
@@ -130,6 +131,7 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
               <span className={`error-state ${incident.resolved_at ? "is-resolved" : "is-open"}`}>{incident.resolved_at ? "Resolved" : "Unresolved"}</span>
             </div>
             <h2>{incident.message}</h2>
+            {incident.resolved_at && incident.resolution_note ? <p className="error-diagnostic-hint"><strong>Resolution note:</strong> {incident.resolution_note}</p> : null}
             {incident.message.includes("Minified React error #418") ? (
               <p className="error-diagnostic-hint">Hydration mismatch: compare the server-rendered HTML with the browser's first render. Check locale/time-zone formatting, browser-only values, theme state, and service-worker or cached asset versions.</p>
             ) : null}
