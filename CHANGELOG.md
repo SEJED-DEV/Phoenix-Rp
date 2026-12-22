@@ -1,3 +1,10 @@
+## 2026-12-22 — Errors Center hydration and release build fix
+
+- Fixed a missing comma in the in-site changelog data that prevented the latest `main` revision from compiling.
+- Fixed a hydration mismatch in the Errors Center by formatting incident timestamps deterministically in UTC instead of relying on server/browser locale and time-zone defaults.
+- Documented the React hydration failure mode and the safe timestamp-rendering rule.
+- This is a source correction only; production deployment still requires explicit owner approval in the Staff Update Center.
+
 ## 2026-12-22 — Discord sync diagnostics and site-settings rendering
 
 - Added server-side incident records for failed Discord member-directory scan stages, including the safe operation name, sanitized exception/stack, actor, and a correlation identifier. Browser responses now return a generic failure instead of exposing raw server exception text.
