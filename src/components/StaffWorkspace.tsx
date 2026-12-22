@@ -17,12 +17,14 @@ type Props = {
   canManageSettings: boolean;
   canManageUpdates: boolean;
   canViewUpdateLogs: boolean;
+  canViewErrors: boolean;
 };
 
 const groups: { label: string; hint: string; items: { href: string; label: string; icon: string; exact?: boolean; permission?: string }[] }[] = [
   { label: "Workspace", hint: "YOUR DESK", items: [
     { href: "/staff", label: "Overview", icon: "grid", exact: true },
     { href: "/staff/logs", label: "Activity logs", icon: "activity" },
+    { href: "/staff/errors", label: "Errors & incidents", icon: "bug", permission: "errors" },
   ] },
   { label: "Management", hint: "COMMUNITY", items: [
     { href: "/staff/applications", label: "Applications", icon: "inbox", permission: "applications" },
@@ -38,6 +40,7 @@ const groups: { label: string; hint: string; items: { href: string; label: strin
 
 function WorkspaceIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
+    bug: <><path d="M8 8 6 5M16 8l2-3M4 13H2M22 13h-2M7 18l-2 3M17 18l2 3"/><rect x="6" y="7" width="12" height="14" rx="5"/><path d="M9 12h.01M15 12h.01M10 16h4M12 3v4"/></>,
     grid: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
     activity: <path d="M3 12h4l3-8 4 16 3-8h4"/>,
     inbox: <><path d="M4 4h16v13h-5l-3 3-3-3H4z"/><path d="M8 10h8M8 13h5"/></>,
@@ -52,14 +55,14 @@ function WorkspaceIcon({ name }: { name: string }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name] || paths.grid}</svg>;
 }
 
-export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageMembers, canManageRoles, canManageSettings, canManageUpdates, canViewUpdateLogs }: Props) {
+export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageMembers, canManageRoles, canManageSettings, canManageUpdates, canViewUpdateLogs, canViewErrors }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const site = useSiteConfig();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<{ available: boolean; behind: number; ahead: number; localChangesCount: number } | null>(null);
-  const [sidebarCounts, setSidebarCounts] = useState<{ applicationsPending: number; applicationsOnHold: number; deploymentFailed: boolean }>({ applicationsPending: 0, applicationsOnHold: 0, deploymentFailed: false });
+  const [sidebarCounts, setSidebarCounts] = useState<{ applicationsPending: number; applicationsOnHold: number; deploymentFailed: boolean; openErrors: number }>({ applicationsPending: 0, applicationsOnHold: 0, deploymentFailed: false, openErrors: 0 });
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const mobileProfileMenuRef = useRef<HTMLDivElement>(null);
@@ -91,6 +94,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
           applicationsPending: Number(data.applicationsPending) || 0,
           applicationsOnHold: Number(data.applicationsOnHold) || 0,
           deploymentFailed: data.deploymentFailed === true,
+          openErrors: Number(data.openErrors) || 0,
         });
       } catch { /* sidebar counts are non-critical */ }
     };
@@ -137,7 +141,8 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
     || (permission === "roles" && canManageRoles)
     || (permission === "settings" && canManageSettings)
     || (permission === "updates" && canManageUpdates)
-    || (permission === "updateLogs" && canViewUpdateLogs && sidebarCounts.deploymentFailed);
+    || (permission === "updateLogs" && canViewUpdateLogs && sidebarCounts.deploymentFailed)
+    || (permission === "errors" && canViewErrors);
   const activeItem = groups.flatMap((group) => group.items).find((item) => isActive(item.href, item.exact));
   const title = activeItem?.label || "Staff workspace";
 
@@ -166,6 +171,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
                       <span className="ops-nav-label">{item.label}</span>
                       {item.href === "/staff/applications" && sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold > 0 ? <span className="pc-nav-count" aria-label={`${sidebarCounts.applicationsPending} pending, ${sidebarCounts.applicationsOnHold} on hold`}>{sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold > 99 ? "99+" : sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold}</span> : null}
                       {item.href === "/staff/updates/logs" && sidebarCounts.deploymentFailed ? <span className="pc-nav-alert" aria-label="Deployment failed">!</span> : null}
+                      {item.href === "/staff/errors" && sidebarCounts.openErrors > 0 ? <span className="pc-nav-count" aria-label={`${sidebarCounts.openErrors} unresolved incidents`}>{sidebarCounts.openErrors > 99 ? "99+" : sidebarCounts.openErrors}</span> : null}
                       <span className="pc-nav-arrow">↗</span>
                     </Link>
                   ))}
@@ -216,6 +222,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
           {canManageApplications ? <Link href="/staff/applications" className={isActive("/staff/applications") ? "is-active" : ""}><WorkspaceIcon name="inbox" /><span>Applications</span></Link> : null}
           {canManageMembers ? <Link href="/staff/members" className={isActive("/staff/members") ? "is-active" : ""}><WorkspaceIcon name="users" /><span>Members</span></Link> : null}
           {canManageUpdates ? <Link href="/staff/updates" className={isActive("/staff/updates") ? "is-active" : ""}><WorkspaceIcon name="rocket" /><span>Updates</span></Link> : null}
+          {canViewErrors ? <Link href="/staff/errors" className={isActive("/staff/errors") ? "is-active" : ""}><WorkspaceIcon name="bug" /><span>Errors</span></Link> : null}
           <div className="pc-mobile-profile" ref={mobileProfileMenuRef}>
             <button type="button" aria-haspopup="menu" aria-expanded={profileMenuOpen} className={profileMenuOpen ? "is-active" : ""} onClick={() => setProfileMenuOpen((open) => !open)}>
               {avatar ? <Image src={avatar} alt="" width={24} height={24} unoptimized /> : <span className="ops-avatar-fallback">{username.slice(0, 1).toUpperCase()}</span>}
