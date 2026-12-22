@@ -42,13 +42,13 @@ export default async function StaffApplicationsPage() {
             ) : (
               <div className="apply-grid">
                 {forms.map((form) => {
-                  const c = counts[form.id] ?? { pending: 0, approved: 0, denied: 0 };
+                  const c = counts[form.id] ?? { pending: 0, approved: 0, denied: 0, on_hold: 0 };
                   return (
                     <Link key={form.id} href={`/staff/applications/${form.slug}`} className="card apply-card">
                       <p className="eyebrow">{form.active ? "Open" : "Closed"}</p>
                       <h3 className="apply-card-title">{form.title}</h3>
                       <p className="panel-muted">/{form.slug} · {form.fields.length} fields</p>
-                      <p className="app-admin-meta">Pending {c.pending} · Approved {c.approved} · Denied {c.denied}</p>
+                      <p className="app-admin-meta">Pending {c.pending} · On hold {c.on_hold} · Approved {c.approved} · Denied {c.denied}</p>
                       <span className="btn btn-secondary app-card-cta">Open</span>
                     </Link>
                   );
