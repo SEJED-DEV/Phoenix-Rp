@@ -15,15 +15,20 @@ type Props = { params: Promise<{ slug: string }> };
 export default async function StaffApplicationDetailPage({ params }: Props) {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
-  const canManage = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE);
-  if (!session || !canManage) notFound();
+  const canAccess = !!access?.permissions.includes(PERMISSIONS.PANEL_ACCESS) && !!access.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW, PERMISSIONS.APPLICATIONS_QUESTIONS, PERMISSIONS.APPLICATIONS_ELIGIBILITY, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  if (!session || !canAccess) notFound();
 
   const { slug } = await params;
   const db = createAdminClient();
   if (!db) notFound();
   const [form, roles] = await Promise.all([getFormBySlug(db, slug), fetchDiscordRoles()]);
   if (!form) notFound();
-  const submissions = await listSubmissions(db, form.id);
+  const canViewSubmissions = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_VIEW].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canReviewSubmissions = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_REVIEW].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canEditQuestions = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_QUESTIONS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canManageEligibility = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_ELIGIBILITY].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const canManageForms = !!access?.permissions.some((permission) => [PERMISSIONS.APPLICATIONS_MANAGE, PERMISSIONS.APPLICATIONS_FORMS].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
+  const submissions = canViewSubmissions ? await listSubmissions(db, form.id) : [];
 
   return (
       <main className="staff-page">
@@ -37,7 +42,7 @@ export default async function StaffApplicationDetailPage({ params }: Props) {
           </section>
 
           <section className="card cc-panel">
-            <ApplicationsManager form={form} submissions={submissions} discordRoles={roles.roles} />
+            <ApplicationsManager form={form} submissions={submissions} discordRoles={roles.roles} canViewSubmissions={canViewSubmissions} canReviewSubmissions={canReviewSubmissions} canEditQuestions={canEditQuestions} canManageEligibility={canManageEligibility} canManageForms={canManageForms} />
           </section>
         </div>
       </main>
