@@ -180,7 +180,7 @@ export async function markDiscordMembersDeparted(db: Db, discordIds: string[]) {
   if (!discordIds.length) return;
   const { data, error } = await db.from("discord_member_directory")
     .select("discord_id,role_ids").eq("is_in_guild", true).in("discord_id", discordIds);
-  if (error) throw new Error(`role_assignments_upsert: ${error.message}`);
+  if (error) throw new Error(error.message);
   const rows = (data ?? []) as Array<{ discord_id: string; role_ids: string[] | null }>;
   if (!rows.length) return;
   const now = new Date().toISOString();
