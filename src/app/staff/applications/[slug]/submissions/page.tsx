@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
-import { PERMISSIONS } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/staff/constants";
+import { getUserAccess } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFormBySlug, listSubmissions } from "@/lib/applications-db";
 import { ApplicationReview } from "@/components/ApplicationReview";
@@ -23,6 +24,10 @@ export default async function ApplicationSubmissionsPage({ params }: Props) {
   if (!form) notFound();
   const submissions = await listSubmissions(db, form.id);
   const canReview = permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE) || permissions.includes(PERMISSIONS.APPLICATIONS_REVIEW);
+  const fullStaffPermissions = ALL_PERMISSIONS.every((permission) => permissions.includes(permission));
+  const applicantIds = [...new Set(submissions.map((item) => item.discordId))];
+  const applicantAccess = await Promise.all(applicantIds.map(async (discordId) => ({ discordId, access: await getUserAccess(discordId) })));
+  const staffApplicantIds = applicantAccess.filter((item) => item.access.isStaff).map((item) => item.discordId);
   const pending = submissions.filter((item) => item.status === "pending").length;
   return <main className="staff-page"><div className="container section-stack staff-page-inner">
     <section className="cc-hero"><div>
@@ -35,6 +40,6 @@ export default async function ApplicationSubmissionsPage({ params }: Props) {
         <Link className="btn btn-small btn-ghost" href={`/staff/applications/${slug}/config`}>Configuration</Link>
       </nav>
     </div></section>
-    <section className="card cc-panel"><ApplicationReview form={form} submissions={submissions} canReview={canReview} /></section>
+    <section className="card cc-panel"><ApplicationReview form={form} submissions={submissions} canReview={canReview} currentUserId={session.userId} fullStaffPermissions={fullStaffPermissions} staffApplicantIds={staffApplicantIds} /></section>
   </div></main>;
 }
