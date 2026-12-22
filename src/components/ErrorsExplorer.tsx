@@ -12,6 +12,8 @@ type Incident = {
   actor_discord_id: string | null;
   actor_username: string | null;
   environment: string;
+  user_agent?: string;
+  metadata?: Record<string, unknown> | null;
   occurrences: number;
   first_seen_at: string;
   last_seen_at: string;
@@ -99,6 +101,9 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
               <span className={`error-state ${incident.resolved_at ? "is-resolved" : "is-open"}`}>{incident.resolved_at ? "Resolved" : "Unresolved"}</span>
             </div>
             <h2>{incident.message}</h2>
+            {incident.message.includes("Minified React error #418") ? (
+              <p className="error-diagnostic-hint">Hydration mismatch: compare the server-rendered HTML with the browser's first render. Check locale/time-zone formatting, browser-only values, theme state, and service-worker or cached asset versions.</p>
+            ) : null}
             <p className="error-incident-route"><code>{incident.route || "/"}</code><span>·</span>{incident.source}<span>·</span>{incident.environment}</p>
             <div className="error-incident-meta">
               <span>{incident.actor_username || (incident.actor_discord_id ? `Discord ${incident.actor_discord_id}` : "Anonymous visitor")}</span>
@@ -108,6 +113,14 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
             <details className="error-stack-details">
               <summary>Technical details</summary>
               <pre>{incident.stack || "No stack trace was provided."}</pre>
+            </details>
+            <details className="error-stack-details">
+              <summary>Environment & diagnostic metadata</summary>
+              <pre>{JSON.stringify({
+                environment: incident.environment,
+                userAgent: incident.user_agent || "Not recorded",
+                metadata: incident.metadata ?? {},
+              }, null, 2)}</pre>
             </details>
             <div className="error-incident-actions">
               <button type="button" onClick={() => void copyReport(incident)} disabled={busy === incident.id}>
