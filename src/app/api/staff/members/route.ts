@@ -62,7 +62,7 @@ export async function GET() {
         avatar: member.avatar || "",
         lastLoginAt: member.last_login_at,
         roles: memberRoles.map((role) => ({ id: role.id, name: role.name, color: role.color, icon: role.icon })),
-        isStaff: memberRoles.some((role) => role.permissions.includes(PERMISSIONS.PANEL_ACCESS)),
+        isStaff: memberRoles.some((role) => role.is_active && role.permissions.includes(PERMISSIONS.PANEL_ACCESS)),
       };
     });
 
