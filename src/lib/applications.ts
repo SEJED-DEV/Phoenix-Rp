@@ -37,7 +37,7 @@ export type ApplicationSubmission = {
   username: string;
   answers: Record<string, string>;
   scores: Record<string, number>;
-  status: "pending" | "approved" | "denied";
+  status: "pending" | "approved" | "denied" | "on_hold";
   totalScore: number | null;
   reviewerId: string | null;
   reviewerName: string | null;
@@ -156,10 +156,10 @@ export function validateApplicationAnswers(form: ApplicationForm, value: unknown
   return { ok: true, answers };
 }
 
-export function validateReviewInput(form: ApplicationForm, value: unknown): { ok: true; status: "approved" | "denied"; scores: Record<string, number>; reviewNote: string | null; totalScore: number } | { ok: false; error: string } {
+export function validateReviewInput(form: ApplicationForm, value: unknown): { ok: true; status: "approved" | "denied" | "on_hold"; scores: Record<string, number>; reviewNote: string | null; totalScore: number } | { ok: false; error: string } {
   if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, error: "invalid_review" };
   const raw = value as Record<string, unknown>;
-  const status = raw.status === "approved" || raw.status === "denied" ? raw.status : null;
+  const status = raw.status === "approved" || raw.status === "denied" || raw.status === "on_hold" ? raw.status : null;
   if (!status) return { ok: false, error: "invalid_review" };
   const rawScores = raw.scores && typeof raw.scores === "object" && !Array.isArray(raw.scores) ? raw.scores as Record<string, unknown> : {};
   const scores: Record<string, number> = {};
