@@ -15,7 +15,8 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       canManageMembers={!!access?.permissions.some((permission) => [PERMISSIONS.MEMBERS_MANAGE, PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.MEMBERS_ROLES_ASSIGN, PERMISSIONS.MEMBERS_ROLES_REMOVE].includes(permission as typeof PERMISSIONS.MEMBERS_MANAGE))}
       canManageRoles={!!access?.permissions.includes(PERMISSIONS.ROLES_MANAGE)}
       canManageSettings={!!access?.permissions.includes(PERMISSIONS.SETTINGS_MANAGE)}
-      canManageUpdates={isOwner(session?.userId) && !!access?.permissions.includes(PERMISSIONS.UPDATES_MANAGE)}\n      canViewUpdateLogs={!!access?.permissions.includes(PERMISSIONS.UPDATES_MANAGE)}
+      canManageUpdates={isOwner(session?.userId) && !!access?.permissions.includes(PERMISSIONS.UPDATES_MANAGE)}
+      canViewUpdateLogs={!!access?.permissions.includes(PERMISSIONS.UPDATES_MANAGE)}
     >
       {children}
     </StaffWorkspace>
