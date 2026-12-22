@@ -91,6 +91,56 @@ async function resolveSyncFailures(
   }
 }
 
+
+async function captureRoleSyncFailure(
+  db: NonNullable<ReturnType<typeof createAdminClient>>,
+  actor: { userId: string; username: string },
+  details: { action: "assign" | "remove"; discordId: string; roleId: string; roleName: string; status: number; error: string; discordCode?: number | null; discordMessage?: string | null; exception?: unknown },
+) {
+  const incidentId = crypto.randomUUID();
+  const exception = details.exception instanceof Error ? details.exception : null;
+  const diagnostic = {
+    incidentId,
+    action: details.action,
+    targetDiscordId: details.discordId,
+    roleId: details.roleId,
+    roleName: redactDiagnosticText(details.roleName, 120),
+    httpStatus: details.status,
+    error: details.error,
+    discordCode: details.discordCode ?? null,
+    discordMessage: redactDiagnosticText(details.discordMessage ?? "", 500),
+    exceptionName: exception?.name ?? null,
+    exceptionMessage: redactDiagnosticText(exception?.message ?? "", 500),
+    cause: exception?.cause && typeof exception.cause === "object" ? {
+      name: redactDiagnosticText(String((exception.cause as { name?: unknown }).name ?? ""), 80),
+      code: redactDiagnosticText(String((exception.cause as { code?: unknown }).code ?? ""), 80),
+      message: redactDiagnosticText(String((exception.cause as { message?: unknown }).message ?? ""), 300),
+    } : null,
+  };
+  console.error("[Phoenix RP] Discord role update failed", diagnostic);
+  try {
+    const now = new Date().toISOString();
+    const { error } = await db.from("error_incidents").insert({
+      fingerprint: `discord-role-update:${details.action}:${details.status}:${details.error}:${details.discordCode ?? "none"}`,
+      source: "api.server",
+      severity: "error",
+      message: `Discord role ${details.action} failed: ${details.error} (HTTP ${details.status})`,
+      stack: exception ? redactDiagnosticText(exception.stack ?? "", 10000) : "",
+      route: "/staff/members",
+      actor_discord_id: actor.userId,
+      actor_username: actor.username,
+      environment: process.env.NODE_ENV || "unknown",
+      metadata: { endpoint: "/api/staff/members", method: "PATCH", ...diagnostic },
+      first_seen_at: now,
+      last_seen_at: now,
+    });
+    if (error) console.error("[Phoenix RP] Could not persist Discord role incident", error);
+  } catch (loggingError) {
+    console.error("[Phoenix RP] Could not persist Discord role incident", loggingError);
+  }
+  return incidentId;
+}
+
 async function authorize() {
   const session = await getSession();
   const access = session ? await getUserAccess(session.userId) : null;
@@ -357,21 +407,35 @@ export async function PATCH(request: Request) {
       },
       cache: "no-store",
     });
-  } catch {
-    return NextResponse.json({ error: "discord_request_failed" }, { status: 502 });
+  } catch (error) {
+    const incidentId = await captureRoleSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, {
+      action, discordId, roleId, roleName: role.name, status: 502, error: "discord_request_failed", exception: error,
+    });
+    return NextResponse.json({ error: "discord_request_failed", incidentId }, { status: 502 });
   }
   if (!discordResponse.ok) {
-    const discordError = await discordResponse.json().catch(() => ({})) as { code?: number };
+    const discordBody = await discordResponse.text().catch(() => "");
+    let discordError: { code?: number; message?: string } = {};
+    try { discordError = JSON.parse(discordBody) as typeof discordError; } catch { /* Keep the status and safe response excerpt. */ }
+    const capture = async (error: string) => captureRoleSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, {
+      action, discordId, roleId, roleName: role.name, status: discordResponse.status, error,
+      discordCode: typeof discordError.code === "number" ? discordError.code : null,
+      discordMessage: typeof discordError.message === "string" ? discordError.message : discordBody.slice(0, 500),
+    });
     if (discordResponse.status === 404 && discordError.code === 10007) {
-      return NextResponse.json({ error: "discord_member_not_in_guild" }, { status: 409 });
+      const incidentId = await capture("discord_member_not_in_guild");
+      return NextResponse.json({ error: "discord_member_not_in_guild", incidentId }, { status: 409 });
     }
     if (discordResponse.status === 404 && discordError.code === 10011) {
-      return NextResponse.json({ error: "discord_role_not_found" }, { status: 409 });
+      const incidentId = await capture("discord_role_not_found");
+      return NextResponse.json({ error: "discord_role_not_found", incidentId }, { status: 409 });
     }
     if (discordResponse.status === 403) {
-      return NextResponse.json({ error: "discord_bot_missing_permissions" }, { status: 502 });
+      const incidentId = await capture("discord_bot_missing_permissions");
+      return NextResponse.json({ error: "discord_bot_missing_permissions", incidentId }, { status: 502 });
     }
-    return NextResponse.json({ error: "discord_role_update_failed", discordStatus: discordResponse.status }, { status: 502 });
+    const incidentId = await capture("discord_role_update_failed");
+    return NextResponse.json({ error: "discord_role_update_failed", incidentId }, { status: 502 });
   }
 
   let databaseError: string | null = null;
