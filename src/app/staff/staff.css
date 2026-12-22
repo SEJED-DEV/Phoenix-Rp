@@ -468,3 +468,36 @@
 .logs-channel-option>span:nth-child(2) { flex:1; }
 .logs-channel-check { color:var(--accent-strong); font-size:11px; }
 .logs-channel-error { overflow-wrap:anywhere; }
+
+
+/* Advanced message filters shared by Discord and FiveM log views. */
+.logs-filter-panel { display:grid; gap:17px; }
+.logs-filter-heading,.logs-filter-actions { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.logs-filter-heading h3 { margin:5px 0; color:var(--ink); font-size:16px; font-weight:760; letter-spacing:-.025em; }
+.logs-filter-count { color:var(--ink-muted); font-size:11px; font-variant-numeric:tabular-nums; }
+.logs-filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.logs-filter-control { display:grid; gap:7px; min-width:0; }
+.logs-filter-control>span { color:var(--ink-muted); font-size:10px; font-weight:700; }
+.logs-filter-control input { width:100%; min-height:42px; box-sizing:border-box; padding:0 12px; border:1px solid var(--line-strong); border-radius:10px; background:var(--bg-soft); color:var(--ink); font:inherit; font-size:12px; color-scheme:dark; }
+.logs-filter-control input:focus { outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent); outline-offset:1px; }
+.logs-filter-wide { grid-column:span 1; }
+.logs-filter-toggles { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; }
+.logs-filter-toggles label { display:inline-flex; align-items:center; gap:7px; color:var(--ink-muted); font-size:11px; cursor:pointer; }
+.logs-filter-toggles input { accent-color:var(--accent-strong); }
+.logs-v2-container { display:grid; gap:10px; margin-top:10px; padding:14px; border:1px solid var(--line); border-radius:12px; background:color-mix(in srgb,var(--bg-soft) 70%,var(--bg-elev)); }
+.logs-v2-section { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.logs-v2-section>div:first-child { flex:1; min-width:0; }
+.logs-v2-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.logs-v2-separator { width:100%; border:0; border-top:1px solid var(--line-strong); margin:5px 0; }
+.logs-v2-row { display:flex; flex-wrap:wrap; gap:9px; }
+.logs-v2-thumbnail { display:block; flex:0 0 auto; max-width:92px; }
+.logs-v2-thumbnail img { display:block; width:92px; max-height:120px; object-fit:cover; border-radius:9px; }
+.logs-v2-image { display:block; width:fit-content; max-width:min(100%,520px); }
+.logs-v2-image img { display:block; max-width:100%; max-height:420px; object-fit:contain; border-radius:10px; }
+@media(max-width:760px) {
+ .logs-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .logs-filter-wide { grid-column:1/-1; }
+ .logs-filter-heading { align-items:flex-start; flex-direction:column; }
+ .logs-filter-actions { width:100%; }
+}
+@media(max-width:480px) { .logs-filter-grid { grid-template-columns:1fr; } .logs-filter-wide { grid-column:auto; } }
