@@ -105,14 +105,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: error?.message || "site_settings_write_failed" }, { status: 400 });
   }
 
-  await logEvent({
-    discordId: session.userId,
-    username: session.username,
-    action: "staff.site-customization.update",
-    details: { section, warningCount: warnings.length },
-    page: "/staff/settings",
-    userAgent: request.headers.get("user-agent") || "",
-  });
+  try {
+    await logEvent({
+      discordId: session.userId,
+      username: session.username,
+      action: "staff.site-customization.update",
+      details: { section, warningCount: warnings.length },
+      page: "/staff/settings",
+      userAgent: request.headers.get("user-agent") || "",
+    });
+  } catch {
+    // Auditing must not turn a confirmed settings write into a failed save response.
+  }
 
   return NextResponse.json({ ok: true, warnings, values });
 }
