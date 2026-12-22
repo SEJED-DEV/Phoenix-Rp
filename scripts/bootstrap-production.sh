@@ -23,6 +23,14 @@ trap 'fail "$?"' ERR
 
 cd "$APP_DIR"
 [[ "$(git branch --show-current)" == "main" ]] || { echo "Production checkout must be on main."; exit 2; }
+
+# Remove the old untracked favicon only after preserving a copy outside the app.
+LEGACY_FAVICON="$APP_DIR/src/app/favicon.ico"
+if [[ -f "$LEGACY_FAVICON" ]] && ! git -C "$APP_DIR" ls-files --error-unmatch "src/app/favicon.ico" >/dev/null 2>&1; then
+  mkdir -p /root/phoenix-rp-assets-backup
+  cp -n "$LEGACY_FAVICON" "/root/phoenix-rp-assets-backup/favicon.ico.$(date +%Y%m%d%H%M%S)"
+  rm -f "$LEGACY_FAVICON"
+fi
 [[ -f "$APP_DIR/scripts/migrate-production.sh" ]] || { echo "Migration runner is missing."; exit 3; }
 [[ -f "$APP_DIR/scripts/maintenance-proxy.mjs" ]] || { echo "Maintenance proxy is missing."; exit 4; }
 
