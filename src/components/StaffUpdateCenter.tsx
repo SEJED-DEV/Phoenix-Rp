@@ -4,7 +4,7 @@ import { useCallback,useEffect,useState } from "react";
 type Status={available:boolean;supported:boolean;branch:string;currentSha:string;remoteSha:string;behind:number;ahead:number;localChangesCount:number;localFiles:string[];commits:{sha:string;subject:string;author:string;date:string}[];changedFiles:{status:string;path:string}[];diffSummary:string;checkedAt:string;error:string|null;job:{state:string;message:string;updatedAt:string}|null};
 export function StaffUpdateCenter(){
  const [status,setStatus]=useState<Status|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");
- const refresh=useCallback(async()=>{try{const r=await fetch("/api/staff/updates",{cache:"no-store"});const p=await r.json();if(!r.ok||!p.status)throw new Error(p.error||"Could not inspect the application.");setStatus(p.status);setError("");}catch(e){setError(e instanceof Error?e.message:"Could not inspect the application.");}},[]);
+ const refresh=useCallback(async()=>{try{const r=await fetch("/api/staff/updates?refresh=1",{cache:"no-store"});const p=await r.json();if(!r.ok||!p.status)throw new Error(p.error||"Could not inspect the application.");setStatus(p.status);setError("");}catch(e){setError(e instanceof Error?e.message:"Could not inspect the application.");}},[]);
  useEffect(()=>{void refresh();},[refresh]);
  useEffect(()=>{if(!status?.job||!["queued","running"].includes(status.job.state))return;const t=window.setInterval(()=>void refresh(),5000);return()=>window.clearInterval(t);},[status?.job,refresh]);
  useEffect(()=>{if(status?.job?.state==="success"){const t=window.setTimeout(()=>window.location.reload(),12000);return()=>window.clearTimeout(t);}},[status?.job?.state]);
