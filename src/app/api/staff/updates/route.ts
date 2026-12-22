@@ -23,7 +23,6 @@ async function inspect(force = false) {
   const autoUpdatesEnabled = await run("systemctl", ["is-active", "--quiet", "phoenix-rp-auto-update.timer"], { timeout: 5000 }).then(() => true).catch(() => false);
   try {
     if (process.platform !== "linux") throw new Error("Automatic updates require the production Linux/systemd host.");
-    await git(["fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
     const [branch,currentSha,remoteSha,dirty,behind,ahead,log,diff,diffSummary] = await Promise.all([
       git(["branch","--show-current"]),git(["rev-parse","HEAD"]),git(["rev-parse","origin/main"]),
       git(["status","--porcelain=v1","--untracked-files=all"]),git(["rev-list","--count","HEAD..origin/main"]),
@@ -108,6 +107,12 @@ export async function POST(request:Request) {
     }
   }
   cache = null;
+  try {
+    await run("flock",["-n","/var/lock/phoenix-rp-update.lock","-c","true"],{timeout:3000});
+    await git(["fetch","--quiet","origin","+refs/heads/main:refs/remotes/origin/main"]);
+  } catch(error) {
+    return NextResponse.json({error:error instanceof Error?error.message.slice(0,300):"Another deployment is already running."},{status:409});
+  }
   const status=await inspect(true);
   if(!status.available)return NextResponse.json({error:status.error||"updater_unavailable"},{status:503});
   if(status.branch!=="main")return NextResponse.json({error:"The production checkout must be on main."},{status:409});
