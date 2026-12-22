@@ -38,16 +38,28 @@ describe("/api/staff/applications/submissions/[id]", () => {
       userAgent: "ua",
       access: { permissions: ["applications.review"], roles: [] },
     });
-    mocks.createAdminClient.mockReturnValue(makeDb({ id: "f1", slug: "whitelist", title: "Character Application", subtitle: "", intro_en: "", intro_ar: "", fields: [{ key: "q1", labelEn: "Q1", labelAr: "Q1", type: "textarea", required: true, points: 10 }], active: true, allowed_discord_role_ids: [], excluded_discord_role_ids: [], required_discord_role_ids: [], created_at: "", updated_at: "" }));
+    mocks.createAdminClient.mockReturnValue(makeDb({
+      id: "f1", slug: "whitelist", title: "Character Application", subtitle: "", intro_en: "", intro_ar: "",
+      fields: [{ key: "q1", labelEn: "Q1", labelAr: "Q1", type: "textarea", required: true, points: 100 }],
+      active: true, allowed_discord_role_ids: [], excluded_discord_role_ids: [], required_discord_role_ids: [],
+      created_at: "", updated_at: "",
+    }));
     mocks.getSubmission.mockResolvedValue({ id: "sub1", formId: "f1", status: "pending", discordId: "applicant" });
-    mocks.updateSubmissionReview.mockResolvedValue({ id: "sub1", status: "approved", totalScore: 8 });
+    mocks.updateSubmissionReview.mockResolvedValue({ id: "sub1", status: "approved", totalScore: 100 });
   });
 
-  it("saves a capped review score", async () => {
-    const req = new Request("http://localhost", { method: "PATCH", body: JSON.stringify({ status: "approved", scores: { q1: 99 }, reviewNote: "ok" }) });
+  it("caps the submitted score at the field maximum", async () => {
+    const req = new Request("http://localhost", {
+      method: "PATCH",
+      body: JSON.stringify({ status: "approved", scores: { q1: 999 }, reviewNote: "ok" }),
+    });
     const res = await PATCH(req, ctx);
     expect(res.status).toBe(200);
-    expect(mocks.updateSubmissionReview).toHaveBeenCalledWith(expect.anything(), "sub1", expect.objectContaining({ status: "approved", totalScore: 10 }));
+    expect(mocks.updateSubmissionReview).toHaveBeenCalledWith(
+      expect.anything(),
+      "sub1",
+      expect.objectContaining({ status: "approved", scores: { q1: 100 }, totalScore: 100 })
+    );
   });
 
   it("rejects invalid review payload", async () => {
