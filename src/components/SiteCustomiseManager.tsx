@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ContextMenuItem, NavLinkItem, SiteConfig, SiteContentItem } from "@/lib/site-config";
 import type { SiteCustomizationSection } from "@/lib/site-customization";
@@ -129,6 +129,32 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
   const [message, setMessage] = useState<string | null>(null);
   const [messageKey, setMessageKey] = useState<SectionKey | null>(null);
   const [openKey, setOpenKey] = useState<SectionKey | null>("maintenance");
+  useEffect(() => {
+    setMaintenanceTitle(site.maintenanceTitle);
+    setMaintenanceMessage(site.maintenanceMessage);
+    setMaintenanceEta(site.maintenanceEta);
+    setSiteUrl(site.siteUrl);
+    setDiscordUrl(site.discordUrl);
+    setConnectUrl(site.connectUrl);
+    setLoginUrl(site.loginUrl);
+    setBotInviteUrl(site.botInviteUrl);
+    setNavLinks(site.navLinks);
+    setContextMenu(site.contextMenuItems);
+    setLanding({
+      heroLineOne: site.heroLineOne, heroLineTwo: site.heroLineTwo, heroLead: site.heroLead,
+      aboutKicker: site.aboutKicker, aboutTitle: site.aboutTitle, aboutLead: site.aboutLead, aboutText: site.aboutText,
+      cityKicker: site.cityKicker, cityTitle: site.cityTitle, citySubtitle: site.citySubtitle,
+      stepsKicker: site.stepsKicker, stepsTitle: site.stepsTitle, stepsSubtitle: site.stepsSubtitle,
+      joinKicker: site.joinKicker, joinTitle: site.joinTitle, joinText: site.joinText,
+      ctaDiscordLabel: site.ctaDiscordLabel, ctaConnectLabel: site.ctaConnectLabel, directConnectLabel: site.directConnectLabel,
+      factStatusLabel: site.factStatusLabel, factHostLabel: site.factHostLabel,
+      tourKicker: site.tourKicker, tourTitle: site.tourTitle, tourSubtitle: site.tourSubtitle,
+    });
+    setPaths(site.paths);
+    setSteps(site.steps);
+    setTourItems(site.tourItems);
+  }, [site]);
+
 
   function patchNav(index: number, value: Partial<NavLinkItem>) { setNavLinks((rows) => rows.map((row, i) => (i === index ? { ...row, ...value } : row))); }
   function patchContext(index: number, value: Partial<ContextMenuItem>) { setContextMenu((rows) => rows.map((row, i) => (i === index ? { ...row, ...value } : row))); }
@@ -155,7 +181,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
     setBusyKey(key); setMessage(null); setMessageKey(null);
     void clientLog("staff.site-customization.save.click", { section: key });
     try {
-      const response = await fetch("/api/staff/site-customization", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payloadFor(key)) });
+      const response = await fetch("/api/staff/site-customization", { cache: "no-store", method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payloadFor(key)) });
       const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; warnings?: string[] };
       const errMap: Record<string, string> = {
         db_not_configured: "Database not configured on the server.",
