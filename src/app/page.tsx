@@ -1,6 +1,4 @@
 ﻿import Image from "next/image";
-import { SiteHeader } from "@/components/SiteHeader";
-import { SiteFooter } from "@/components/SiteFooter";
 import { HeroVideo } from "@/components/HeroVideo";
 import { RevealObserver } from "@/components/Reveal";
 import { formatSiteText, getSiteConfig } from "@/lib/site";
@@ -43,7 +41,6 @@ export default async function Home() {
   return (
     <div className={styles.page}>
       <RevealObserver />
-      <SiteHeader />
 
       <main id="main">
         <section className={styles.hero} aria-labelledby="hero-heading">
@@ -324,7 +321,6 @@ export default async function Home() {
         </section>
       </main>
 
-      <SiteFooter />
     </div>
   );
 }
