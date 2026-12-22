@@ -59,7 +59,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<{ available: boolean; behind: number; ahead: number; localChangesCount: number } | null>(null);
-  const [sidebarCounts, setSidebarCounts] = useState<{ applicationsPending: number; deploymentFailed: boolean }>({ applicationsPending: 0, deploymentFailed: false });
+  const [sidebarCounts, setSidebarCounts] = useState<{ applicationsPending: number; applicationsOnHold: number; deploymentFailed: boolean }>({ applicationsPending: 0, applicationsOnHold: 0, deploymentFailed: false });
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const mobileProfileMenuRef = useRef<HTMLDivElement>(null);
@@ -145,7 +145,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
                     <Link key={item.href} href={item.href} title={collapsed ? item.label : undefined} className={`ops-nav-link pc-nav-link ${isActive(item.href, item.exact) ? "is-active" : ""}`}>
                       <span className="ops-nav-icon pc-nav-icon"><WorkspaceIcon name={item.icon} /></span>
                       <span className="ops-nav-label">{item.label}</span>
-                      {item.href === "/staff/applications" && sidebarCounts.applicationsPending > 0 ? <span className="pc-nav-count">{sidebarCounts.applicationsPending > 99 ? "99+" : sidebarCounts.applicationsPending}</span> : null}
+                      {item.href === "/staff/applications" && sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold > 0 ? <span className="pc-nav-count" aria-label={`${sidebarCounts.applicationsPending} pending, ${sidebarCounts.applicationsOnHold} on hold`}>{sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold > 99 ? "99+" : sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold}</span> : null}
                       {item.href === "/staff/updates/logs" && sidebarCounts.deploymentFailed ? <span className="pc-nav-alert" aria-label="Deployment failed">!</span> : null}
                       <span className="pc-nav-arrow">↗</span>
                     </Link>
