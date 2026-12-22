@@ -393,25 +393,6 @@ function isValidContentItemEntry(entry: unknown) {
   return Boolean(pickString(row.title, "", 120) && pickString(row.description, "", 500));
 }
 
-function sameItems(left: unknown, right: unknown): boolean {
-  if (Array.isArray(left) && Array.isArray(right)) {
-    return left.length === right.length && left.every((item, index) => sameItems(item, right[index]));
-  }
-  if (left && right && typeof left === "object" && typeof right === "object") {
-    const leftRow = left as Record<string, unknown>;
-    const rightRow = right as Record<string, unknown>;
-    const keys = Object.keys(leftRow);
-    return (
-      keys.length === Object.keys(rightRow).length &&
-      keys.every(
-        (key) =>
-          Object.prototype.hasOwnProperty.call(rightRow, key) &&
-          sameItems(leftRow[key], rightRow[key])
-      )
-    );
-  }
-  return left === right;
-}
 
 function droppedIndexes(value: unknown, isValid: (entry: unknown) => boolean): number[] {
   if (!Array.isArray(value)) return [];
