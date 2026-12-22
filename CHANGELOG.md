@@ -3,7 +3,7 @@
 - Renamed the staff navigation item and website audit page from Activity Logs to Logs.
 - Made the `/staff/logs` landing page a mandatory source selector on every visit; the selection is never persisted. Staff choose Discord Logs, FiveM Logs, or Website Logs.
 - Added Discord message browsing for the seven channels in the Discord server's Cortex Logs category and FiveM anti-cheat browsing for the five channels in its Fivem Logs category. Messages are fetched server-side with the existing bot credential, staff permission checks, channel allow-listing, and cursor-based pagination; the bot token is never sent to the browser.
-- Kept existing website audit search, filters, and exports under Website Logs. Application audit entries now link to an individual, permission-protected submission page.
+- Kept existing website audit search, filters, and exports under Website Logs. New application submission audit events now include their submission ID, and application audit entries link to an individual, permission-protected submission page.
 - Hardened public navigation rendering against empty configured link destinations; this addresses the existing SiteHeader null-href test failure found during CI review.
 - Updated the in-site user guide. Production has not been deployed or restarted.
 
