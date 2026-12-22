@@ -17,15 +17,24 @@ type Props = {
   canManageUpdates: boolean;
 };
 
-const groups: { label: string; items: { href: string; label: string; icon: string; exact?: boolean; permission?: string }[] }[] = [
-  { label: "Workspace", items: [{ href: "/staff", label: "Overview", icon: "grid", exact: true }, { href: "/staff/logs", label: "Activity logs", icon: "activity" }] },
-  { label: "Management", items: [{ href: "/staff/applications", label: "Applications", icon: "inbox", permission: "applications" }, { href: "/staff/updates", label: "Deployment center", icon: "rocket", permission: "updates" }] },
-  { label: "Administration", items: [{ href: "/staff/settings/roles", label: "Roles & access", icon: "shield", permission: "roles" }, { href: "/staff/settings", label: "Site settings", icon: "sliders", permission: "settings" }] },
+const groups: { label: string; hint: string; items: { href: string; label: string; icon: string; exact?: boolean; permission?: string }[] }[] = [
+  { label: "Workspace", hint: "YOUR DESK", items: [
+    { href: "/staff", label: "Overview", icon: "grid", exact: true },
+    { href: "/staff/logs", label: "Activity logs", icon: "activity" },
+  ] },
+  { label: "Management", hint: "COMMUNITY", items: [
+    { href: "/staff/applications", label: "Applications", icon: "inbox", permission: "applications" },
+    { href: "/staff/updates", label: "Deployment center", icon: "rocket", permission: "updates" },
+  ] },
+  { label: "Administration", hint: "CONFIGURATION", items: [
+    { href: "/staff/settings/roles", label: "Roles & access", icon: "shield", permission: "roles" },
+    { href: "/staff/settings", label: "Site settings", icon: "sliders", permission: "settings" },
+  ] },
 ];
 
 function WorkspaceIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
-    grid: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
+    grid: <><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></>,
     activity: <path d="M3 12h4l3-8 4 16 3-8h4"/>,
     inbox: <><path d="M4 4h16v13h-5l-3 3-3-3H4z"/><path d="M8 10h8M8 13h5"/></>,
     rocket: <><path d="M5 14c-2 1-3 4-3 6 2 0 5-1 6-3M9 15l-1-5c3-5 8-7 13-7 0 5-2 10-7 13l-5-1Z"/><circle cx="15" cy="9" r="2"/></>,
@@ -54,7 +63,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
         if (!response.ok) return;
         const payload = await response.json();
         if (active && payload.status) setUpdateStatus(payload.status);
-      } catch { /* updater status is non-critical */ }
+      } catch { /* update discovery is non-critical */ }
     };
     void check();
     const timer = window.setInterval(() => void check(), 120000);
@@ -63,60 +72,82 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
 
   useEffect(() => { setMobileOpen(false); }, [pathname]);
   const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
-  const visible = (permission?: string) => !permission || (permission === "applications" && canManageApplications) || (permission === "roles" && canManageRoles) || (permission === "settings" && canManageSettings) || (permission === "updates" && canManageUpdates);
-  const title = groups.flatMap(group => group.items).find(item => isActive(item.href, item.exact))?.label || "Staff workspace";
+  const visible = (permission?: string) => !permission
+    || (permission === "applications" && canManageApplications)
+    || (permission === "roles" && canManageRoles)
+    || (permission === "settings" && canManageSettings)
+    || (permission === "updates" && canManageUpdates);
+  const activeItem = groups.flatMap((group) => group.items).find((item) => isActive(item.href, item.exact));
+  const title = activeItem?.label || "Staff workspace";
 
-  return <div className={`phoenix-ops ${collapsed ? "is-collapsed" : ""}`}>
-    <button className={`ops-mobile-scrim ${mobileOpen ? "is-visible" : ""}`} aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>
-    <aside className={`ops-sidebar ${mobileOpen ? "is-open" : ""}`}>
-      <Link href="/staff" className="ops-brand">
-        <span className="ops-brand-mark"><Image src={site.logoUrl} alt="" width={30} height={30} unoptimized/></span>
-        <span className="ops-brand-copy"><strong>{site.siteShortName}</strong><small>STAFF CONTROL CENTER</small></span>
-      </Link>
-      <div className="ops-sidebar-scroll">
-        {groups.map(group => {
-          const items = group.items.filter(item => visible(item.permission));
-          if (!items.length) return null;
-          return <div className="ops-nav-group" key={group.label}>
-            <span className="ops-group-label">{group.label}</span>
-            <nav aria-label={group.label}>
-              {items.map(item => <Link key={item.href} href={item.href} title={collapsed ? item.label : undefined} className={`ops-nav-link ${isActive(item.href, item.exact) ? "is-active" : ""}`}>
-                <span className="ops-nav-icon"><WorkspaceIcon name={item.icon}/></span>
-                <span className="ops-nav-label">{item.label}</span>
-                {isActive(item.href, item.exact) ? <span className="ops-nav-current"/> : null}
-              </Link>)}
-            </nav>
-          </div>;
-        })}
-      </div>
-      <div className="ops-sidebar-bottom">
-        <div className="ops-health"><span className="ops-health-dot"/><span className="ops-health-copy"><strong>Workspace online</strong><small>Protected staff environment</small></span></div>
-        <Link href="/" className="ops-exit-link"><span className="ops-nav-icon"><WorkspaceIcon name="external"/></span><span className="ops-nav-label">Return to website</span></Link>
-      </div>
-    </aside>
-    <div className="ops-main">
-      <header className="ops-topbar">
-        <div className="ops-topbar-start">
-          <button className="ops-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><WorkspaceIcon name="menu"/></button>
-          <button className="ops-collapse" onClick={() => setCollapsed(value => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}><WorkspaceIcon name="panel"/></button>
-          <div className="ops-breadcrumb"><span>{site.siteShortName}</span><i>/</i><strong>{title}</strong></div>
+  return (
+    <div className={`phoenix-ops phoenix-command ${collapsed ? "is-collapsed" : ""}`}>
+      <button className={`ops-mobile-scrim pc-scrim ${mobileOpen ? "is-visible" : ""}`} aria-label="Close navigation" onClick={() => setMobileOpen(false)} />
+      <aside className={`ops-sidebar pc-sidebar ${mobileOpen ? "is-open" : ""}`}>
+        <Link href="/staff" className="ops-brand pc-brand">
+          <span className="ops-brand-mark pc-brand-mark"><Image src={site.logoUrl} alt="" width={34} height={34} unoptimized /></span>
+          <span className="ops-brand-copy pc-brand-copy"><strong>{site.siteShortName}</strong><small>OPERATIONS SUITE</small></span>
+          <span className="pc-brand-spark">✳</span>
+        </Link>
+
+        <div className="pc-sidebar-caption"><span>COMMAND MENU</span><span>v2.0</span></div>
+        <div className="ops-sidebar-scroll pc-nav-scroll">
+          {groups.map((group, index) => {
+            const items = group.items.filter((item) => visible(item.permission));
+            if (!items.length) return null;
+            return (
+              <div className="ops-nav-group pc-nav-group" key={group.label}>
+                <span className="ops-group-label pc-group-label"><span>{group.hint}</span><b>0{index + 1}</b></span>
+                <nav aria-label={group.label}>
+                  {items.map((item) => (
+                    <Link key={item.href} href={item.href} title={collapsed ? item.label : undefined} className={`ops-nav-link pc-nav-link ${isActive(item.href, item.exact) ? "is-active" : ""}`}>
+                      <span className="ops-nav-icon pc-nav-icon"><WorkspaceIcon name={item.icon} /></span>
+                      <span className="ops-nav-label">{item.label}</span>
+                      <span className="pc-nav-arrow">↗</span>
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            );
+          })}
         </div>
-        <div className="ops-topbar-end">
-          {canManageUpdates ? <span className="ops-environment"><span/> LIVE ENVIRONMENT</span> : null}
-          <NotificationBell enabled/>
-          <div className="ops-profile">
-            {avatar ? <Image src={avatar} alt="" width={38} height={38} unoptimized/> : <span className="ops-avatar-fallback">{username.slice(0,1).toUpperCase()}</span>}
-            <span className="ops-profile-copy"><strong>{username}</strong><small>Staff account</small></span>
+
+        <div className="ops-sidebar-bottom pc-sidebar-bottom">
+          <div className="pc-support-card"><span className="pc-support-icon">✦</span><div><strong>Need a hand?</strong><small>Sejed.dev Support</small></div><a href="https://sejed.dev/support" target="_blank" rel="noreferrer" aria-label="Open support">↗</a></div>
+          <div className="ops-health pc-health"><span className="ops-health-dot" /><span className="ops-health-copy"><strong>All systems operational</strong><small>Staff environment protected</small></span></div>
+          <Link href="/" className="ops-exit-link pc-exit"><span className="ops-nav-icon"><WorkspaceIcon name="external" /></span><span className="ops-nav-label">Back to website</span></Link>
+        </div>
+      </aside>
+
+      <div className="ops-main pc-main">
+        <header className="ops-topbar pc-topbar">
+          <div className="ops-topbar-start pc-topbar-start">
+            <button className="ops-mobile-menu pc-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><WorkspaceIcon name="menu" /></button>
+            <button className="ops-collapse pc-collapse" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}><WorkspaceIcon name="panel" /></button>
+            <div className="pc-crumb"><span>PHOENIX</span><i>/</i><strong>{title}</strong></div>
           </div>
-        </div>
-      </header>
-      {updateStatus?.available && (updateStatus.behind > 0 || updateStatus.ahead > 0 || updateStatus.localChangesCount > 0) ? <section className="ops-update-banner" aria-live="polite">
-        <span className="ops-update-symbol">↻</span>
-        <div><strong>Deployment attention required</strong><p>{updateStatus.behind > 0 ? `${updateStatus.behind} update(s) available on GitHub. ` : ""}{updateStatus.localChangesCount + updateStatus.ahead > 0 ? `${updateStatus.localChangesCount + updateStatus.ahead} unpublished server change(s) detected.` : ""}</p></div>
-        <Link href="/staff/updates">Review release <span>→</span></Link>
-      </section> : null}
-      <div className="ops-content">{children}</div>
-      <footer className="ops-footer"><span>{site.siteShortName.toUpperCase()} · STAFF CONTROL CENTER</span><span>ACCESS IS LOGGED · USE RESPONSIBLY</span></footer>
+          <div className="ops-topbar-end pc-topbar-end">
+            <span className="pc-secure-label"><i /> SECURE SESSION</span>
+            {canManageUpdates ? <Link href="/staff/updates" className="pc-release-link"><span>↻</span> Update center</Link> : null}
+            <NotificationBell enabled />
+            <div className="ops-profile pc-user">
+              {avatar ? <Image src={avatar} alt="" width={38} height={38} unoptimized /> : <span className="ops-avatar-fallback">{username.slice(0, 1).toUpperCase()}</span>}
+              <span className="ops-profile-copy pc-user-copy"><strong>{username}</strong><small>{canManageUpdates ? "Owner account" : "Staff account"}</small></span>
+            </div>
+          </div>
+        </header>
+
+        {updateStatus?.available && (updateStatus.behind > 0 || updateStatus.ahead > 0 || updateStatus.localChangesCount > 0) ? (
+          <section className="ops-update-banner pc-update-banner" aria-live="polite">
+            <span className="ops-update-symbol">↻</span>
+            <div><strong>A release is waiting for attention</strong><p>{updateStatus.behind > 0 ? `${updateStatus.behind} new update(s) are ready for review. ` : ""}{updateStatus.localChangesCount + updateStatus.ahead > 0 ? "Unpublished server changes also need review." : "Production will remain unchanged until you approve it."}</p></div>
+            <Link href="/staff/updates">Review update <span>→</span></Link>
+          </section>
+        ) : null}
+
+        <div className="ops-content pc-content" key={pathname}>{children}</div>
+        <footer className="ops-footer pc-footer"><span>{site.siteShortName.toUpperCase()} / OPERATIONS</span><span>SECURE STAFF ENVIRONMENT · ACTIVITY IS LOGGED</span></footer>
+      </div>
     </div>
-  </div>;
+  );
 }
