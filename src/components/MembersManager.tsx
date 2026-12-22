@@ -2,233 +2,377 @@
 
 import { useEffect, useMemo, useState } from "react";
 
+type PhoenixRole = { id: string; name: string; color: string; icon: string | null };
+type RoleOption = { id: string; name: string; color: string; permissions: string[] };
 type Member = {
-  discordId: string;
-  username: string;
-  handle?: string;
-  avatar: string;
-  lastLoginAt: string | null;
-  roles: { id: string; name: string; color: string; icon: string | null }[];
-  isStaff: boolean;
-  isProtected?: boolean;
-  isRegistered?: boolean;
+  discordId: string; username: string; handle: string; avatar: string;
+  isInGuild: boolean; firstSeenAt: string; lastSeenAt: string; lastRoleSyncAt: string;
+  roles: PhoenixRole[]; isStaff: boolean; isProtected: boolean;
 };
-type Role = { id: string; name: string; color: string; permissions: string[] };
-type Capabilities = { view: boolean; assign: boolean; remove: boolean; manageStaff: boolean; manageSelf: boolean; legacy: boolean; actorDiscordId: string };
-type MemberPage = {
-  members?: Member[];
-  nextAfter?: string | null;
-  waitMs?: number;
-  roles?: Role[];
-  capabilities?: Capabilities;
-  error?: string;
-  retryAfterMs?: number;
+type Capabilities = {
+  view: boolean; assign: boolean; remove: boolean; manageStaff: boolean;
+  manageSelf: boolean; actorDiscordId: string;
+};
+type HistoryEvent = {
+  id: string; roleId: string; roleName: string; action: string;
+  actorId: string | null; actorName: string; reason: string; source: string; createdAt: string;
+};
+type MemberProfile = {
+  discordId: string; username: string; handle: string; avatar: string;
+  isInGuild: boolean; liveStatus: "online" | "left" | "unavailable";
+  firstSeenAt: string; lastSeenAt: string; lastRoleSyncAt: string;
+  isStaff: boolean; isProtected: boolean; websiteRoles: PhoenixRole[];
+  currentRoles: { id: string; name: string; color: string }[];
+  history: HistoryEvent[]; canRestore: boolean; canManageStaff: boolean;
+  canManageSelf: boolean; actorDiscordId: string;
 };
 
-function delay(ms: number) {
+function wait(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+function date(value: string) {
+  if (!value) return "—";
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "—" : parsed.toLocaleString();
 }
 
 export function MembersManager() {
   const [members, setMembers] = useState<Member[]>([]);
-  const [roles, setRoles] = useState<Role[]>([]);
+  const [roles, setRoles] = useState<RoleOption[]>([]);
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
-  const [selectedRoles, setSelectedRoles] = useState<Record<string, string>>({});
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [scanProgress, setScanProgress] = useState({ count: 0, pages: 0, waiting: false });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [profile, setProfile] = useState<MemberProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [scanProgress, setScanProgress] = useState({ count: 0, pages: 0, waiting: false, complete: false });
-  const [visibleLimit, setVisibleLimit] = useState(100);
 
-  async function load() {
+  async function loadDirectory(term = query) {
     setLoading(true);
-    setMembers([]);
-    setRoles([]);
-    setMessage(null);
-    setScanProgress({ count: 0, pages: 0, waiting: false, complete: false });
-
-    const collected: Member[] = [];
-    const seenCursors = new Set<string>();
-    let after: string | null = null;
-    let pages = 0;
-
     try {
-      while (true) {
-        const url = new URL("/api/staff/members", window.location.origin);
-        if (after) url.searchParams.set("after", after);
-
-        let response: Response;
-        let data: MemberPage;
-        while (true) {
-          response = await fetch(url, { cache: "no-store" });
-          data = await response.json().catch(() => ({} as MemberPage));
-          if (response.status === 429 && data.error === "discord_rate_limited") {
-            const waitMs = Math.max(1000, data.retryAfterMs || Number(response.headers.get("Retry-After") || 1) * 1000);
-            setScanProgress({ count: collected.length, pages, waiting: true, complete: false });
-            await delay(waitMs + 150);
-            continue;
-          }
-          break;
-        }
-
-        if (!response.ok) {
-          const messages: Record<string, string> = {
-            members_intent_required: "Enable the Server Members Intent for the Phoenix Discord bot, then try again.",
-            discord_not_configured: "Discord bot token or guild ID is missing on the server.",
-            discord_request_failed: "Discord could not return the full member list. Try refreshing the scan.",
-            forbidden: "You do not have permission to view the server directory.",
-          };
-          throw new Error(messages[data.error || ""] || data.error || "Could not load Discord members.");
-        }
-
-        const pageMembers = data.members || [];
-        collected.push(...pageMembers);
-        pages += 1;
-        if (data.roles) setRoles(data.roles);
-        if (data.capabilities) setCapabilities(data.capabilities);
-        setScanProgress({ count: collected.length, pages, waiting: false, complete: false });
-
-        const nextAfter = data.nextAfter || null;
-        if (!nextAfter) break;
-        if (seenCursors.has(nextAfter) || nextAfter === after) {
-          throw new Error("Discord returned a repeated pagination cursor. The scan was stopped to avoid looping.");
-        }
-        seenCursors.add(nextAfter);
-        after = nextAfter;
-
-        if (data.waitMs && data.waitMs > 0) {
-          setScanProgress({ count: collected.length, pages, waiting: true, complete: false });
-          await delay(data.waitMs);
-        }
-      }
-
-      setMembers(collected);
-      setScanProgress({ count: collected.length, pages, waiting: false, complete: true });
-      setVisibleLimit(100);
-      setMessage(`Server scan complete: ${collected.length.toLocaleString()} members checked across ${pages.toLocaleString()} Discord page(s).`);
+      const url = new URL("/api/staff/members", window.location.origin);
+      if (term.trim()) url.searchParams.set("q", term.trim());
+      const response = await fetch(url, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load the saved member directory.");
+      setMembers(data.members || []);
+      setRoles(data.roles || []);
+      setCapabilities(data.capabilities || null);
     } catch (error) {
-      setMembers(collected);
-      setMessage(error instanceof Error
-        ? `Scan stopped after ${collected.length.toLocaleString()} members: ${error.message}`
-        : "The Discord member scan failed.");
+      setMessage(error instanceof Error ? error.message : "Could not load the saved member directory.");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void loadDirectory("");
+  }, []);
 
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return members;
-    return members.filter((member) =>
-      member.username.toLowerCase().includes(term)
-      || member.handle?.toLowerCase().includes(term)
-      || member.discordId.includes(term)
-    );
-  }, [members, query]);
-  const visibleMembers = filtered.slice(0, visibleLimit);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadDirectory(query); }, 250);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
-  async function mutate(member: Member, action: "assign" | "remove") {
-    const roleId = selectedRoles[member.discordId];
-    if (!roleId) { setMessage("Choose a role first."); return; }
-    setBusy(member.discordId);
+  async function openProfile(member: Member) {
+    setSelectedId(member.discordId);
+    setProfile(null);
+    setProfileLoading(true);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/staff/members/${encodeURIComponent(member.discordId)}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load this member's profile.");
+      setProfile(data.member);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not load this member's profile.");
+    } finally {
+      setProfileLoading(false);
+    }
+  }
+
+  async function scanDirectory() {
+    if (scanning) return;
+    setScanning(true);
+    setMessage(null);
+    setScanProgress({ count: 0, pages: 0, waiting: false });
+    const scanId = crypto.randomUUID();
+    const seen = new Set<string>();
+    let after: string | null = null;
+    let count = 0;
+    let pages = 0;
+    try {
+      while (true) {
+        let response: Response;
+        let data: Record<string, unknown>;
+        while (true) {
+          response = await fetch("/api/staff/members", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "scan_page", scanId, after }),
+          });
+          data = await response.json().catch(() => ({}));
+          if (response.status === 429) {
+            const delayMs = Math.max(1000, Number(data.retryAfterMs || response.headers.get("Retry-After") || 1) * (data.retryAfterMs ? 1 : 1000));
+            setScanProgress({ count, pages, waiting: true });
+            await wait(delayMs + 150);
+            continue;
+          }
+          break;
+        }
+        if (!response.ok) throw new Error(String(data.error || "Discord member scan failed."));
+        count += Number(data.count || 0);
+        pages += 1;
+        setScanProgress({ count, pages, waiting: false });
+        const next = typeof data.nextAfter === "string" ? data.nextAfter : null;
+        if (!next) break;
+        if (seen.has(next) || next === after) throw new Error("Discord returned a repeated pagination cursor; scan stopped safely.");
+        seen.add(next);
+        after = next;
+        const waitMs = Number(data.waitMs || 0);
+        if (waitMs > 0) {
+          setScanProgress({ count, pages, waiting: true });
+          await wait(waitMs);
+        }
+      }
+
+      const complete = await fetch("/api/staff/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "scan_complete", scanId }),
+      });
+      const completeData = await complete.json().catch(() => ({}));
+      if (!complete.ok) throw new Error(String(completeData.error || "Could not finalize the directory scan."));
+      await loadDirectory(query);
+      setMessage(`Directory updated: ${count.toLocaleString()} Discord members checked across ${pages.toLocaleString()} page(s). Role history was preserved.`);
+    } catch (error) {
+      await loadDirectory(query);
+      setMessage(error instanceof Error ? error.message : "The directory scan failed. Existing records were kept.");
+    } finally {
+      setScanning(false);
+      setScanProgress({ count, pages, waiting: false });
+    }
+  }
+
+  const filtered = useMemo(() => members, [members]);
+
+  async function mutateWebsiteRole(action: "assign" | "remove") {
+    if (!profile || !selectedRole || reason.trim().length < 3) {
+      setMessage("Choose a Phoenix role and enter a reason (at least 3 characters).");
+      return;
+    }
+    setBusy(true);
     setMessage(null);
     try {
       const response = await fetch("/api/staff/members", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ discordId: member.discordId, roleId, action }),
+        body: JSON.stringify({ discordId: profile.discordId, roleId: selectedRole, action, reason: reason.trim() }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const messages: Record<string, string> = {
-          permission_required: "You do not have the permission required for this action.",
-          self_management_forbidden: "You cannot change your own roles. A separate self-management permission is required.",
-          staff_management_forbidden: "Changing another staff member's roles requires the Manage other staff members permission.",
-          protected_member: "The Owner account is protected.",
-          role_exceeds_actor_access: "You cannot grant a role with permissions you do not hold.",
-          role_not_assignable: "This role is protected or inactive.",
-          member_not_found: "This member must sign in once before Phoenix staff roles can be assigned.",
-        };
-        throw new Error(messages[data.error] || data.error || "The role change failed.");
-      }
-      setMessage(action === "assign" ? `Assigned role to ${member.username}.` : `Removed role from ${member.username}.`);
-      await load();
+      if (!response.ok) throw new Error(data.message || data.error || "The Phoenix role change failed.");
+      setReason("");
+      await openProfile({ ...members.find((item) => item.discordId === profile.discordId)!, discordId: profile.discordId } as Member);
+      await loadDirectory(query);
+      setMessage(action === "assign" ? "Phoenix access role assigned." : "Phoenix access role removed.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The role change failed.");
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
+
+  async function restoreDiscordRole(roleId: string, roleName: string) {
+    if (!profile || reason.trim().length < 3) {
+      setMessage("Enter a reason for restoring this Discord role (at least 3 characters).");
+      return;
+    }
+    if (!window.confirm(`Restore the Discord role “${roleName}” to ${profile.username}?`)) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const response = await fetch(`/api/staff/members/${encodeURIComponent(profile.discordId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "restore_role", roleId, reason: reason.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Discord role restoration failed.");
+      setReason("");
+      const selected = members.find((item) => item.discordId === profile.discordId);
+      if (selected) await openProfile(selected);
+      setMessage(`Restored Discord role: ${roleName}. The action was added to the audit history.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Discord role restoration failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const currentRoleIds = new Set(profile?.currentRoles.map((role) => role.id) || []);
+  const isSelectedSelf = profile?.discordId === capabilities?.actorDiscordId;
+  const canEditProfile = !!profile && !profile.isProtected
+    && (isSelectedSelf ? !!capabilities?.manageSelf : (!profile.isStaff || !!capabilities?.manageStaff));
 
   return (
     <section className="members-manager">
       <header className="members-hero">
         <div>
-          <span className="members-kicker">COMMUNITY / LIVE DISCORD DIRECTORY</span>
+          <span className="members-kicker">COMMUNITY / MEMBER RECORDS</span>
           <h2>Manage <span>members</span></h2>
-          <p>Scan every member in the connected Phoenix Discord server, including people who have never signed into the website. Phoenix staff-role assignments remain protected by your permissions.</p>
+          <p>Search the saved directory instantly. Discord roles are only checked when you open an individual profile or run a deliberate directory sync.</p>
         </div>
-        <div className="members-count"><strong>{scanProgress.count.toLocaleString()}</strong><span>{scanProgress.complete ? "SERVER MEMBERS SCANNED" : "MEMBERS SCANNED SO FAR"}</span></div>
+        <div className="members-count">
+          <strong>{members.length.toLocaleString()}</strong>
+          <span>SAVED MATCHING RECORDS</span>
+        </div>
       </header>
 
       <div className="members-toolbar">
         <label className="members-search">
-          <span>Search server members</span>
-          <input value={query} onChange={(event) => { setQuery(event.target.value); setVisibleLimit(100); }} placeholder="Username, display name or Discord ID..." />
+          <span>Search saved members</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Username, display name or Discord ID..." />
         </label>
-        <button type="button" className="btn btn-secondary btn-small" onClick={() => void load()} disabled={loading}>↻ {loading ? "Scanning…" : "Rescan server"}</button>
+        <button type="button" className="btn btn-secondary btn-small" onClick={() => void scanDirectory()} disabled={scanning}>
+          {scanning ? "Syncing…" : "↻ Sync Discord directory"}
+        </button>
       </div>
 
-      {loading ? (
+      {scanning ? (
         <p className="members-message" role="status">
-          {scanProgress.waiting
-            ? `Respecting Discord's rate limit… ${scanProgress.count.toLocaleString()} members scanned.`
-            : `Scanning the Discord server… ${scanProgress.count.toLocaleString()} members checked across ${scanProgress.pages} page(s).`}
+          {scanProgress.waiting ? "Respecting Discord's rate limits…" : "Updating saved member and role snapshots…"}
+          {" "}{scanProgress.count.toLocaleString()} checked across {scanProgress.pages} page(s).
         </p>
       ) : null}
       {message ? <p className="members-message" role="status">{message}</p> : null}
 
-      {!loading && filtered.length ? (
-        <>
-          <div className="members-toolbar"><span className="members-kicker">SHOWING {visibleMembers.length.toLocaleString()} OF {filtered.length.toLocaleString()} MATCHING MEMBERS</span></div>
-          <div className="members-list">
-            {visibleMembers.map((member) => {
-              const selectedRole = selectedRoles[member.discordId] || "";
-              const isSelf = member.discordId === capabilities?.actorDiscordId;
-              const canEditTarget = member.isRegistered !== false && !member.isProtected && (isSelf ? !!capabilities?.manageSelf : (!member.isStaff || !!capabilities?.manageStaff));
-              return (
-                <article className="member-card" key={member.discordId}>
+      <div className="members-directory-layout">
+        <div className="members-directory">
+          <div className="members-toolbar">
+            <span className="members-kicker">{loading ? "LOADING SAVED RECORDS…" : `${filtered.length.toLocaleString()} SAVED MATCHES`}</span>
+          </div>
+          {filtered.length ? (
+            <div className="members-list">
+              {filtered.map((member) => (
+                <button type="button" className={`member-card member-card-selectable${selectedId === member.discordId ? " is-selected" : ""}`}
+                  key={member.discordId} onClick={() => void openProfile(member)}>
                   <div className="member-identity">
                     {member.avatar ? <img src={member.avatar} alt="" /> : <span className="member-avatar-fallback">{member.username.slice(0, 1).toUpperCase()}</span>}
-                    <div><strong>{member.username}</strong><small>{member.handle ? `@${member.handle} · ` : ""}{member.discordId}{member.isStaff ? " · STAFF" : ""}{member.isProtected ? " · PROTECTED OWNER" : ""}</small></div>
+                    <div>
+                      <strong>{member.username}</strong>
+                      <small>@{member.handle} · {member.discordId}</small>
+                    </div>
                   </div>
                   <div className="member-role-list">
-                    {member.roles.length ? member.roles.map((role) => <span key={role.id} style={{ borderColor: role.color, color: role.color }}>{role.name}</span>) : <small>No Phoenix roles assigned</small>}
+                    {member.roles.length ? member.roles.map((role) => <span key={role.id} style={{ borderColor: role.color, color: role.color }}>{role.name}</span>) : <small>No Phoenix access roles</small>}
                   </div>
-                  <div className="member-controls">
-                    <select aria-label={`Role for ${member.username}`} value={selectedRole} onChange={(event) => setSelectedRoles((current) => ({ ...current, [member.discordId]: event.target.value }))}>
-                      <option value="">Choose a role…</option>
+                  <div className="member-row-meta">
+                    <span className={member.isInGuild ? "is-online" : "is-left"}>{member.isInGuild ? "In server" : "Left server"}</span>
+                    {member.isStaff ? <span>Staff</span> : null}
+                    {member.isProtected ? <span>Protected</span> : null}
+                  </div>
+                  <span className="member-open-label">Open profile →</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="members-empty">
+              {loading ? "Loading saved member records…" : query.trim() ? "No saved members match this search." : "The member directory is empty. Run a Discord sync to create its first snapshot."}
+            </div>
+          )}
+        </div>
+
+        <aside className="member-profile-panel">
+          {!selectedId ? (
+            <div className="member-profile-empty"><span>◎</span><strong>Select a member</strong><p>Opening a profile performs a live role check for that member only and loads their role history.</p></div>
+          ) : profileLoading ? (
+            <div className="member-profile-empty"><span>◌</span><strong>Loading member profile…</strong><p>Checking this member's current Discord roles and audit history.</p></div>
+          ) : profile ? (
+            <>
+              <div className="member-profile-head">
+                <div className="member-identity">
+                  {profile.avatar ? <img src={profile.avatar} alt="" /> : <span className="member-avatar-fallback">{profile.username.slice(0, 1).toUpperCase()}</span>}
+                  <div><strong>{profile.username}</strong><small>@{profile.handle} · {profile.discordId}</small></div>
+                </div>
+                <button type="button" className="btn btn-ghost btn-small" onClick={() => { setSelectedId(null); setProfile(null); }}>Close</button>
+              </div>
+              <div className="member-profile-status">
+                <span className={profile.liveStatus === "online" ? "is-online" : profile.liveStatus === "left" ? "is-left" : ""}>
+                  {profile.liveStatus === "online" ? "Live Discord status: in server" : profile.liveStatus === "left" ? "Member has left the server" : "Live Discord check unavailable"}
+                </span>
+                <small>First seen {date(profile.firstSeenAt)}</small>
+                <small>Last seen {date(profile.lastSeenAt)}</small>
+                <small>Last role snapshot {date(profile.lastRoleSyncAt)}</small>
+              </div>
+
+              <section className="member-profile-section">
+                <div className="member-section-title"><h3>Current Discord roles</h3><span>{profile.currentRoles.length}</span></div>
+                {profile.currentRoles.length ? <div className="member-role-list">
+                  {profile.currentRoles.map((role) => <span key={role.id} style={{ borderColor: role.color, color: role.color }}>{role.name}</span>)}
+                </div> : <p className="member-muted">{profile.liveStatus === "left" ? "No current server roles because this member has left." : "No roles found, or Discord could not be reached."}</p>}
+              </section>
+
+              <section className="member-profile-section">
+                <div className="member-section-title"><h3>Phoenix website roles</h3><span>{profile.websiteRoles.length}</span></div>
+                {profile.websiteRoles.length ? <div className="member-role-list">
+                  {profile.websiteRoles.map((role) => <span key={role.id} style={{ borderColor: role.color, color: role.color }}>{role.name}</span>)}
+                </div> : <p className="member-muted">No Phoenix website roles assigned.</p>}
+                {canEditProfile ? (
+                  <div className="member-role-editor">
+                    <select aria-label="Phoenix role" value={selectedRole} onChange={(event) => setSelectedRole(event.target.value)}>
+                      <option value="">Choose a Phoenix role…</option>
                       {roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
                     </select>
-                    <button type="button" className="btn btn-primary btn-small" disabled={!capabilities?.assign || !canEditTarget || busy === member.discordId || !selectedRole} onClick={() => void mutate(member, "assign")}>Assign</button>
-                    <button type="button" className="btn btn-ghost btn-small" disabled={!capabilities?.remove || !canEditTarget || busy === member.discordId || !selectedRole || !member.roles.some((role) => role.id === selectedRole)} onClick={() => void mutate(member, "remove")}>Remove</button>
+                    <div className="member-role-actions">
+                      <button type="button" className="btn btn-primary btn-small" disabled={!capabilities?.assign || busy || !selectedRole} onClick={() => void mutateWebsiteRole("assign")}>Assign website role</button>
+                      <button type="button" className="btn btn-ghost btn-small" disabled={!capabilities?.remove || busy || !selectedRole || !profile.websiteRoles.some((role) => role.id === selectedRole)} onClick={() => void mutateWebsiteRole("remove")}>Remove website role</button>
+                    </div>
                   </div>
-                  {!member.isRegistered ? <p className="member-protected-note">This Discord member has not signed into Phoenix yet, so Phoenix staff roles cannot be assigned until an account is linked.</p> : null}
-                  {member.isProtected ? <p className="member-protected-note">Protected Owner account. Role changes are disabled.</p> : null}
-                  {isSelf && !capabilities?.manageSelf ? <p className="member-protected-note">Your own roles are protected unless the separate self-management permission is explicitly granted.</p> : null}
-                  {member.isStaff && !isSelf && !capabilities?.manageStaff ? <p className="member-protected-note">Staff account · requires additional staff-management permission.</p> : null}
-                </article>
-              );
-            })}
-          </div>
-          {visibleMembers.length < filtered.length ? <div className="members-toolbar"><button type="button" className="btn btn-secondary btn-small" onClick={() => setVisibleLimit((limit) => limit + 100)}>Show 100 more members</button></div> : null}
-        </>
-      ) : !loading ? <div className="members-empty">No members match this search.</div> : null}
+                ) : <p className="member-muted">Role changes are restricted by your member-management permissions.</p>}
+              </section>
 
-      <p className="members-footnote">The scan follows Discord's cursor pagination and waits when Discord reports an exhausted rate-limit bucket. It does not use the website's registered-user list as a substitute for server membership. Self-role changes, staff protections, and the protected Owner account are enforced by the server.</p>
+              <section className="member-profile-section">
+                <div className="member-section-title"><h3>Role activity history</h3><span>{profile.history.length}</span></div>
+                <label className="member-reason-field">
+                  <span>Reason for your next role action</span>
+                  <textarea value={reason} onChange={(event) => setReason(event.target.value)} rows={2} maxLength={500} placeholder="Explain why this role is being assigned or restored…" />
+                </label>
+                {profile.history.length ? (
+                  <div className="member-timeline">
+                    {profile.history.map((event) => {
+                      const removed = event.action === "removed";
+                      const restorable = removed && profile.canRestore && !currentRoleIds.has(event.roleId) && profile.liveStatus === "online" && !profile.isProtected
+                        && (isSelectedSelf ? profile.canManageSelf : (!profile.isStaff || profile.canManageStaff));
+                      return (
+                        <article className="member-timeline-item" key={event.id}>
+                          <span className={`member-event-dot ${removed ? "is-removed" : "is-added"}`} />
+                          <div className="member-event-content">
+                            <div className="member-event-heading">
+                              <strong>{event.roleName}</strong>
+                              <span>{event.action === "restored" ? "RESTORED" : event.action.toUpperCase()}</span>
+                            </div>
+                            <p>{event.action === "removed" ? "Role removed" : event.action === "restored" ? "Role restored" : "Role added"} by <strong>{event.actorName}</strong></p>
+                            <p className="member-event-reason">{event.reason || "No reason recorded."}</p>
+                            <small>{date(event.createdAt)} · {event.source.replaceAll("_", " ")}</small>
+                            {restorable ? <button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => void restoreDiscordRole(event.roleId, event.roleName)}>Restore Discord role</button> : null}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                ) : <p className="member-muted">No role changes have been recorded yet. The first directory scan creates a baseline; later differences and moderator audit entries appear here.</p>}
+              </section>
+            </>
+          ) : <div className="member-profile-empty"><strong>Profile unavailable</strong><p>Try selecting this member again.</p></div>}
+        </aside>
+      </div>
+
+      <p className="members-footnote">Searching reads only saved member records. A directory sync compares role snapshots and keeps departed members. Opening a profile checks one member live and imports available Discord audit-log entries, including the moderator and reason where Discord provides them.</p>
     </section>
   );
 }

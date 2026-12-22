@@ -2740,3 +2740,60 @@ main[id] {
   }
   .phoenix-ops .ops-nav-group { margin-bottom: 14px; }
 }
+
+
+/* Member directory: saved records, selected profile and role history. */
+.phoenix-ops .members-directory-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, .92fr); gap: 18px; align-items: start; }
+.phoenix-ops .members-directory { min-width: 0; }
+.phoenix-ops .member-card-selectable { display: flex; width: 100%; flex-direction: column; align-items: stretch; gap: 12px; color: inherit; text-align: left; cursor: pointer; }
+.phoenix-ops .member-card-selectable:hover,
+.phoenix-ops .member-card-selectable.is-selected { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--bg-elev)); }
+.phoenix-ops .member-row-meta { display: flex; flex-wrap: wrap; gap: 7px; color: var(--ink-faint); font-size: 10px; }
+.phoenix-ops .member-row-meta span { padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; }
+.phoenix-ops .member-row-meta .is-online,
+.phoenix-ops .member-profile-status .is-online { color: #75c99a; border-color: color-mix(in srgb, #75c99a 35%, var(--line)); }
+.phoenix-ops .member-row-meta .is-left,
+.phoenix-ops .member-profile-status .is-left { color: #e19a83; border-color: color-mix(in srgb, #e19a83 35%, var(--line)); }
+.phoenix-ops .member-open-label { color: var(--accent-strong); font-size: 10px; font-weight: 750; }
+.phoenix-ops .member-profile-panel { position: sticky; top: 86px; display: grid; gap: 16px; min-width: 0; max-height: calc(100vh - 110px); overflow: auto; padding: 18px; border: 1px solid var(--line); border-radius: 17px; background: var(--bg-elev); }
+.phoenix-ops .member-profile-empty { display: grid; min-height: 220px; align-content: center; justify-items: center; gap: 9px; color: var(--ink-muted); text-align: center; }
+.phoenix-ops .member-profile-empty > span { color: var(--accent-strong); font-size: 30px; }
+.phoenix-ops .member-profile-empty strong { color: var(--ink); font-size: 14px; }
+.phoenix-ops .member-profile-empty p { max-width: 270px; font-size: 11px; }
+.phoenix-ops .member-profile-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.phoenix-ops .member-profile-head .member-identity { min-width: 0; }
+.phoenix-ops .member-profile-status { display: grid; gap: 5px; padding: 11px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink-faint); font-size: 10px; }
+.phoenix-ops .member-profile-status > span { width: fit-content; padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-muted); }
+.phoenix-ops .member-profile-section { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.phoenix-ops .member-section-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.phoenix-ops .member-section-title h3 { margin: 0; color: var(--ink); font-size: 12px; }
+.phoenix-ops .member-section-title > span { color: var(--ink-faint); font-size: 10px; }
+.phoenix-ops .member-muted { color: var(--ink-faint); font-size: 11px; }
+.phoenix-ops .member-role-editor { display: grid; gap: 8px; }
+.phoenix-ops .member-role-editor select,
+.phoenix-ops .member-reason-field textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 9px; padding: 9px 10px; background: var(--bg-soft); color: var(--ink); font: inherit; font-size: 11px; }
+.phoenix-ops .member-role-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.phoenix-ops .member-reason-field { display: grid; gap: 6px; color: var(--ink-muted); font-size: 10px; }
+.phoenix-ops .member-reason-field textarea { resize: vertical; }
+.phoenix-ops .member-timeline { display: grid; gap: 0; }
+.phoenix-ops .member-timeline-item { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 10px; padding: 0 0 17px; }
+.phoenix-ops .member-timeline-item:not(:last-child)::before { position: absolute; top: 12px; bottom: 0; left: 5px; width: 1px; background: var(--line-strong); content: ""; }
+.phoenix-ops .member-event-dot { z-index: 1; width: 11px; height: 11px; margin-top: 3px; border: 2px solid #75c99a; border-radius: 50%; background: var(--bg-elev); }
+.phoenix-ops .member-event-dot.is-removed { border-color: #e19a83; }
+.phoenix-ops .member-event-content { display: grid; gap: 5px; min-width: 0; }
+.phoenix-ops .member-event-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.phoenix-ops .member-event-heading strong { color: var(--ink); font-size: 11px; overflow-wrap: anywhere; }
+.phoenix-ops .member-event-heading span { color: var(--ink-faint); font-size: 8px; font-weight: 800; letter-spacing: .08em; }
+.phoenix-ops .member-event-content p { color: var(--ink-muted); font-size: 10px; }
+.phoenix-ops .member-event-content p strong { color: var(--ink); }
+.phoenix-ops .member-event-content .member-event-reason { padding: 7px 9px; border-left: 2px solid var(--line-strong); border-radius: 0 7px 7px 0; background: var(--bg-soft); color: var(--ink-muted); overflow-wrap: anywhere; }
+.phoenix-ops .member-event-content small { color: var(--ink-faint); font-size: 9px; }
+.phoenix-ops .member-event-content .btn { justify-self: start; margin-top: 3px; }
+@media (max-width: 1000px) {
+  .phoenix-ops .members-directory-layout { grid-template-columns: minmax(0, 1fr); }
+  .phoenix-ops .member-profile-panel { position: static; max-height: none; }
+}
+@media (max-width: 520px) {
+  .phoenix-ops .member-profile-panel { padding: 13px; }
+  .phoenix-ops .member-role-actions { display: grid; grid-template-columns: 1fr; }
+}
