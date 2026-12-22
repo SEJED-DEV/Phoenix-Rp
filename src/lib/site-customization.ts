@@ -137,7 +137,7 @@ function normalizeNavLinks(value: unknown, fallback: NavLinkItem[]) {
       const label = pickString(row.label, "", 40);
       const href = safeHref(row.href);
       if (!label || !href) return null;
-      return { label, href, external: row.external === true || !href.startsWith("/") };
+      return { label, href, external: typeof row.external === "boolean" ? row.external : !href.startsWith("/") };
     })
     .filter((item): item is NavLinkItem => item !== null)
     .slice(0, 8);
@@ -159,7 +159,7 @@ function normalizeContextMenu(value: unknown, fallback: ContextMenuItem[]) {
       const item: ContextMenuItem = {
         id,
         label,
-        external: row.external === true || (!!href && !href.startsWith("/")),
+        external: typeof row.external === "boolean" ? row.external : (!!href && !href.startsWith("/")),
       };
       if (href) item.href = href;
       if (action) item.action = action;
@@ -462,6 +462,27 @@ function listWarnings(
   }
 }
 
+function urlWarnings(
+  key: keyof SiteCustomizationValues,
+  input: SiteCustomizationInput
+): string[] {
+  if (!["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"].includes(key)) return [];
+  if (!Object.prototype.hasOwnProperty.call(input, key)) return [];
+  const value = (input as Record<string, unknown>)[key];
+  if (typeof value !== "string") return [];
+  if (key === "botInviteUrl" && !value.trim()) return [];
+  if (!safeHref(value)) {
+    const labels: Record<string, string> = {
+      discordUrl: "Discord invite",
+      connectUrl: "FiveM connect destination",
+      loginUrl: "Login destination",
+      botInviteUrl: "Bot invite",
+    };
+    return [`${labels[key]} was not changed because the URL is invalid or uses an unsupported scheme.`];
+  }
+  return [];
+}
+
 function stringWarnings(
   key: keyof SiteCustomizationValues,
   input: SiteCustomizationInput,
@@ -502,6 +523,7 @@ export function normalizeSiteCustomizationSection(
     if (!inputHasKey(input, key)) continue;
     (values as Record<string, unknown>)[key] = normalized[key];
     warnings.push(...listWarnings(key, input, normalized, fallback));
+    warnings.push(...urlWarnings(key, input));
     warnings.push(...stringWarnings(key, input, fallback));
   }
 
