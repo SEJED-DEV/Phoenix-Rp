@@ -25,7 +25,7 @@ export async function GET(_request: Request, context: RouteContext) {
   if (error) return NextResponse.json({ error: "incident_query_failed" }, { status: 500 });
   if (!incident) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
-  const incidentTime = new Date(incident.created_at).getTime();
+  const incidentTime = new Date(incident.last_seen_at).getTime();
   const from = new Date(incidentTime - 60_000).toISOString();
   const to = new Date(incidentTime).toISOString();
   const { data: activity, error: activityError } = await db.from("audit_logs")
@@ -45,7 +45,7 @@ export async function GET(_request: Request, context: RouteContext) {
       user_agent: redactDiagnosticText(incident.user_agent, 500),
       metadata: sanitizeDiagnosticValue(incident.metadata),
     },
-    activityWindow: { startsAt: from, endsAt: to, description: "Recorded activity during the 60 seconds immediately before the incident." },
+    activityWindow: { startsAt: from, endsAt: to, description: "Recorded activity during the 60 seconds immediately before the latest occurrence." },
     activity: (activity ?? []).map((event) => ({
       timestamp: event.created_at,
       actor: event.username || event.discord_id || "Unknown",
