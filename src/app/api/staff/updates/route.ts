@@ -110,7 +110,7 @@ export async function POST(request:Request) {
   const status=await inspect(true);
   if(!status.available)return NextResponse.json({error:status.error||"updater_unavailable"},{status:503});
   if(status.branch!=="main")return NextResponse.json({error:"The production checkout must be on main."},{status:409});
-  if(status.localChangesCount||status.ahead)return NextResponse.json({error:"Local server changes were detected. Push them to a feature branch and open a pull request before updating."},{status:409});
+  if(status.localChangesCount||status.ahead)return NextResponse.json({error:"Local server changes were detected. Review and publish approved application changes directly to GitHub main, then retry the update."},{status:409});
   if(!status.behind)return NextResponse.json({error:"The application is already up to date."},{status:409});
   if(status.job&&["queued","running"].includes(status.job.state))return NextResponse.json({error:"An update is already running."},{status:409});
   try {
