@@ -18,7 +18,11 @@ export async function GET(request: Request) {
 
   const result = await fetchDiscordRoleMembers(roleId);
   if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: 502 });
+    const status = result.error === "discord_rate_limited" ? 429 : result.error === "discord_not_configured" ? 503 : 502;
+    return NextResponse.json(
+      { error: result.error, retryAfterMs: "retryAfterMs" in result ? result.retryAfterMs : undefined },
+      { status, headers: "retryAfterMs" in result ? { "Retry-After": String(Math.ceil(result.retryAfterMs / 1000)) } : undefined }
+    );
   }
   return NextResponse.json({ members: result.members, count: result.members.length });
 }
