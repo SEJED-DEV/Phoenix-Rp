@@ -1719,3 +1719,33 @@ main[id] {
 .app-state.is-good { border-color: color-mix(in srgb, #67c28a 35%, transparent); }
 .app-state-msg { margin: 0; color: var(--ink); }
 @media (max-width: 720px) { .app-form { padding: 16px; } .app-question { padding: 12px; } }
+
+/* Staff Application Center */
+.app-admin { display: grid; gap: 18px; }
+.app-admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.app-admin-bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.app-admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.app-admin-editor, .app-admin-review { display: grid; gap: 16px; }
+.app-admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.app-admin-field { display: grid; gap: 6px; font-size: 13px; color: var(--ink-muted); }
+.app-admin-check { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink); cursor: pointer; }
+.app-admin-block { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.app-admin-subtitle { margin: 0; font-size: 16px; color: var(--ink); }
+.app-admin-points { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+.app-admin-roles { display: flex; gap: 10px 16px; flex-wrap: wrap; }
+.app-admin-fields { display: grid; gap: 12px; }
+.app-admin-field-card { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.app-admin-create { display: grid; gap: 12px; margin-top: 14px; max-width: 620px; }
+.app-admin-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+.app-admin-list { display: grid; gap: 8px; }
+.app-admin-list-item { display: grid; gap: 4px; text-align: left; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; }
+.app-admin-list-item.is-active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.app-admin-meta { font-size: 12px; color: var(--ink-muted); }
+.app-admin-detail { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+.app-admin-answers, .app-admin-scoring, .app-admin-decision { display: grid; gap: 10px; }
+.app-admin-answer { display: grid; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.app-admin-answer-label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.app-admin-answer-body { white-space: pre-wrap; color: var(--ink); font-size: 14px; line-height: 1.6; }
+.app-admin-score-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink); }
+.app-admin-score-input { width: 90px; }
+@media (max-width: 860px) { .app-admin-layout { grid-template-columns: 1fr; } }

@@ -103,6 +103,15 @@ export default async function StaffPage() {
                     <div className="panel-muted">Search and filter every recorded action. {logCount ? `${logCount.toLocaleString()} total.` : "No logs yet."}</div>
                   </div>
                 </Link>
+                {access?.permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE) ? (
+                  <Link className="cc-module cc-stat-box" href="/staff/applications">
+                    <div className="cc-module-icon"><RoleIcon name="star" size={18} /></div>
+                    <div>
+                      <div className="cc-module-title">Application Center</div>
+                      <div className="panel-muted">Edit applications, check answers, and review scores.</div>
+                    </div>
+                  </Link>
+                ) : null}
                 <div className="cc-module cc-module-static cc-stat-box">
                   <div className="cc-module-icon"><RoleIcon name="shield" size={18} /></div>
                   <div>

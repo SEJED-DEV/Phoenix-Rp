@@ -24,7 +24,7 @@ describe("/api/staff/applications/[slug]/submissions", () => {
 
   it("lists submissions for a form", async () => {
     const req = new Request("http://localhost/api/staff/applications/whitelist/submissions?status=pending");
-    const res = await GET(req, { params: Promise.resolve({ slug: "whitelist" }) } as any);
+    const res = await GET(req, { params: Promise.resolve({ slug: "whitelist" }) });
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.submissions).toHaveLength(1);

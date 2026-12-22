@@ -18,6 +18,7 @@ vi.mock("@/lib/applications-db", () => ({
 vi.mock("@/lib/applications-access", () => ({ checkApplyEligibility: mocks.checkApplyEligibility }));
 vi.mock("@/lib/audit", () => ({ logEvent: mocks.logEvent }));
 
+import type { ApplicationDb } from "@/lib/applications-db";
 import { POST } from "../route";
 
 const form = {
@@ -29,7 +30,7 @@ const form = {
 describe("POST /api/applications/[slug]/submissions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.createAdminClient.mockReturnValue({} as any);
+    mocks.createAdminClient.mockReturnValue({} as unknown as ApplicationDb);
     mocks.getSession.mockResolvedValue({ userId: "u1", username: "User" });
     mocks.getFormBySlug.mockResolvedValue(form);
     mocks.checkApplyEligibility.mockResolvedValue({ ok: true });

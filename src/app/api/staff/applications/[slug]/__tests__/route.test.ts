@@ -13,7 +13,7 @@ vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.createAdminCli
 vi.mock("@/lib/applications-db", () => ({ getFormBySlug: mocks.getFormBySlug, updateForm: mocks.updateForm }));
 vi.mock("@/lib/audit", () => ({ logEvent: mocks.logEvent }));
 
-import { GET, PATCH } from "../route";
+import { PATCH } from "../route";
 
 const ctx = { params: Promise.resolve({ slug: "whitelist" }) };
 
@@ -28,13 +28,13 @@ describe("/api/staff/applications/[slug]", () => {
 
   it("rejects invalid allowed role ids", async () => {
     const req = new Request("http://localhost", { method: "PATCH", body: JSON.stringify({ allowedDiscordRoleIds: ["ok", 1] }) });
-    const res = await PATCH(req, ctx as any);
+    const res = await PATCH(req, ctx);
     expect(res.status).toBe(400);
   });
 
   it("patches a form", async () => {
     const req = new Request("http://localhost", { method: "PATCH", body: JSON.stringify({ title: "New", allowedDiscordRoleIds: ["123"] }) });
-    const res = await PATCH(req, ctx as any);
+    const res = await PATCH(req, ctx);
     expect(res.status).toBe(200);
     expect(mocks.updateForm).toHaveBeenCalled();
   });

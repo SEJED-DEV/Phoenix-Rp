@@ -20,7 +20,7 @@ import { PATCH } from "../route";
 
 const ctx = { params: Promise.resolve({ id: "sub1" }) };
 
-function makeDb(formRow: any) {
+function makeDb(formRow: unknown) {
   const maybeSingle = vi.fn(async () => ({ data: formRow, error: null }));
   const eq = vi.fn(() => ({ maybeSingle }));
   const select = vi.fn(() => ({ eq }));
@@ -39,14 +39,14 @@ describe("/api/staff/applications/submissions/[id]", () => {
 
   it("saves a capped review score", async () => {
     const req = new Request("http://localhost", { method: "PATCH", body: JSON.stringify({ status: "approved", scores: { q1: 99 }, reviewNote: "ok" }) });
-    const res = await PATCH(req, ctx as any);
+    const res = await PATCH(req, ctx);
     expect(res.status).toBe(200);
     expect(mocks.updateSubmissionReview).toHaveBeenCalledWith(expect.anything(), "sub1", expect.objectContaining({ status: "approved", totalScore: 10 }));
   });
 
   it("rejects invalid review payload", async () => {
     const req = new Request("http://localhost", { method: "PATCH", body: JSON.stringify({ status: "maybe" }) });
-    const res = await PATCH(req, ctx as any);
+    const res = await PATCH(req, ctx);
     expect(res.status).toBe(400);
   });
 });
