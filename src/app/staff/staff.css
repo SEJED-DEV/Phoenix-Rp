@@ -320,3 +320,9 @@
 .discord-role-member-list strong { overflow:hidden; color:var(--ink); font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
 .discord-role-member-list small { overflow:hidden; color:var(--ink-faint); font-size:8px; text-overflow:ellipsis; white-space:nowrap; }
 @media(max-width:650px) { .discord-role-member-list { grid-template-columns:1fr; } }
+
+/* Application and deployment attention indicators. */
+.pc-nav-count,.pc-nav-alert{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:800;line-height:1;flex:0 0 auto}
+.pc-nav-count{background:rgba(255,174,76,.16);color:#ffc477;border:1px solid rgba(255,174,76,.28)}
+.pc-nav-alert{background:rgba(255,82,82,.18);color:#ff8585;border:1px solid rgba(255,82,82,.38)}
+.deployment-log-output{max-height:70vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;background:rgba(0,0,0,.28);font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text-secondary,#c8d0dc)}
