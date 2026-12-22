@@ -63,7 +63,7 @@ export default async function WebsiteLogsPage() {
         <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
-              <p className="eyebrow"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff / Control Center</Link></p>
+              <p className="eyebrow"><Link href="/staff/logs">Logs</Link> / Website Logs</p>
               <h1 className="page-title"><span className="text-accent">Logs</span></h1>
               <p className="page-lead">Website activity records. Search, filter, sort, inspect details, and export.</p>
             </div>
