@@ -1,3 +1,4 @@
+import "./staff.css";
 import { StaffWorkspace } from "@/components/StaffWorkspace";
 import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
