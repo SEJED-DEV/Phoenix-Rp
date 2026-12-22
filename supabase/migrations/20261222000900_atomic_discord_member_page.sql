@@ -91,10 +91,15 @@ begin
             and sr.discord_role_id = any(member_roles)
         );
 
+    -- staff_user_roles.discord_id references profiles.discord_id. The directory
+    -- contains every guild member, but Phoenix role assignments are only valid
+    -- for accounts that have a corresponding Phoenix profile.
     insert into public.staff_user_roles (discord_id, role_id, assignment_source)
     select member_id, sr.id, 'discord'
-      from public.staff_roles sr
-      where sr.discord_role_id = any(member_roles)
+      from public.profiles p
+      cross join public.staff_roles sr
+      where p.discord_id = member_id
+        and sr.discord_role_id = any(member_roles)
     on conflict (discord_id, role_id) do update
       set assignment_source = 'discord'
       where staff_user_roles.assignment_source = 'discord';
