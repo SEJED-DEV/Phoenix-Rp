@@ -105,6 +105,10 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
   const [maintenanceTitle, setMaintenanceTitle] = useState(site.maintenanceTitle);
   const [maintenanceMessage, setMaintenanceMessage] = useState(site.maintenanceMessage);
   const [maintenanceEta, setMaintenanceEta] = useState(site.maintenanceEta);
+  const [discordUrl, setDiscordUrl] = useState(site.discordUrl);
+  const [connectUrl, setConnectUrl] = useState(site.connectUrl);
+  const [loginUrl, setLoginUrl] = useState(site.loginUrl);
+  const [botInviteUrl, setBotInviteUrl] = useState(site.botInviteUrl);
   const [navLinks, setNavLinks] = useState(site.navLinks);
   const [contextMenu, setContextMenu] = useState(site.contextMenuItems);
   const [landing, setLanding] = useState<LandingCopy>({
@@ -131,6 +135,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
 
   function payloadFor(key: SectionKey) {
     if (key === "maintenance") return { section: key, maintenanceTitle, maintenanceMessage, maintenanceEta };
+    if (key === "links") return { section: key, discordUrl, connectUrl, loginUrl, botInviteUrl };
     if (key === "nav") return { section: key, navLinks };
     if (key === "context") return { section: key, contextMenu };
     if (key === "landing") {
@@ -156,6 +161,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
         not_found: "You do not have access to save this.",
         invalid_body: "The save request was invalid.",
         site_settings_read_failed: "Could not read current settings. Nothing was changed.",
+        site_settings_write_failed: "The database did not confirm the save. Please try again.",
       };
       const err = data.error ? (errMap[data.error] || data.error) : "Could not save.";
       const warnings = Array.isArray(data.warnings) ? data.warnings.filter((w): w is string => typeof w === "string") : [];
@@ -196,6 +202,19 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
             <span className="cc-perm-key" id="maintenance-dev-note">Dev/server-only: set SITE_MAINTENANCE=1 or 0 in server env.</span>
           </span>
         </label>
+      </SectionBlock>
+
+      <SectionBlock kicker="Destinations" title="Site links & integrations" open={isOpen("links")} onToggle={() => toggle("links")} onSave={() => void save("links")} busy={isBusy("links")} message={msgFor("links")} preview={<>
+        <PreviewRow label="Discord" value={discordUrl} />
+        <PreviewRow label="Server connect" value={connectUrl} />
+        <PreviewRow label="Login" value={loginUrl} />
+        <PreviewRow label="Bot invite" value={botInviteUrl || "Not configured"} />
+      </>}>
+        <p className="panel-muted" style={{ marginTop: 8 }}>These destinations power the header, footer, login action, landing-page buttons and bot invite. Changes are shared across desktop and mobile.</p>
+        <label className="cc-field" style={{ marginTop: 12 }}><span>Community Discord invite</span><input className="cc-input" value={discordUrl} onChange={(e) => setDiscordUrl(e.target.value)} maxLength={200} placeholder="https://discord.gg/..." /></label>
+        <label className="cc-field" style={{ marginTop: 12 }}><span>FiveM connect URL</span><input className="cc-input" value={connectUrl} onChange={(e) => setConnectUrl(e.target.value)} maxLength={200} placeholder="fivem://connect/..." /></label>
+        <label className="cc-field" style={{ marginTop: 12 }}><span>Login destination</span><input className="cc-input" value={loginUrl} onChange={(e) => setLoginUrl(e.target.value)} maxLength={200} placeholder="/api/auth/login" /></label>
+        <label className="cc-field" style={{ marginTop: 12 }}><span>Bot invite URL (optional)</span><input className="cc-input" value={botInviteUrl} onChange={(e) => setBotInviteUrl(e.target.value)} maxLength={200} placeholder="https://discord.com/oauth2/authorize?..." /></label>
       </SectionBlock>
 
       <SectionBlock kicker="Taskbar" title="Navigation links" open={isOpen("nav")} onToggle={() => toggle("nav")} onSave={() => void save("nav")} busy={isBusy("nav")} message={msgFor("nav")} preview={<PreviewRow label="Links" value={navLinks.map((l) => l.label).filter(Boolean).join(" • ") || "No links"} />}>
