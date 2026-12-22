@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ContextMenu } from "@/components/ContextMenu";
 import { SiteConfigProvider } from "@/components/SiteConfigProvider";
 import { PwaClient } from "@/components/PwaClient";
+import { ClientErrorMonitor } from "@/components/ClientErrorMonitor";
 import { SiteChrome } from "@/components/SiteChrome";
 import { DEFAULT_THEME, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { formatSiteText, getSiteConfig, validSiteUrl } from "@/lib/site";
@@ -95,6 +96,7 @@ export default async function RootLayout({
         <SiteConfigProvider value={site}>
           <ThemeProvider initialTheme={initialTheme}>
             <PwaClient />
+            <ClientErrorMonitor />
             <ContextMenu />
             <SiteChrome>{children}</SiteChrome>
           </ThemeProvider>
