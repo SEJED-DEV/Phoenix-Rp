@@ -5,6 +5,7 @@ APP_DIR="${PHOENIX_APP_DIR:-/opt/phoenix-rp}"
 STATE_FILE="/var/lib/phoenix-rp-updater/status.json"
 LOG_DIR="/var/log/phoenix-rp"
 LOG_FILE="$LOG_DIR/auto-update.log"
+ATTEMPT_FILE="/var/lib/phoenix-rp-updater/last-auto-attempt"
 
 mkdir -p "$LOG_DIR"
 exec >>"$LOG_FILE" 2>&1
@@ -62,6 +63,18 @@ if [[ "$behind" -eq 0 ]]; then
   exit 0
 fi
 
-log "Found $behind new commit(s). Starting the guarded production updater."
+target_sha="$(git rev-parse origin/main)"
+now="$(date +%s)"
+if [[ -f "$ATTEMPT_FILE" ]]; then
+  read -r previous_sha previous_time < "$ATTEMPT_FILE" || true
+  if [[ "${previous_sha:-}" == "$target_sha" && "${previous_time:-0}" =~ ^[0-9]+$ ]] && (( now - previous_time < 900 )); then
+    log "Skipped: this exact release was already attempted recently. It will be retried after the 15-minute cooldown if no newer commit is published."
+    exit 0
+  fi
+fi
+
+printf '%s %s\n' "$target_sha" "$now" > "$ATTEMPT_FILE.tmp"
+mv "$ATTEMPT_FILE.tmp" "$ATTEMPT_FILE"
+log "Found $behind new commit(s) at $target_sha. Starting the guarded production updater."
 bash "$APP_DIR/scripts/update-production.sh"
 log "Automatic deployment completed."
