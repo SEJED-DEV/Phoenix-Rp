@@ -11,7 +11,7 @@ type Member = {
   isStaff: boolean;
 };
 type Role = { id: string; name: string; color: string; permissions: string[] };
-type Capabilities = { view: boolean; assign: boolean; remove: boolean; manageStaff: boolean; manageSelf: boolean; legacy: boolean };
+type Capabilities = { view: boolean; assign: boolean; remove: boolean; manageStaff: boolean; manageSelf: boolean; legacy: boolean; actorDiscordId: string };
 
 export function MembersManager() {
   const [members, setMembers] = useState<Member[]>([]);
@@ -95,7 +95,8 @@ export function MembersManager() {
         <div className="members-list">
           {filtered.map((member) => {
             const selectedRole = selectedRoles[member.discordId] || "";
-            const canEditTarget = !member.isStaff || !!capabilities?.manageStaff;
+            const isSelf = member.discordId === capabilities?.actorDiscordId;
+            const canEditTarget = isSelf ? !!capabilities?.manageSelf : (!member.isStaff || !!capabilities?.manageStaff);
             return (
               <article className="member-card" key={member.discordId}>
                 <div className="member-identity">
@@ -113,7 +114,7 @@ export function MembersManager() {
                   <button type="button" className="btn btn-primary btn-small" disabled={!capabilities?.assign || !canEditTarget || busy === member.discordId || !selectedRole} onClick={() => void mutate(member, "assign")}>Assign</button>
                   <button type="button" className="btn btn-ghost btn-small" disabled={!capabilities?.remove || !canEditTarget || busy === member.discordId || !selectedRole || !member.roles.some((role) => role.id === selectedRole)} onClick={() => void mutate(member, "remove")}>Remove</button>
                 </div>
-                {member.isStaff && !capabilities?.manageStaff ? <p className="member-protected-note">Staff account · requires additional staff-management permission.</p> : null}
+                {isSelf && !capabilities?.manageSelf ? <p className="member-protected-note">Your own roles are protected unless you hold the separate self-management permission.</p> : null}{member.isStaff && !isSelf && !capabilities?.manageStaff ? <p className="member-protected-note">Staff account · requires additional staff-management permission.</p> : null}
               </article>
             );
           })}
