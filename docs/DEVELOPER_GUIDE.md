@@ -51,6 +51,20 @@ npm run dev
 
 App runs on http://localhost:3000.
 
+## Staff workspace refresh and application review safeguards
+
+The shared staff shell in `src/components/StaffWorkspace.tsx` calls `router.refresh()` every 20 seconds while the tab is visible, and again when the window regains focus or the document becomes visible. This refreshes the active Server Component route without a full browser reload, so overview metrics, submissions, member lists, settings, and other server-rendered staff data are refreshed automatically. The sidebar's small counters and the notification bell also poll their own endpoints. The refresh interval is intentionally modest to avoid hammering Supabase or Discord APIs.
+
+Application review is enforced in both the UI and the server endpoint:
+
+- `PATCH /api/staff/applications/submissions/[id]` rejects any reviewer whose Discord ID matches the applicant's ID. This applies even to the locked Owner.
+- The server calculates the score from the form's current rubric fields and submitted per-field scores; it does not trust a client-supplied total. An approval requires at least 70 points.
+- If the applicant currently has staff panel access, approval additionally requires the reviewer to hold every permission in `ALL_PERMISSIONS`. This check is performed server-side using current role assignments.
+- The review UI disables approval below 70/100, prevents self-review actions, and explains the staff-applicant restriction. These client checks are usability only; the API remains authoritative.
+- A failed authorization or score check returns an explicit 4xx error and does not update the submission, send notifications, or send a Discord DM.
+
+When adding application decisions, preserve these checks in the API route. Never rely only on disabled buttons or client-side score calculations.
+
 ## Quality checks
 
 ```bash
