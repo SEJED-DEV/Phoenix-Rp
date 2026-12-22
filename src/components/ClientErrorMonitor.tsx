@@ -93,20 +93,40 @@ export function ClientErrorMonitor() {
           parsed.pathname !== "/api/errors" && response.status >= 500) {
           const method = args[1]?.method || (args[0] instanceof Request ? args[0].method : "GET");
           let action: string | undefined;
+          let targetDiscordId: string | undefined;
+          let roleId: string | undefined;
           if (parsed.pathname === "/api/staff/members" && method.toUpperCase() === "POST") {
             try {
               const body = typeof args[1]?.body === "string" ? JSON.parse(args[1].body) as { action?: unknown } : null;
-              if (body?.action === "scan_start" || body?.action === "scan_page" || body?.action === "scan_complete" || body?.action === "scan_abort") {
-                action = body.action;
-              }
+              if (body?.action === "scan_start" || body?.action === "scan_page" || body?.action === "scan_complete" || body?.action === "scan_abort") action = body.action;
             } catch { /* Only whitelisted operation names are attached to diagnostics. */ }
           }
+          if (parsed.pathname === "/api/staff/members" && method.toUpperCase() === "PATCH") {
+            try {
+              const body = typeof args[1]?.body === "string" ? JSON.parse(args[1].body) as { action?: unknown; discordId?: unknown; roleId?: unknown } : null;
+              if (body?.action === "assign" || body?.action === "remove") action = body.action;
+              if (typeof body?.discordId === "string" && /^\\d{15,22}$/.test(body.discordId)) targetDiscordId = body.discordId;
+              if (typeof body?.roleId === "string" && /^[0-9a-f-]{36}$/i.test(body.roleId)) roleId = body.roleId;
+            } catch { /* Request bodies are never copied into diagnostics. */ }
+          }
+          let responseDetails: Record<string, unknown> = {};
+          try {
+            const text = await response.clone().text();
+            if (text.length <= 4000) {
+              const parsedBody = JSON.parse(text) as Record<string, unknown>;
+              responseDetails = {
+                responseError: typeof parsedBody.error === "string" ? parsedBody.error : undefined,
+                incidentId: typeof parsedBody.incidentId === "string" ? parsedBody.incidentId : undefined,
+                discordStatus: typeof parsedBody.discordStatus === "number" ? parsedBody.discordStatus : undefined,
+              };
+            } else responseDetails = { responseBodyTruncated: true };
+          } catch { responseDetails = { responseBodyAvailable: false }; }
           send({
             source: "api.response",
             severity: response.status >= 500 ? "error" : "warning",
             message: `API request failed with HTTP ${response.status}`,
             route: window.location.pathname,
-            metadata: { endpoint: parsed.pathname, status: response.status, method, ...(action ? { action } : {}) },
+            metadata: { endpoint: parsed.pathname, status: response.status, method, ...(action ? { action } : {}), ...(targetDiscordId ? { targetDiscordId } : {}), ...(roleId ? { roleId } : {}), ...responseDetails },
           });
         }
       } catch { /* Monitoring must not interfere with the request. */ }
