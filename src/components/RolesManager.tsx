@@ -229,7 +229,7 @@ export function RolesManager({
           {roles.map((r, index) => {
             const ownerRole = r.locked || r.name === "Owner";
             return (
-              <div key={r.id} className={`cc-role-row ${selectedId === r.id ? "is-active" : ""}`}>
+              <div key={r.id} className={`cc-role-row ${selectedId === r.id ? "is-active" : ""} ${r.is_active === false ? "is-disabled" : ""}`}>
                 <button type="button" className="cc-role-select" onClick={() => pick(r)}>
                   <span className="cc-role-icon" style={{ color: r.color, borderColor: `color-mix(in srgb, ${r.color} 35%, transparent)`, background: `color-mix(in srgb, ${r.color} 12%, transparent)` }}>
                     <RoleIcon name={r.icon || "user"} size={16} />

@@ -75,7 +75,7 @@ export async function getUserAccess(discordId: string) {
   }
   let roleRows: unknown[] | null = null;
   const q = "role_id, staff_roles(id,name,color,icon,description,locked,is_system,is_active,staff_role_permissions(permission_key))";
-  const qFallback = "role_id, staff_roles(id,name,color,description,locked,is_system,staff_role_permissions(permission_key))";
+  const qFallback = "role_id, staff_roles(id,name,color,description,locked,is_system,is_active,staff_role_permissions(permission_key))";
   const res = await db.from("staff_user_roles").select(q).eq("discord_id", discordId);
   if (res.error) {
     const res2 = await db.from("staff_user_roles").select(qFallback).eq("discord_id", discordId);
