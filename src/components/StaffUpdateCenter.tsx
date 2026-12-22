@@ -69,12 +69,23 @@ export function StaffUpdateCenter() {
     }
   }
 
-  if (!status) return <main className="staff-update-page"><p>Checking the production application…</p>{error ? <div className="staff-update-error" role="alert">{error}</div> : null}</main>;
+  if (!status) return <main className="staff-update-page"><p>Checking the production application…</p>{error ? <div className="staff-update-error" role="alert">{error}</div> : null}<button type="button" className="staff-update-refresh-button" onClick={() => void refresh()}>Retry production check</button></main>;
 
   const localWork = status.localChangesCount > 0 || status.ahead > 0;
   const running = !!status.job && ["queued", "running"].includes(status.job.state);
   const recentlySucceeded = status.job?.state === "success" && Date.now() - new Date(status.job.updatedAt).getTime() < 10 * 60 * 1000;
   const canApprove = status.available && status.branch === "main" && status.behind > 0 && !localWork && !running;
+  const approvalBlockReason = !status.available
+    ? status.error || "The production checkout could not be inspected."
+    : status.branch !== "main"
+      ? "Approval is unavailable because the production checkout is not on main."
+      : localWork
+        ? "Approval is blocked until unpublished production code changes are reviewed."
+        : running
+          ? "A deployment is already running."
+          : status.behind < 1
+            ? "There are no incoming commits to approve."
+            : "";
 
   return (
     <main className="staff-update-page">
@@ -98,10 +109,14 @@ export function StaffUpdateCenter() {
         <p className="staff-update-muted">GitHub releases are checked and presented here for review. A push to main never restarts the live application. Only the owner can approve a deployment, and approval is required every time.</p>
         <p className="staff-update-muted">After approval, Phoenix RP enters its maintenance screen, applies pending migrations, builds the release, restarts the app, and checks its health. Visitors can follow progress on the deployment-status page. Failed builds or health checks trigger the guarded rollback process.</p>
         {status.behind > 0 ? <p><strong>{status.behind} commit(s) are waiting for owner review.</strong></p> : <p className="staff-update-muted">No new GitHub commits are waiting to be deployed.</p>}
-        <button type="button" onClick={() => void approveDeployment()} disabled={!canApprove || approving}>
-          {approving ? "Submitting approval…" : running ? "Deployment in progress" : status.behind > 0 ? "Approve deployment & update production" : "Production is up to date"}
-        </button>
-        {status.behind > 0 && !localWork ? <p className="staff-update-warning">Approving will briefly interrupt normal visitor access while the production application is updated.</p> : null}
+        <div className="staff-update-approval-actions">
+          <button type="button" className="staff-update-approve-button" onClick={() => void approveDeployment()} disabled={!canApprove || approving}>
+            {approving ? "Submitting approval…" : running ? "Deployment in progress" : status.behind > 0 ? "Approve & Deploy to Production" : "Production is up to date"}
+          </button>
+          <span className="staff-update-approval-state">{canApprove ? "Owner approval required" : running ? "Deployment already running" : "Approval unavailable"}</span>
+        </div>
+        {approvalBlockReason ? <p className="staff-update-approval-reason" role="status">{approvalBlockReason}</p> : null}
+        {status.behind > 0 && !localWork ? <p className="staff-update-warning">Approving will briefly interrupt normal visitor access while the production application is updated. You will be asked to confirm before anything starts.</p> : null}
         <p className="staff-update-muted">No approval means no deployment. Checking for releases does not change the live application.</p>
       </section>
 
