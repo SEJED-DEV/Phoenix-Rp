@@ -408,6 +408,12 @@ function isValidContentItemEntry(entry: unknown) {
 }
 
 
+function sameItems<T>(left: T[], right: T[]): boolean {
+  return left.length === right.length && left.every(
+    (item, index) => JSON.stringify(item) === JSON.stringify(right[index])
+  );
+}
+
 function droppedIndexes(value: unknown, isValid: (entry: unknown) => boolean): number[] {
   if (!Array.isArray(value)) return [];
   return value.reduce<number[]>((indexes, entry, index) => {
