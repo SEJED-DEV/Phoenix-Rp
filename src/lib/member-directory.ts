@@ -3,12 +3,17 @@ import type { DiscordGuildMember } from "@/lib/discord-roles";
 type Db = NonNullable<ReturnType<typeof createAdminClient>>;
 type StoredMember = { discord_id: string; role_ids: string[] | null };
 
+async function runDirectoryStage<T>(stage: string, operation: () => Promise<T>): Promise<T> {
+  try { return await operation(); }
+  catch (cause) { throw new Error(stage, { cause }); }
+}
+
 export async function saveDiscordMemberSnapshots(db: Db, members: DiscordGuildMember[], scanId?: string) {
   if (!members.length) return;
   const ids = members.map((member) => member.id);
-  const { data: previousRows, error: readError } = await db.from("discord_member_directory")
-    .select("discord_id,role_ids").in("discord_id", ids);
-  if (readError) throw new Error(readError.message);
+  const { data: previousRows, error: readError } = await runDirectoryStage("directory_read", () =>
+    db.from("discord_member_directory").select("discord_id,role_ids").in("discord_id", ids));
+  if (readError) throw new Error(`directory_read: ${readError.message}`);
   const previous = new Map(((previousRows ?? []) as StoredMember[]).map((row) => [row.discord_id, row]));
   const now = new Date().toISOString();
   const rows: Array<Record<string, unknown>> = [];
@@ -36,11 +41,13 @@ export async function saveDiscordMemberSnapshots(db: Db, members: DiscordGuildMe
     if (scanId) row.last_scan_id = scanId;
     rows.push(row);
   }
-  const { error: saveError } = await db.from("discord_member_directory").upsert(rows, { onConflict: "discord_id" });
-  if (saveError) throw new Error(saveError.message);
+  const { error: saveError } = await runDirectoryStage("directory_upsert", () =>
+    db.from("discord_member_directory").upsert(rows, { onConflict: "discord_id" }));
+  if (saveError) throw new Error(`directory_upsert: ${saveError.message}`);
   if (events.length) {
-    const { error } = await db.from("discord_member_role_events").insert(events);
-    if (error) throw new Error(error.message);
+    const { error } = await runDirectoryStage("role_events_insert", () =>
+      db.from("discord_member_role_events").insert(events));
+    if (error) throw new Error(`role_events_insert: ${error.message}`);
   }
 }
 export async function saveDiscordMemberSnapshot(db: Db, member: DiscordGuildMember) {
