@@ -46,15 +46,19 @@ export default async function StaffPage() {
     PERMISSIONS.APPLICATIONS_FORMS,
   ].includes(permission as typeof PERMISSIONS.APPLICATIONS_MANAGE));
 
-  let pendingApplicationCount = 0;
+  let pendingApplicationCount = 0;\n  let onHoldApplicationCount = 0;
   if (canApplications && db) {
-    const pendingResult = await db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "pending");
+    const [pendingResult, holdResult] = await Promise.all([
+      db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      db.from("application_submissions").select("id", { count: "exact", head: true }).eq("status", "on_hold"),
+    ]);
     pendingApplicationCount = pendingResult.count ?? 0;
+    onHoldApplicationCount = holdResult.count ?? 0;
   }
 
   const actions = [
     { href: "/staff/logs", label: "Activity logs", description: "Search, filter, and export recorded staff activity.", icon: "↗", visible: true, tag: "MONITORING" },
-    { href: "/staff/applications", label: "Application center", description: pendingApplicationCount > 0 ? `${pendingApplicationCount} application(s) are waiting for staff review. Open the submissions queue to respond.` : "Manage forms, eligibility rules, and submitted applications.", icon: "▤", visible: canApplications, tag: "COMMUNITY" },
+    { href: "/staff/applications", label: "Application center", description: pendingApplicationCount + onHoldApplicationCount > 0 ? `${pendingApplicationCount} pending · ${onHoldApplicationCount} on hold. Open the submissions queue to respond.` : "Manage forms, eligibility rules, and submitted applications.", icon: "▤", visible: canApplications, tag: "COMMUNITY" },
     { href: "/staff/members", label: "Manage members", description: "View member accounts and manage eligible staff-role assignments.", icon: "♙", visible: permissions.some((permission) => [PERMISSIONS.MEMBERS_MANAGE, PERMISSIONS.MEMBERS_VIEW, PERMISSIONS.MEMBERS_ROLES_ASSIGN, PERMISSIONS.MEMBERS_ROLES_REMOVE].includes(permission as typeof PERMISSIONS.MEMBERS_MANAGE)), tag: "COMMUNITY" },
     { href: "/staff/settings/roles", label: "Roles & access", description: "Control staff roles and the permissions attached to them.", icon: "⬡", visible: permissions.includes(PERMISSIONS.ROLES_MANAGE), tag: "ACCESS" },
     { href: "/staff/settings", label: "Site configuration", description: "Customize public pages, navigation, and community settings.", icon: "⚙", visible: owner || permissions.includes(PERMISSIONS.SETTINGS_MANAGE), tag: "CONFIGURATION" },
@@ -90,7 +94,7 @@ export default async function StaffPage() {
           </div>
         </section>
 
-        {canApplications ? <section className="ops-overview-section ops-overview-application-alert"><div className="ops-overview-section-heading"><div><span>APPLICATION ACTIVITY</span><h2>Submission overview</h2></div><p>{pendingApplicationCount > 0 ? "Staff action required" : "No pending submissions"}</p></div><div className="ops-overview-card"><strong>{pendingApplicationCount}</strong><span>pending application(s)</span><p>New submissions are sent to the staff notification inbox. Review them from the application center.</p><Link href="/staff/applications">Open application center ↗</Link></div></section> : null}
+        {canApplications ? <section className="ops-overview-section ops-overview-application-alert"><div className="ops-overview-section-heading"><div><span>APPLICATION ACTIVITY</span><h2>Submission overview</h2></div><p>{pendingApplicationCount > 0 ? "Staff action required" : "No pending submissions"}</p></div><div className="ops-overview-card"><strong>{pendingApplicationCount + onHoldApplicationCount}</strong><span>active application(s)</span><p>{pendingApplicationCount} pending review · {onHoldApplicationCount} on hold. New submissions are sent to the staff notification inbox.</p><Link href="/staff/applications">Open application center ↗</Link></div></section> : null}
 
         <div className="ops-overview-columns">
           <section className="ops-overview-card ops-overview-tools">
