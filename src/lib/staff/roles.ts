@@ -12,6 +12,7 @@ export type StaffRoleRow = {
   locked: boolean;
   is_system: boolean;
   is_active?: boolean;
+  discord_role_id?: string | null;
   sort_order: number;
   permissions: string[];
 };
@@ -25,6 +26,7 @@ type RoleDbRow = {
   locked: boolean | null;
   is_system: boolean | null;
   is_active?: boolean | null;
+  discord_role_id?: string | null;
   sort_order?: number | null;
 };
 
@@ -56,6 +58,7 @@ export function mapRoleRows(roles: RoleDbRow[], permissions: PermissionDbRow[]):
     locked: !!role.locked,
     is_system: !!role.is_system,
     is_active: role.is_active !== false,
+    discord_role_id: role.discord_role_id ?? null,
     sort_order: role.sort_order ?? 0,
     permissions: role.locked || role.name === "Owner" ? [...ALL_PERMISSIONS] : permissionsByRole.get(role.id) ?? [],
   }));
@@ -106,7 +109,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
 export async function listStaffRoles(db: DbClient): Promise<StaffRoleRow[]> {
   const rolesRes = await db
     .from("staff_roles")
-    .select("id,name,color,icon,description,locked,is_system,is_active,sort_order")
+    .select("id,name,color,icon,description,locked,is_system,is_active,discord_role_id,sort_order")
     .order("sort_order")
     .order("name");
   if (rolesRes.error) return [];
