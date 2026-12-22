@@ -58,6 +58,14 @@ export async function PATCH(request: Request, context: Ctx) {
     if (!isStringArray(body.allowedDiscordRoleIds)) return NextResponse.json({ error: "invalid_form" }, { status: 400 });
     patch.allowedDiscordRoleIds = [...new Set(body.allowedDiscordRoleIds.map((v) => v.trim()))].slice(0, 100);
   }
+  if ("excludedDiscordRoleIds" in body) {
+    if (!isStringArray(body.excludedDiscordRoleIds)) return NextResponse.json({ error: "invalid_form" }, { status: 400 });
+    patch.excludedDiscordRoleIds = [...new Set(body.excludedDiscordRoleIds.map((v) => v.trim()))].slice(0, 100);
+  }
+  if ("requiredDiscordRoleIds" in body) {
+    if (!isStringArray(body.requiredDiscordRoleIds)) return NextResponse.json({ error: "invalid_form" }, { status: 400 });
+    patch.requiredDiscordRoleIds = [...new Set(body.requiredDiscordRoleIds.map((v) => v.trim()))].slice(0, 100);
+  }
   if ("fields" in body) {
     const parsed = validateApplicationFields(body.fields);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
