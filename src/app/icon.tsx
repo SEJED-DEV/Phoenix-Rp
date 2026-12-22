@@ -9,10 +9,7 @@ export const contentType = "image/png";
 export default async function Icon() {
   const site = await getSiteConfig();
   const defaultLogo = "/images/logo.webp";
-  const preferred = site.faviconUrl && site.faviconUrl !== defaultLogo
-    ? site.faviconUrl
-    : site.logoUrl || site.faviconUrl || defaultLogo;
-  const candidates = [...new Set([preferred, site.logoUrl, defaultLogo].filter(Boolean))];
+  const candidates = [...new Set([site.logoUrl, site.faviconUrl, defaultLogo].filter(Boolean))];
 
   for (const candidate of candidates) {
     try {
