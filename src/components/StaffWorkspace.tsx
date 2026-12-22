@@ -17,7 +17,7 @@ type Props = {
   canManageUpdates: boolean;
 };
 
-const groups = [
+const groups: { label: string; items: { href: string; label: string; icon: string; exact?: boolean; permission?: string }[] }[] = [
   { label: "Workspace", items: [{ href: "/staff", label: "Overview", icon: "grid", exact: true }, { href: "/staff/logs", label: "Activity logs", icon: "activity" }] },
   { label: "Management", items: [{ href: "/staff/applications", label: "Applications", icon: "inbox", permission: "applications" }, { href: "/staff/updates", label: "Deployment center", icon: "rocket", permission: "updates" }] },
   { label: "Administration", items: [{ href: "/staff/settings/roles", label: "Roles & access", icon: "shield", permission: "roles" }, { href: "/staff/settings", label: "Site settings", icon: "sliders", permission: "settings" }] },
