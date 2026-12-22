@@ -337,8 +337,7 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           otherwise <code className="docs-code">fetchDiscordMemberRoleIds()</code> checks guild membership and fails closed.
           A partial unique index allows one active <code className="docs-code">pending</code> submission per{" "}
           <code className="docs-code">(form_id, discord_id)</code>; an <code className="docs-code">on_hold</code> submission also blocks a duplicate application. Review scores are capped per field, decisions
-          (<code className="docs-code">approved|denied|on_hold</code>) are recorded, approval requires at least 70/100, self-review is forbidden, and staff applicants require a full-permission reviewer. Applicants receive status notifications, and a reviewer can optionally send a Discord DM. Approval does not automatically assign
-          no Discord roles automatically. Staff access requires <code className="docs-code">panel.access</code> plus{" "}
+          (<code className="docs-code">approved|denied|on_hold</code>) are recorded, approval requires at least 70/100, self-review is forbidden, and staff applicants require a full-permission reviewer. Applicants receive status notifications, and a reviewer can optionally send a Discord DM. Approval does not automatically assign Discord roles. Staff access requires <code className="docs-code">panel.access</code> plus{" "}
           <code className="docs-code">applications.manage</code> (Owner always has it; Whitelister and Head Whitelister
           receive it by name). Historical rows can be imported once via{" "}
           <code className="docs-code">scripts/import-whitelist-applications.py</code> (idempotent on form/discord/created_at).
@@ -349,6 +348,13 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
           upserts the preference. RLS policies in the schema allow anon read/write for this
           public preference; tighten to <code className="docs-code">auth.uid()</code> when auth is added.
         </p>
+      </section>
+
+      <section className="docs-section">
+        <p className="docs-section-kicker">Staff operations</p>
+        <h2 className="docs-heading">Live staff workspace and review authorization</h2>
+        <p className="docs-text">The shared <code className="docs-code">StaffWorkspace</code> calls <code className="docs-code">router.refresh()</code> every 20 seconds while visible and when the browser tab regains focus. This updates the current server-rendered staff route without a full page reload. Sidebar application counts poll every 30 seconds; the notification bell maintains its own unread-notification polling.</p>
+        <p className="docs-text">Application approval is enforced by <code className="docs-code">PATCH /api/staff/applications/submissions/[id]</code>: the server recalculates the rubric score, rejects approvals below 70/100, blocks an applicant from reviewing their own submission, and checks the applicant&apos;s active staff roles. A staff applicant can only be approved by a reviewer holding every permission in <code className="docs-code">ALL_PERMISSIONS</code>. If the staff-role lookup fails, approval fails closed with HTTP 503. Client-side disabled buttons are only a usability layer; the API is authoritative.</p>
       </section>
 
       <section className="docs-section">
