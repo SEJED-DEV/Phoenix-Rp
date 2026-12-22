@@ -8,17 +8,17 @@ const rows: LogRow[] = [
 ];
 
 describe("categoryForAction", () => {
-  it("groups log actions by their prefix", () => {
-    expect(categoryForAction("auth.login.success")).toBe("auth");
-    expect(categoryForAction("push.test.sent")).toBe("push");
-    expect(categoryForAction("staff.role.create")).toBe("staff");
-    expect(categoryForAction("header.account.toggle")).toBe("header");
+  it("groups log actions by their display category", () => {
+    expect(categoryForAction("auth.login.success")).toBe("Sign-in & security");
+    expect(categoryForAction("push.test.sent")).toBe("Push");
+    expect(categoryForAction("staff.role.create")).toBe("Staff administration");
+    expect(categoryForAction("header.account.toggle")).toBe("Account & navigation");
   });
 });
 
 describe("filterLogRows", () => {
   it("filters by search text and category", () => {
-    expect(filterLogRows(rows, { q: "login", category: "auth", action: "all", user: "all", from: "", to: "", sort: "newest" })).toHaveLength(1);
+    expect(filterLogRows(rows, { q: "login", category: "Sign-in & security", action: "all", user: "all", from: "", to: "", sort: "newest" })).toHaveLength(1);
   });
 
   it("filters by date range and action", () => {
