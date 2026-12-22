@@ -186,7 +186,19 @@ export function MembersManager() {
         body: JSON.stringify({ discordId: profile.discordId, roleId: selectedRole, action, reason: reason.trim() }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || data.error || "The Phoenix role change failed.");
+      if (!response.ok) {
+        const errors: Record<string, string> = {
+          discord_role_not_linked: "This Phoenix role is not linked to a Discord role. Import the matching Discord role in Manage Site Roles first.",
+          discord_not_configured: "Discord role sync is unavailable because the bot token or guild ID is missing.",
+          discord_member_not_in_guild: "This member is no longer in the Discord server.",
+          discord_role_not_found: "The mapped Discord role no longer exists. Re-import or relink the role.",
+          discord_bot_missing_permissions: "The Phoenix bot cannot manage this role. Give it Manage Roles and move its highest role above the target role.",
+          discord_request_failed: "Could not reach Discord. No Phoenix role change was saved.",
+          discord_role_update_failed: "Discord rejected the role change. Check the bot's permissions and role hierarchy.",
+          role_database_update_failed: "Discord was updated, but Phoenix could not save the change. Please refresh and verify both systems.",
+        };
+        throw new Error(errors[data.error || ""] || data.message || data.error || "The Phoenix role change failed.");
+      }
       setReason("");
       await openProfile({ ...members.find((item) => item.discordId === profile.discordId)!, discordId: profile.discordId } as Member);
       await loadDirectory(query);
