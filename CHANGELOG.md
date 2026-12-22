@@ -107,6 +107,8 @@
 
 ## 2026-12-22
 
+- Expanded Discord member role diagnostics: failed Discord role API calls now create server-side Error Center incidents containing the HTTP status, Discord error code/message, operation, target/role identifiers, and sanitized network exception details. Browser API-failure reports now capture structured error codes and incident correlation IDs without collecting role-change reasons or full request bodies.
+
 - Production deployments remain owner-approved: GitHub pushes never automatically restart the live application, and every release requires an explicit approval in the Staff Update Center.
 - The guarded updater uses a shared non-blocking lock, preserves approved server-only media/binaries, refuses unpublished application changes or local-only commits, applies pending migrations, builds, restarts only the Phoenix RP app service, verifies local health, and attempts rollback on failure.
 - The owner Update Center presents the incoming release, changed files, production state, and downtime confirmation before queueing a deployment.
