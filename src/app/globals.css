@@ -2676,3 +2676,67 @@ main[id] {
   .phoenix-ops .ops-footer { padding-bottom: 94px; }
   .phoenix-ops .ops-content { padding-bottom: 12px; }
 }
+
+
+/* Desktop staff command rail — floating glass navigation on wide screens. */
+@media (min-width: 1200px) {
+  .phoenix-ops {
+    display: block;
+    min-height: 100vh;
+  }
+  .phoenix-ops .ops-sidebar {
+    position: fixed;
+    inset: 22px auto 22px 22px;
+    z-index: 45;
+    width: 252px;
+    min-width: 252px;
+    height: auto;
+    min-height: 0;
+    padding: 20px 15px 16px;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, var(--line));
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
+    -webkit-backdrop-filter: saturate(165%) blur(24px);
+    backdrop-filter: saturate(165%) blur(24px);
+    box-shadow: 0 24px 70px rgba(0,0,0,.22), 0 1px 0 rgba(255,255,255,.055) inset;
+  }
+  .phoenix-ops .ops-brand {
+    min-height: 54px;
+    margin-bottom: 18px;
+    padding-bottom: 17px;
+  }
+  .phoenix-ops .ops-main {
+    width: calc(100% - 296px);
+    min-width: 0;
+    margin-left: 296px;
+  }
+  .phoenix-ops .ops-topbar {
+    top: 0;
+    padding-inline: clamp(24px, 3vw, 48px);
+    border-bottom-color: color-mix(in srgb, var(--line) 75%, transparent);
+  }
+  .phoenix-ops.is-collapsed .ops-sidebar {
+    width: 76px;
+    min-width: 76px;
+    padding-inline: 10px;
+  }
+  .phoenix-ops.is-collapsed .ops-main {
+    width: calc(100% - 120px);
+    margin-left: 120px;
+  }
+  .phoenix-ops .ops-sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink-faint) 35%, transparent) transparent;
+  }
+}
+@media (min-width: 1200px) and (max-height: 760px) {
+  .phoenix-ops .ops-sidebar {
+    inset-block: 12px;
+    padding-block: 14px 12px;
+  }
+  .phoenix-ops .ops-brand {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+  .phoenix-ops .ops-nav-group { margin-bottom: 14px; }
+}
