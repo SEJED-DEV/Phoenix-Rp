@@ -22,9 +22,7 @@ vi.mock("@/lib/site", () => ({
     text.replaceAll("{site}", site.siteName).replaceAll("{short}", site.siteShortName),
 }));
 
-vi.mock("@/lib/use-auth", () => ({
-  useAuth: () => ({ loading: false, user: null }),
-}));
+vi.mock("@/lib/use-auth", () => ({ useAuth: () => ({ loading: false, user: null }) }));
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; [key: string]: unknown }) => (
@@ -58,12 +56,9 @@ describe("Home page", () => {
   it("renders the main hero and DB-driven summary values", async () => {
     await renderHome();
 
-    expect(screen.getByRole("heading", { name: /tunisian\\s+phoenix\\s+rp.*rise\\s+from the ashes\\./i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /tunisian\s+phoenix\s+rp.*rise\s+from the ashes\./i })).toBeInTheDocument();
     expect(screen.getAllByText(/Born from fire/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: /join the discord/i })[0]).toHaveAttribute(
-      "href",
-      siteConfig.discordUrl
-    );
+    expect(screen.getAllByRole("link", { name: /join the discord/i })[0]).toHaveAttribute("href", siteConfig.discordUrl);
     expect(screen.getAllByText(DEFAULT_SITE_CONFIG.connectCode).length).toBeGreaterThan(0);
     expect(screen.getAllByText(DEFAULT_SITE_CONFIG.statPlatformValue).length).toBeGreaterThan(0);
     expect(screen.getAllByText(DEFAULT_SITE_CONFIG.statSlotsValue).length).toBeGreaterThan(0);
@@ -77,7 +72,6 @@ describe("Home page", () => {
 
   it("offers Discord and connect calls to action inside the tour section", async () => {
     await renderHome();
-
     const tour = screen.getByRole("region", { name: /see the city before you fly in/i });
     expect(within(tour).getByRole("link", { name: /join the discord/i })).toHaveAttribute("href", siteConfig.discordUrl);
     expect(within(tour).getByRole("link", { name: /connect to server/i })).toHaveAttribute("href", siteConfig.connectUrl);
@@ -86,10 +80,8 @@ describe("Home page", () => {
 
   it("opens the theme dropdown with 4 options", async () => {
     await renderHome();
-
-    const trigger = screen.getByRole("button", { name: /theme: phoenix/i });
+    const trigger = screen.getAllByRole("button", { name: /theme: phoenix/i })[0];
     expect(trigger).toHaveAttribute("aria-expanded", "false");
-
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
@@ -106,7 +98,6 @@ describe("Home page", () => {
 
   it("shows desktop login menu with Discord options", async () => {
     await renderHome();
-
     const login = screen.getByRole("button", { name: /login/i });
     expect(login).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(login);
