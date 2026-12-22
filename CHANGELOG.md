@@ -13,7 +13,7 @@
 - Documented the repository's main-only workflow: changes are committed directly to `main`, no branches or pull requests are created unless the owner asks, and commits require detailed release-note-style descriptions.
 
 
-- Added an owner-only Application Update Center with GitHub `main` comparison, missing-commit summaries, server working-tree/local-commit detection, and a guarded systemd update/build/restart workflow. Staff see update notices; local server changes block automatic deployment until they are handled through a pull request.
+- Added an owner-only Application Update Center with GitHub `main` comparison, missing-commit summaries, server working-tree/local-commit detection, and a guarded systemd update/build/restart workflow. Staff see update notices; local server changes block automatic deployment until approved changes are published directly to GitHub main.
 - Updated the Application Update Center troubleshooting destination to Sejed.dev Support (`https://sejed.dev/support`).
 
 ## 2026-12-21
