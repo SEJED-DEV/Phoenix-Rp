@@ -11,6 +11,7 @@ export type SiteCustomizationValues = Pick<
   | "maintenanceTitle"
   | "maintenanceMessage"
   | "maintenanceEta"
+  | "siteUrl"
   | "discordUrl"
   | "connectUrl"
   | "loginUrl"
@@ -51,6 +52,7 @@ type SiteCustomizationInput = {
   maintenanceTitle?: unknown;
   maintenanceMessage?: unknown;
   maintenanceEta?: unknown;
+  siteUrl?: unknown;
   discordUrl?: unknown;
   connectUrl?: unknown;
   loginUrl?: unknown;
@@ -110,6 +112,16 @@ function safeHref(value: unknown) {
   if (href.startsWith("/") && !href.startsWith("//")) return href;
   if (/^(https?:|mailto:|fivem:|discord:)/i.test(href)) return href;
   return "";
+}
+
+function normalizeHttpUrl(value: unknown, fallback: string) {
+  if (typeof value !== "string" || !value.trim()) return fallback;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString().replace(/\\/$/, "") : fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 function normalizeUrl(value: unknown, fallback: string, allowEmpty: boolean) {
@@ -207,6 +219,7 @@ export function normalizeSiteCustomization(
       500
     ),
     maintenanceEta: pickString(input.maintenanceEta, fallback.maintenanceEta, 80),
+    siteUrl: normalizeHttpUrl(input.siteUrl, fallback.siteUrl),
     discordUrl: normalizeUrl(input.discordUrl, fallback.discordUrl, false),
     connectUrl: normalizeUrl(input.connectUrl, fallback.connectUrl, false),
     loginUrl: normalizeUrl(input.loginUrl, fallback.loginUrl, false),
@@ -263,7 +276,7 @@ export const SECTION_VALUE_KEYS: Record<
   readonly (keyof SiteCustomizationValues)[]
 > = {
   maintenance: ["maintenanceTitle", "maintenanceMessage", "maintenanceEta"],
-  links: ["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"],
+  links: ["siteUrl", "discordUrl", "connectUrl", "loginUrl", "botInviteUrl"],
   nav: ["navLinks"],
   context: ["contextMenuItems"],
   landing: [
@@ -301,6 +314,7 @@ export const SECTION_DB_COLUMNS = {
     maintenanceEta: "maintenance_eta",
   },
   links: {
+    siteUrl: "site_url",
     discordUrl: "discord_url",
     connectUrl: "connect_url",
     loginUrl: "login_url",
@@ -466,13 +480,17 @@ function urlWarnings(
   key: keyof SiteCustomizationValues,
   input: SiteCustomizationInput
 ): string[] {
-  if (!["discordUrl", "connectUrl", "loginUrl", "botInviteUrl"].includes(key as string)) return [];
+  if (!["siteUrl", "discordUrl", "connectUrl", "loginUrl", "botInviteUrl"].includes(key as string)) return [];
   if (!Object.prototype.hasOwnProperty.call(input, key)) return [];
   const value = (input as Record<string, unknown>)[key];
   if (typeof value !== "string") return [];
   if (key === "botInviteUrl" && !value.trim()) return [];
-  if (!safeHref(value)) {
+  const valid = key === "siteUrl"
+    ? (() => { try { const url = new URL(value.trim()); return url.protocol === "https:" || url.protocol === "http:"; } catch { return false; } })()
+    : Boolean(safeHref(value));
+  if (!valid) {
     const labels: Record<string, string> = {
+      siteUrl: "Canonical site URL",
       discordUrl: "Discord invite",
       connectUrl: "FiveM connect destination",
       loginUrl: "Login destination",
