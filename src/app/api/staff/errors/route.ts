@@ -18,7 +18,7 @@ export async function GET() {
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
 
   const { data, error } = await db.from("error_incidents")
-    .select("id,source,severity,message,stack,route,actor_discord_id,actor_username,environment,occurrences,first_seen_at,last_seen_at,created_at,resolved_at")
+    .select("id,source,severity,message,stack,route,actor_discord_id,actor_username,user_agent,environment,metadata,occurrences,first_seen_at,last_seen_at,created_at,resolved_at")
     .order("last_seen_at", { ascending: false })
     .limit(200);
   if (error) return NextResponse.json({ error: "incident_query_failed" }, { status: 500 });
