@@ -46,10 +46,6 @@ A server-recorded incident is automatically resolved only when the same operatio
 
 Diagnostic metadata never includes the scan UUID, cursor, request body, Discord tokens, cookies, or authorization headers. The server logs the correlation ID and sanitized error for operational investigation.
 
-## Site settings and rendering
-
-The site configuration reader uses Next.js `connection()` before querying Supabase. This marks the settings read as request-time work when Cache Components are enabled, avoiding a fetch continuing after prerender completion. If the database is unavailable, the existing safe default configuration remains in effect.
-
 ## Runtime and hosting
 
 This change adds no worker, timer, or additional service. The existing deployment sizing remains recommended at **2 vCPU, 4 GB RAM, and 40 GB SSD** (or **4 vCPU and 8–16 GB RAM** when Supabase/PostgreSQL share the VPS). A Linux VPS remains the reference environment. Railway, Render, and Fly.io require platform-specific scheduling/deployment adjustments; Vercel requires background-worker separation for long-running Discord scans; static-only hosting is unsupported. See [HOSTING.md](../HOSTING.md).
