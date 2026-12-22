@@ -1,3 +1,12 @@
+## 2026-12-22 — Member role provisioning
+
+- Staff can assign a Phoenix website role to a member already present in the saved Discord directory even if that member has never completed Phoenix OAuth login.
+- The role API provisions a minimal profiles row from the saved Discord username/avatar before assigning the role. It does not create an authenticated session or send a welcome notification.
+- Made profiles.last_login_at nullable so provisioned profiles remain distinguishable from accounts that have actually logged in; the normal OAuth callback continues to set it on login.
+- Existing authorization checks, protected-owner handling, staff-management restrictions, and the profile foreign key remain enforced.
+- Added forward migration 20261222001200_allow_unlogged_member_profiles.sql. Apply it before deploying this change.
+- Production has not been deployed or restarted.
+
 ## 2026-12-22 — Discord member-sync rebuild
 
 - Fixed a PL/pgSQL name collision in the atomic page function by renaming its local role iterator to `v_role_id`; this prevents it from conflicting with the `staff_user_roles.role_id` column in the upsert conflict target.
