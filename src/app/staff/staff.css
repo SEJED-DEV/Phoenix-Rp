@@ -326,3 +326,9 @@
 .pc-nav-count{background:rgba(255,174,76,.16);color:#ffc477;border:1px solid rgba(255,174,76,.28)}
 .pc-nav-alert{background:rgba(255,82,82,.18);color:#ff8585;border:1px solid rgba(255,82,82,.38)}
 .deployment-log-output{max-height:70vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;background:rgba(0,0,0,.28);font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text-secondary,#c8d0dc)}
+
+.staff-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.staff-overview-grid>.card{min-width:0}
+.ops-overview-application-alert .ops-overview-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 14px}
+.ops-overview-application-alert .ops-overview-card>strong{font-size:clamp(28px,4vw,42px);line-height:1}
+.ops-overview-application-alert .ops-overview-card>p,.ops-overview-application-alert .ops-overview-card>a{grid-column:1/-1}
