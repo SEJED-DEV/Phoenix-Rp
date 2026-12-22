@@ -1,5 +1,8 @@
 ## 2026-12-22 — Application review safeguards and live staff workspace
 
+- Added a floating, translucent glass navigation rail for desktop staff workspaces (1200px and wider), retaining the existing collapsible rail, compact-screen layout, and mobile drawer/bottom navigation.
+- Corrected TypeScript nullability and permission-key narrowing in the application review and member-management APIs; made review context optional for embedded review components and aligned the approval test with the 70/100 rule.
+
 - Enforced a server-side minimum score of 70/100 for application approvals; the API calculates the total from the current form rubric instead of trusting a client-provided total.
 - Prevented applicants from reviewing their own submissions, including the locked Owner account.
 - Restricted approval of staff-member applications to the locked Owner or a reviewer with an Admin role and every permission in the staff permission registry.
