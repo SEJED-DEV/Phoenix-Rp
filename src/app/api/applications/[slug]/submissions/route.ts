@@ -8,6 +8,34 @@ import { logEvent } from "@/lib/audit";
 
 type Ctx = { params: Promise<{ slug: string }> };
 
+async function readJsonLimited(request: Request, maxBytes: number): Promise<{ ok: true; value: unknown } | { ok: false }> {
+  const reader = request.body?.getReader();
+  if (!reader) return { ok: true, value: {} };
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return { ok: false };
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) as unknown };
+  } catch {
+    return { ok: true, value: {} };
+  }
+}
+
 export async function POST(request: Request, context: Ctx) {
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
@@ -29,7 +57,9 @@ export async function POST(request: Request, context: Ctx) {
 
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 256 * 1024) return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
-  const body = (await request.json().catch(() => ({}))) as unknown;
+  const parsedBody = await readJsonLimited(request, 256 * 1024);
+  if (!parsedBody.ok) return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
+  const body = parsedBody.value;
   const parsed = validateApplicationAnswers(form, body);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
