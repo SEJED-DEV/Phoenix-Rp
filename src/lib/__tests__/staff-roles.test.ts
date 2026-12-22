@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { withDefaultRoles } from "@/lib/staff/roles";
+import { ALL_PERMISSIONS } from "@/lib/staff/constants";
 
 describe("staff role defaults", () => {
   it("shows Owner, Admin and User when the database returns no roles", () => {
@@ -10,7 +11,7 @@ describe("staff role defaults", () => {
     expect(roles[0]).toMatchObject({
       icon: "crown",
       locked: true,
-      permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage", "applications.manage"],
+      permissions: ALL_PERMISSIONS,
     });
     expect(roles[1]).toMatchObject({ icon: "shield", permissions: ["panel.access"] });
     expect(roles[2]).toMatchObject({ icon: "user", permissions: [] });
