@@ -2157,3 +2157,32 @@ main[id] {
 .staff-update-modal-actions .staff-update-modal-cancel{background:transparent;color:var(--ink-muted)}
 .staff-update-modal-actions button:not(.staff-update-modal-cancel){border-color:transparent;background:var(--accent);color:white}
 @media(max-width:520px){.staff-update-modal{padding:23px}.staff-update-modal-actions{flex-direction:column-reverse}.staff-update-modal-actions button{width:100%}}
+
+
+/* Documentation refresh — editorial layout, clear hierarchy, and responsive panels */
+.doc-page{min-height:100vh;padding:132px 0 110px;background:radial-gradient(900px 460px at 8% -8%,color-mix(in srgb,var(--hero-glow) 95%,transparent),transparent 72%),radial-gradient(700px 380px at 100% 18%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),var(--bg)}
+.doc-page>.container{max-width:1120px}
+.doc-hero{padding:12px 0 44px;margin-bottom:20px;border-bottom:1px solid color-mix(in srgb,var(--line) 78%,transparent)}
+.doc-hero .section-kicker{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--accent)}
+.doc-title{font-size:clamp(3rem,7vw,5.3rem);font-weight:760;letter-spacing:-.065em;line-height:.98;margin:14px 0 16px}
+.doc-lead{max-width:760px;font-size:clamp(15px,2vw,18px);line-height:1.8;color:var(--ink-muted)}
+.docs-toolbar{position:sticky;top:12px;z-index:40;padding:11px 13px;margin:0 0 22px;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:18px;background:color-mix(in srgb,var(--bg-elev) 88%,transparent);backdrop-filter:blur(18px);box-shadow:0 14px 42px rgba(0,0,0,.12)}
+.docs-toggle{gap:5px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--bg) 72%,transparent)}
+.docs-toggle-btn{padding:9px 17px;min-height:38px;border-radius:999px;font-size:12px;font-weight:700}
+.docs-toggle-btn.is-active{background:var(--bg-soft);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.docs-updated{padding-right:7px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.docs-body{display:grid;gap:14px;padding-top:0}
+.docs-section{padding:28px clamp(20px,3vw,34px);border:1px solid color-mix(in srgb,var(--line) 88%,transparent);border-radius:20px;background:linear-gradient(145deg,color-mix(in srgb,var(--bg-elev) 94%,transparent),color-mix(in srgb,var(--bg) 96%,transparent));box-shadow:0 16px 40px rgba(0,0,0,.07)}
+.docs-section:last-child{border-bottom:1px solid color-mix(in srgb,var(--line) 88%,transparent)}
+.docs-section-kicker{font-size:9px;font-weight:850;letter-spacing:.2em}
+.docs-heading{font-size:clamp(1.55rem,3vw,2rem);font-weight:740;letter-spacing:-.045em;margin-bottom:16px}
+.docs-text,.docs-list-item{font-size:14px;line-height:1.85}
+.docs-list{max-width:900px}
+.docs-list-item{margin-bottom:11px;padding-left:8px}
+.docs-cards{max-width:none;gap:12px}
+.docs-card{padding:19px 20px 21px;border-radius:15px;background:color-mix(in srgb,var(--bg-soft) 70%,var(--bg-elev));border-color:color-mix(in srgb,var(--line) 88%,transparent)}
+.docs-card-title{font-size:14px;font-weight:760}
+.docs-card-text{font-size:13px;line-height:1.75}
+.docs-code{border-radius:6px;padding:3px 6px}
+.docs-pre{border-radius:14px}
+@media(max-width:700px){.doc-page{padding:112px 0 76px}.doc-hero{padding-bottom:30px}.docs-toolbar{top:8px;border-radius:15px}.docs-toggle{width:100%}.docs-toggle-btn{flex:1;padding-inline:9px}.docs-section{padding:22px 18px;border-radius:16px}.docs-text,.docs-list-item{font-size:13px}.docs-cards{gap:10px}}
