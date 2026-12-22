@@ -141,6 +141,22 @@ insert into public.site_settings (id) values (true) on conflict (id) do nothing;
 alter table public.site_settings enable row level security;
 create policy "Anyone can read site settings" on public.site_settings for select to anon using (true);
 
+-- Track when public settings were last changed (updated by trigger on write).
+create or replace function public.touch_site_settings_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists site_settings_touch_updated_at on public.site_settings;
+create trigger site_settings_touch_updated_at
+before update on public.site_settings
+for each row execute function public.touch_site_settings_updated_at();
+
 -- Staff panel, profiles, notifications, push subscriptions
 -- Adds DB-managed roles/permissions. Owner 985444871722631199 is locked.
 
