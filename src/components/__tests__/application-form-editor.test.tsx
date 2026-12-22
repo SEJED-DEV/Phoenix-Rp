@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationFormEditor } from "@/components/ApplicationFormEditor";
 import type { ApplicationForm } from "@/lib/applications";
@@ -25,8 +25,10 @@ describe("ApplicationFormEditor", () => {
     expect(screen.getByDisplayValue("field_2")).toBeInTheDocument();
     expect(screen.getByText(/total points: 5/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText("Whitelister"));
-    fireEvent.click(screen.getByRole("button", { name: /save form/i }));
+    const eligibleRoles = screen.getByText("Eligible roles").closest(".app-admin-role-rule");
+    expect(eligibleRoles).not.toBeNull();
+    fireEvent.click(within(eligibleRoles as HTMLElement).getByLabelText("Whitelister"));
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const [url, init] = fetchMock.mock.calls[0];
