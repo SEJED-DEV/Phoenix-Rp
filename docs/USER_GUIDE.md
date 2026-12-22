@@ -107,6 +107,10 @@ The overview displays the Discord community snapshot, recently active members, y
 
 Authorized staff can search and filter recorded actions. Export options use the active filters. Logs are intended for operational accountability; use them only for legitimate staff duties.
 
+### Errors & incidents (full-permission access)
+
+The Errors & Incidents page is available only to accounts holding every permission in the current Phoenix RP permission registry. It records supported browser runtime failures, unhandled promise rejections, root rendering failures, and same-origin API server errors. Each incident shows its timestamp, route, severity, source, occurrence count, and available actor information. Use **Copy incident + 60s activity** to copy a structured report with the recorded audit actions from the 60 seconds immediately before the latest occurrence. Credentials and secret-like values are redacted. The page is a diagnostic tool; it does not grant permission to inspect private account data.
+
 ### Application Center
 
 Depending on your role permissions, you may be able to:
