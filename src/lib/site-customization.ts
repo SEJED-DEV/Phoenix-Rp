@@ -118,7 +118,7 @@ function normalizeHttpUrl(value: unknown, fallback: string) {
   if (typeof value !== "string" || !value.trim()) return fallback;
   try {
     const url = new URL(value.trim());
-    return url.protocol === "https:" || url.protocol === "http:" ? url.toString().replace(/\\/$/, "") : fallback;
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString().replace(/\/$/, "") : fallback;
   } catch {
     return fallback;
   }
