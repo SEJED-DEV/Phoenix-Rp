@@ -1,3 +1,12 @@
+## 2026-12-22 — Discord sync diagnostics and site-settings rendering
+
+- Added server-side incident records for failed Discord member-directory scan stages, including the safe operation name, sanitized exception/stack, actor, and a correlation identifier. Browser responses now return a generic failure instead of exposing raw server exception text.
+- Added automatic recovery for server-recorded sync incidents only after the same scan and same operation succeeds; a successful page from another scan cannot resolve the incident.
+- Added a whitelisted scan operation to the browser API diagnostic metadata; request bodies, scan identifiers, and credentials are not copied into the report.
+- Made site configuration reads explicitly request-time under Next.js Cache Components to prevent Supabase fetches from continuing after prerender has completed.
+- Updated the in-site developer documentation and operational incident guide. Machine requirements and hosting compatibility remain unchanged: recommended 2 vCPU / 4 GB RAM / 40 GB SSD; Linux VPS is the reference deployment, with managed Node/container options requiring platform-specific scheduling changes.
+- Production remains unchanged. Deploy only after owner approval in the Staff Update Center.
+
 ## 2026-12-22 — Owner Errors & Incident Center
 
 - Added automatic capture for uncaught browser errors, unhandled promise rejections, Next.js root rendering failures, and same-origin API responses returning HTTP 500 or higher.
