@@ -30,7 +30,7 @@ function getEntries(siteName: string): Entry[] {
           "Persistent Supabase incident records with severity, source, route, occurrence counts, and available signed-in actor context.",
           "A full-permission-only Errors Center with incident cards, technical details, and a copy action that includes the 60 seconds of recorded activity before the latest occurrence.",
           "Credential redaction and a best-effort diagnostics intake so reporting failures do not interrupt the original page.",
-          "Migration 20261222000800_error_incident_logger.sql and dedicated monitoring documentation."
+          "Migration 20261222000800_error_incident_logger.sql and dedicated monitoring documentation.",
           "Server-side Discord member scan diagnostics with sanitized exception details, safe operation labels, and correlation IDs.",
           "Automatic recovery of server-recorded sync incidents only after the matching scan operation succeeds.",
         ]
