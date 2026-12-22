@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { getUserAccess } from "@/lib/staff/access";
+import { LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
 import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/staff/constants";
 import { getUserAccess } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,8 +26,23 @@ export default async function ApplicationSubmissionsPage({ params }: Props) {
   const canReview = permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE) || permissions.includes(PERMISSIONS.APPLICATIONS_REVIEW);
   const fullStaffPermissions = ALL_PERMISSIONS.every((permission) => permissions.includes(permission));
   const applicantIds = [...new Set(submissions.map((item) => item.discordId))];
-  const applicantAccess = await Promise.all(applicantIds.map(async (discordId) => ({ discordId, access: await getUserAccess(discordId) })));
-  const staffApplicantIds = applicantAccess.filter((item) => item.access.isStaff).map((item) => item.discordId);
+  const staffApplicantIds = new Set<string>(applicantIds.filter((discordId) => discordId === LOCKED_OWNER_DISCORD_ID));
+  if (applicantIds.length) {
+    const roleResult = await db.from("staff_user_roles")
+      .select("discord_id,staff_roles(is_active,staff_role_permissions(permission_key))")
+      .in("discord_id", applicantIds);
+    if (roleResult.error) {
+      // Fail closed in the UI: treat every applicant as staff until role status can be verified.
+      applicantIds.forEach((discordId) => staffApplicantIds.add(discordId));
+    } else {
+      const roleRows = (roleResult.data ?? []) as unknown as Array<{ discord_id: string; staff_roles: { is_active?: boolean | null; staff_role_permissions?: Array<{ permission_key: string }> | null } | null }>;
+      roleRows.forEach((row) => {
+        if (row.staff_roles?.is_active !== false && (row.staff_roles?.staff_role_permissions ?? []).some((permission) => permission.permission_key === PERMISSIONS.PANEL_ACCESS)) {
+          staffApplicantIds.add(row.discord_id);
+        }
+      });
+    }
+  }
   const pending = submissions.filter((item) => item.status === "pending").length;
   return <main className="staff-page"><div className="container section-stack staff-page-inner">
     <section className="cc-hero"><div>
@@ -40,6 +55,6 @@ export default async function ApplicationSubmissionsPage({ params }: Props) {
         <Link className="btn btn-small btn-ghost" href={`/staff/applications/${slug}/config`}>Configuration</Link>
       </nav>
     </div></section>
-    <section className="card cc-panel"><ApplicationReview form={form} submissions={submissions} canReview={canReview} currentUserId={session.userId} fullStaffPermissions={fullStaffPermissions} staffApplicantIds={staffApplicantIds} /></section>
+    <section className="card cc-panel"><ApplicationReview form={form} submissions={submissions} canReview={canReview} currentUserId={session.userId} fullStaffPermissions={fullStaffPermissions} staffApplicantIds={[...staffApplicantIds]} /></section>
   </div></main>;
 }
