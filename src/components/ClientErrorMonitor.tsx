@@ -11,6 +11,24 @@ type Diagnostic = {
   metadata?: Record<string, unknown>;
 };
 
+function browserContext(): Record<string, unknown> {
+  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return {
+    locale: navigator.language || null,
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+    screen: { width: window.screen.width, height: window.screen.height },
+    devicePixelRatio: window.devicePixelRatio || 1,
+    online: navigator.onLine,
+    visibility: document.visibilityState,
+    serviceWorker: {
+      supported: "serviceWorker" in navigator,
+      controlled: Boolean(navigator.serviceWorker?.controller),
+    },
+    navigationType: navigation?.type || "unknown",
+  };
+};
+
 export function ClientErrorMonitor() {
   useEffect(() => {
     const reported = new Map<string, number>();
@@ -26,6 +44,7 @@ export function ClientErrorMonitor() {
 
       const payload = JSON.stringify({
         ...diagnostic,
+        metadata: { ...(diagnostic.metadata ?? {}), browser: browserContext() },
         message: diagnostic.message.slice(0, 4000),
         stack: diagnostic.stack?.slice(0, 10000),
       });
