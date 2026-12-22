@@ -12,6 +12,7 @@ type Props = {
   username: string;
   avatar: string;
   canManageApplications: boolean;
+  canManageMembers: boolean;
   canManageRoles: boolean;
   canManageSettings: boolean;
   canManageUpdates: boolean;
@@ -24,6 +25,7 @@ const groups: { label: string; hint: string; items: { href: string; label: strin
   ] },
   { label: "Management", hint: "COMMUNITY", items: [
     { href: "/staff/applications", label: "Applications", icon: "inbox", permission: "applications" },
+    { href: "/staff/members", label: "Manage members", icon: "users", permission: "members" },
     { href: "/staff/updates", label: "Deployment center", icon: "rocket", permission: "updates" },
   ] },
   { label: "Administration", hint: "CONFIGURATION", items: [
@@ -43,11 +45,12 @@ function WorkspaceIcon({ name }: { name: string }) {
     external: <><path d="M14 3h7v7M21 3l-9 9"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></>,
     menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
     panel: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></>,
+    users: <><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
   };
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{paths[name] || paths.grid}</svg>;
 }
 
-export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageRoles, canManageSettings, canManageUpdates }: Props) {
+export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageMembers, canManageRoles, canManageSettings, canManageUpdates }: Props) {
   const pathname = usePathname();
   const site = useSiteConfig();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -89,6 +92,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
   const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
   const visible = (permission?: string) => !permission
     || (permission === "applications" && canManageApplications)
+    || (permission === "members" && canManageMembers)
     || (permission === "roles" && canManageRoles)
     || (permission === "settings" && canManageSettings)
     || (permission === "updates" && canManageUpdates);
@@ -166,6 +170,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
         <nav className="pc-mobile-bottom" aria-label="Staff quick navigation">
           <Link href="/staff" className={isActive("/staff", true) ? "is-active" : ""}><WorkspaceIcon name="grid" /><span>Home</span></Link>
           {canManageApplications ? <Link href="/staff/applications" className={isActive("/staff/applications") ? "is-active" : ""}><WorkspaceIcon name="inbox" /><span>Applications</span></Link> : null}
+          {canManageMembers ? <Link href="/staff/members" className={isActive("/staff/members") ? "is-active" : ""}><WorkspaceIcon name="users" /><span>Members</span></Link> : null}
           {canManageUpdates ? <Link href="/staff/updates" className={isActive("/staff/updates") ? "is-active" : ""}><WorkspaceIcon name="rocket" /><span>Updates</span></Link> : null}
           <div className="pc-mobile-profile" ref={mobileProfileMenuRef}>
             <button type="button" aria-haspopup="menu" aria-expanded={profileMenuOpen} className={profileMenuOpen ? "is-active" : ""} onClick={() => setProfileMenuOpen((open) => !open)}>
