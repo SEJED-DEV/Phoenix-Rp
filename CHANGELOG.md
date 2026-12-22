@@ -1,21 +1,20 @@
-## 2026-12-22 — Staff workspace and settings redesign
+## 2026-12-22 — Phoenix Command Suite, profile, and notifications
 
-- Rebuilt the staff workspace shell with refreshed responsive navigation, clearer page context, updated dashboard styling, and an improved mobile navigation experience.
-- Redesigned the owner settings hub and refreshed the visual system for settings, role management, and site customisation surfaces.
-- Expanded the role icon library and added role enable/disable controls alongside existing deletion.
-- Added a persisted active state for staff roles. Disabled roles remain assigned for auditability but no longer grant permissions; Owner and User remain protected, and the last active admin-capable role cannot be disabled.
-- Refined the public navigation pill with stronger glass translucency, blur, and contrast.
-- Added a Supabase migration for the role active-state column. Production still requires explicit owner approval in the Staff Update Center before deployment.
+- Replaced the staff workspace shell and visual system with a new command-suite layout, responsive navigation, animated page transitions, refreshed overview cards, and redesigned deployment center surfaces.
+- Rebuilt the member profile with a dedicated Discord identity header, role display, device notification settings, community shortcuts, and responsive layouts.
+- Added staff-only release-review notifications and friendly public deployment announcements, delivered to the in-site inbox and subscribed browser devices when VAPID is configured.
+- Improved push setup with secure service-worker registration, VAPID key validation, stale-key subscription recovery, and clearer browser push-service troubleshooting.
+- Kept in-site notifications available as the durable fallback when browser push is unavailable.
+- Production still requires explicit owner approval in the Staff Update Center before deployment.
 
 # Changelog
 
 ## 2026-12-22
 
-- Added automatic production deployments: a persistent systemd timer checks GitHub `main` approximately every two minutes and runs the guarded update pipeline when new commits are published.
-- Added a shared non-blocking deployment lock so scheduled and owner-triggered updates cannot run concurrently.
-- Automatic releases preserve approved server-only media/binaries, refuse to overwrite unpublished application changes or local-only commits, apply pending migrations, build, restart the Phoenix RP app service, verify local health, and attempt rollback on failure.
-- Reworked the owner Update Center to report automatic updater status and live deployment progress instead of requiring a manual deployment confirmation.
-- Fresh self-hosted installations now enable the automatic update timer as part of setup; the hosting guide documents the service, logs, monitoring, and one-time installation procedure.
+- Production deployments remain owner-approved: GitHub pushes never automatically restart the live application, and every release requires an explicit approval in the Staff Update Center.
+- The guarded updater uses a shared non-blocking lock, preserves approved server-only media/binaries, refuses unpublished application changes or local-only commits, applies pending migrations, builds, restarts only the Phoenix RP app service, verifies local health, and attempts rollback on failure.
+- The owner Update Center presents the incoming release, changed files, production state, and downtime confirmation before queueing a deployment.
+- No scheduled deployment timer or unattended deployment is installed.
 
 
 - Centralized the public header, mobile bottom bar, account dropdown, and footer in a shared root frame so application pages, dynamic application forms, documentation, profile, legal pages, and the custom 404 receive consistent public navigation. Staff routes keep their dedicated workspace navigation.
