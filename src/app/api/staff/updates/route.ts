@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { access, readFile } from "node:fs/promises";
+import { access, readFile, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
@@ -77,6 +77,8 @@ export async function POST(request:Request) {
   try {
     const script=join(process.cwd(),"scripts","update-production.sh");
     await access(script);
+    await mkdir("/var/lib/phoenix-rp-updater",{recursive:true});
+    await writeFile(statusFile,JSON.stringify({state:"queued",stage:"preparing",progress:1,message:"Deployment request accepted. Waiting for the production updater to start.",updatedAt:new Date().toISOString()}));
     await run("systemd-run",["--quiet","--unit=phoenix-rp-update","--collect","--property=Type=oneshot","--working-directory="+process.cwd(),"/usr/bin/env","bash",script],{timeout:12000,maxBuffer:262144});
     cache=null;
     return NextResponse.json({ok:true,message:"Update queued. The application will restart after the build completes."},{status:202});
