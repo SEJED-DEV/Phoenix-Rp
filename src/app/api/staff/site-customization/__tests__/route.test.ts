@@ -73,6 +73,7 @@ describe("PATCH /api/staff/site-customization", () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         section: "links",
+        siteUrl: "https://phoenixrp.example",
         discordUrl: "https://discord.gg/new-invite",
         connectUrl: "fivem://connect/new-server",
         loginUrl: "/api/auth/login",
@@ -83,6 +84,7 @@ describe("PATCH /api/staff/site-customization", () => {
     expect(res.status).toBe(200);
     expect(mocks.upsert).toHaveBeenCalledWith({
       id: true,
+      site_url: "https://phoenixrp.example",
       discord_url: "https://discord.gg/new-invite",
       connect_url: "fivem://connect/new-server",
       login_url: "/api/auth/login",
