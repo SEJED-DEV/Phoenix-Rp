@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
 import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
+import { notifyDeploymentFailure } from "@/lib/update-failure-notifications";
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/;
 const run = promisify(execFile);
@@ -180,6 +181,7 @@ export function syncUpdateNotifications() {
 
     try {
       const status = JSON.parse(await readFile("/var/lib/phoenix-rp-updater/status.json", "utf8"));
+      await notifyDeploymentFailure(status);
       if (status?.state === "success") {
         const { stdout } = await run("git", ["rev-parse", "HEAD"], {
           cwd: process.cwd(),
