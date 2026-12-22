@@ -13,6 +13,8 @@ type FormRow = {
   fields: unknown;
   active: boolean | null;
   allowed_discord_role_ids: string[] | null;
+  excluded_discord_role_ids: string[] | null;
+  required_discord_role_ids: string[] | null;
   created_at: string;
   updated_at: string;
 };
@@ -48,6 +50,8 @@ function mapForm(row: FormRow): ApplicationForm {
     fields: Array.isArray(row.fields) ? row.fields as ApplicationField[] : [],
     active: !!row.active,
     allowedDiscordRoleIds: Array.isArray(row.allowed_discord_role_ids) ? row.allowed_discord_role_ids.filter((v): v is string => typeof v === "string") : [],
+    excludedDiscordRoleIds: Array.isArray(row.excluded_discord_role_ids) ? row.excluded_discord_role_ids.filter((v): v is string => typeof v === "string") : [],
+    requiredDiscordRoleIds: Array.isArray(row.required_discord_role_ids) ? row.required_discord_role_ids.filter((v): v is string => typeof v === "string") : [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -71,7 +75,7 @@ function mapSubmission(row: SubmissionRow): ApplicationSubmission {
   };
 }
 
-const FORM_SELECT = "id,slug,title,subtitle,intro_en,intro_ar,fields,active,allowed_discord_role_ids,created_at,updated_at";
+const FORM_SELECT = "id,slug,title,subtitle,intro_en,intro_ar,fields,active,allowed_discord_role_ids,excluded_discord_role_ids,required_discord_role_ids,created_at,updated_at";
 const SUB_SELECT = "id,form_id,discord_id,username,answers,scores,status,total_score,reviewer_id,reviewer_name,review_note,created_at,reviewed_at";
 
 export async function listForms(db: ApplicationDb, activeOnly = false): Promise<ApplicationForm[]> {
@@ -100,12 +104,14 @@ export async function createForm(db: ApplicationDb, input: { slug: string; title
     fields: WHITELIST_FORM_SEED.fields, // safe default structure; editors can replace
     active: false,
     allowed_discord_role_ids: [],
+    excluded_discord_role_ids: [],
+    required_discord_role_ids: [],
   }).select(FORM_SELECT).maybeSingle();
   if (res.error || !res.data) return null;
   return mapForm(res.data as unknown as FormRow);
 }
 
-export async function updateForm(db: ApplicationDb, slug: string, patch: Partial<Pick<ApplicationForm, "title" | "subtitle" | "introEn" | "introAr" | "fields" | "active" | "allowedDiscordRoleIds">>): Promise<ApplicationForm | null> {
+export async function updateForm(db: ApplicationDb, slug: string, patch: Partial<Pick<ApplicationForm, "title" | "subtitle" | "introEn" | "introAr" | "fields" | "active" | "allowedDiscordRoleIds" | "excludedDiscordRoleIds" | "requiredDiscordRoleIds">>): Promise<ApplicationForm | null> {
   const payload: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (patch.title !== undefined) payload.title = patch.title;
   if (patch.subtitle !== undefined) payload.subtitle = patch.subtitle;
@@ -114,6 +120,8 @@ export async function updateForm(db: ApplicationDb, slug: string, patch: Partial
   if (patch.fields !== undefined) payload.fields = patch.fields;
   if (patch.active !== undefined) payload.active = patch.active;
   if (patch.allowedDiscordRoleIds !== undefined) payload.allowed_discord_role_ids = patch.allowedDiscordRoleIds;
+  if (patch.excludedDiscordRoleIds !== undefined) payload.excluded_discord_role_ids = patch.excludedDiscordRoleIds;
+  if (patch.requiredDiscordRoleIds !== undefined) payload.required_discord_role_ids = patch.requiredDiscordRoleIds;
   const res = await db.from("application_forms").update(payload).eq("slug", slug).select(FORM_SELECT).maybeSingle();
   if (res.error || !res.data) return null;
   return mapForm(res.data as unknown as FormRow);
