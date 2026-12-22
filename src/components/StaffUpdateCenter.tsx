@@ -57,7 +57,7 @@ export function StaffUpdateCenter() {
       const response = await fetch("/api/staff/updates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ approved: true }),
+        body: JSON.stringify({ approved: true, approvedSha: status.remoteSha }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "The deployment could not be approved.");
