@@ -197,7 +197,13 @@ export async function POST(request: Request) {
 
   const { data: scan, error: scanError } = await db.from("discord_member_scans")
     .select("id").eq("id", scanId).eq("started_by", auth.session.userId).eq("status", "running").maybeSingle();
-  if (scanError) return NextResponse.json({ error: scanError.message }, { status: 500 });
+  if (scanError) {
+    if (action === "scan_page" || action === "scan_complete") {
+      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, action, scanId, scanError);
+      return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 });
+    }
+    return NextResponse.json({ error: "sync_unavailable" }, { status: 500 });
+  }
   if (!scan) return NextResponse.json({ error: "scan_not_found" }, { status: 404 });
 
   if (action === "scan_page") {
@@ -207,10 +213,11 @@ export async function POST(request: Request) {
     if (after && !/^\d{15,22}$/.test(after)) return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
     const page = await fetchDiscordGuildMembersPage(after);
     if (!page.ok) {
+      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_page", scanId, new Error(page.error));
       const status = page.error === "members_intent_required" ? 403 : page.error === "discord_not_configured" ? 503
         : page.error === "discord_rate_limited" ? 429 : 502;
       const retryAfterMs = "retryAfterMs" in page && typeof page.retryAfterMs === "number" ? page.retryAfterMs : undefined;
-      return NextResponse.json({ error: page.error, retryAfterMs }, {
+      return NextResponse.json({ error: page.error, incidentId, retryAfterMs }, {
         status, headers: retryAfterMs !== undefined ? { "Retry-After": String(Math.ceil(retryAfterMs / 1000)) } : undefined,
       });
     }
