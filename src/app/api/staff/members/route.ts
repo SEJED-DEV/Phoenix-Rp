@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PERMISSIONS, LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
 import { listStaffRoles } from "@/lib/staff/roles";
 import { logEvent } from "@/lib/audit";
-import { fetchDiscordGuildMembersPage } from "@/lib/discord-roles";
+import { discordApiFetch, fetchDiscordGuildMembersPage } from "@/lib/discord-roles";
 import { acquireGlobalDiscordRoleSync, finalizeDiscordMemberDirectoryScan, importAllDiscordRoles, releaseGlobalDiscordRoleSync, renewGlobalDiscordRoleSync, syncDiscordMemberPage } from "@/lib/discord-role-sync";
 
 type DirectoryRow = {
@@ -330,14 +330,72 @@ export async function PATCH(request: Request) {
     && role.permissions.some((permission) => !auth.access.permissions.includes(permission as (typeof PERMISSIONS)[keyof typeof PERMISSIONS]))) {
     return NextResponse.json({ error: "role_exceeds_actor_access" }, { status: 403 });
   }
+  // A Phoenix role is only assignable from this directory when it has an explicit
+  // Discord role mapping. Apply the Discord change first so the UI never reports a
+  // successful website-only assignment as a completed role change.
+  const discordRoleId = role.discord_role_id
+    || role.description.match(/Imported from Discord role (\\d{15,22})/)?.[1]
+    || null;
+  if (!discordRoleId) {
+    return NextResponse.json({ error: "discord_role_not_linked" }, { status: 409 });
+  }
+  const botToken = process.env.DISCORD_BOT_TOKEN?.trim();
+  const guildId = process.env.DISCORD_GUILD_ID?.trim();
+  if (!botToken || !guildId) {
+    return NextResponse.json({ error: "discord_not_configured" }, { status: 503 });
+  }
+
+  const discordAction = action === "assign" ? "PUT" : "DELETE";
+  const discordUrl = `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(discordId)}/roles/${encodeURIComponent(discordRoleId)}`;
+  let discordResponse: Response;
+  try {
+    discordResponse = await discordApiFetch(discordUrl, {
+      method: discordAction,
+      headers: {
+        Authorization: `Bot ${botToken}`,
+        "X-Audit-Log-Reason": encodeURIComponent(`Phoenix RP staff role ${action}: ${reason}`.slice(0, 450)),
+      },
+      cache: "no-store",
+    });
+  } catch {
+    return NextResponse.json({ error: "discord_request_failed" }, { status: 502 });
+  }
+  if (!discordResponse.ok) {
+    const discordError = await discordResponse.json().catch(() => ({})) as { code?: number };
+    if (discordResponse.status === 404 && discordError.code === 10007) {
+      return NextResponse.json({ error: "discord_member_not_in_guild" }, { status: 409 });
+    }
+    if (discordResponse.status === 404 && discordError.code === 10011) {
+      return NextResponse.json({ error: "discord_role_not_found" }, { status: 409 });
+    }
+    if (discordResponse.status === 403) {
+      return NextResponse.json({ error: "discord_bot_missing_permissions" }, { status: 502 });
+    }
+    return NextResponse.json({ error: "discord_role_update_failed", discordStatus: discordResponse.status }, { status: 502 });
+  }
+
+  let databaseError: string | null = null;
   if (action === "assign") {
     const { error } = await db.from("staff_user_roles").upsert(
       { discord_id: discordId, role_id: roleId, assignment_source: "manual" }, { onConflict: "discord_id,role_id" },
     );
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    databaseError = error?.message ?? null;
   } else {
     const { error } = await db.from("staff_user_roles").delete().eq("discord_id", discordId).eq("role_id", roleId);
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    databaseError = error?.message ?? null;
+  }
+  if (databaseError) {
+    // Compensate Discord if the Phoenix database write fails.
+    try {
+      await discordApiFetch(discordUrl, {
+        method: action === "assign" ? "DELETE" : "PUT",
+        headers: { Authorization: `Bot ${botToken}` },
+        cache: "no-store",
+      });
+    } catch (rollbackError) {
+      console.error("[Phoenix RP] Discord role compensation failed after database error", rollbackError);
+    }
+    return NextResponse.json({ error: "role_database_update_failed" }, { status: 500 });
   }
   await logEvent({
     discordId: auth.session.userId, username: auth.session.username,
