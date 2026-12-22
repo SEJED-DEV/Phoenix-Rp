@@ -63,7 +63,7 @@ export function StaffUpdateCenter() {
       if (!response.ok) throw new Error(payload.error || "The deployment could not be approved.");
       // Approval is accepted and the updater is queued: move the owner to the
       // independent deployment-status page so progress remains visible during restart.
-      window.location.assign("/deployment-status/");
+      window.location.assign("/staff/updates?deployment=queued");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The deployment could not be approved.");
     } finally {
@@ -102,7 +102,7 @@ export function StaffUpdateCenter() {
 
       {status.error ? <div className="staff-update-error"><strong>Repository check unavailable</strong><p>{status.error}</p></div> : null}
       {error ? <div className="staff-update-error" role="alert">{error}</div> : null}
-      {running ? <div className="staff-update-progress"><strong>Approved deployment in progress</strong><p>{status.job?.message || "Preparing the production update…"}</p><a href="/deployment-status/">Follow deployment progress ↗</a></div> : null}
+      {running ? <div className="staff-update-progress"><strong>Approved deployment in progress</strong><p>{status.job?.message || "Preparing the production update…"}</p><a href="/staff/updates/logs">Follow deployment progress ↗</a></div> : null}
       {recentlySucceeded ? <div className="staff-update-success">The approved update completed and passed its health check.</div> : null}
       {status.job?.state === "failed" || status.job?.state === "blocked" ? <div className="staff-update-error"><strong>Last deployment did not complete</strong><p>{status.job.message}</p><a href="/deployment-status/">View deployment details ↗</a></div> : null}
 
