@@ -147,6 +147,12 @@ docs/
 scripts/           Development, database, and hosting scripts
 ```
 
+## Hosting
+
+Phoenix RP requires a Node.js server or compatible container; it cannot run as a static-only website. The recommended production machine is **2 vCPU, 4 GB RAM, and 40 GB SSD** with Ubuntu/Debian. Use **4 vCPU, 8–16 GB RAM, and 80 GB SSD** if the same VPS also hosts Supabase/PostgreSQL.
+
+Supported deployment choices include a Linux VPS (recommended), Railway, Render, and Fly.io with scheduler/updater adjustments. Vercel is possible after moving the long-running Discord scan into a background worker and replacing VPS-specific systemd automation. Static-only hosts such as GitHub Pages are not compatible with the full application. See [HOSTING.md](./HOSTING.md) for exact requirements and platform notes.
+
 ## Documentation
 
 - **[User Guide](./docs/USER_GUIDE.md)** — using the website, accounts, applications, notifications, and staff features.
