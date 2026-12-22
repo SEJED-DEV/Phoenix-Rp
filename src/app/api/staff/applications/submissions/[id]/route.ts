@@ -1,0 +1,66 @@
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireApplicationManage } from "@/lib/staff/application-access";
+import { getSubmission, updateSubmissionReview } from "@/lib/applications-db";
+import { validateReviewInput, type ApplicationField, type ApplicationForm } from "@/lib/applications";
+import { logEvent } from "@/lib/audit";
+
+type Ctx = { params: Promise<{ id: string }> };
+
+type FormRow = {
+  id: string; slug: string; title: string; subtitle: string | null; intro_en: string | null; intro_ar: string | null;
+  fields: unknown; active: boolean | null; allowed_discord_role_ids: string[] | null; created_at: string; updated_at: string;
+};
+
+function mapForm(row: FormRow): ApplicationForm {
+  return {
+    id: row.id, slug: row.slug, title: row.title, subtitle: row.subtitle ?? "", introEn: row.intro_en ?? "", introAr: row.intro_ar ?? "",
+    fields: Array.isArray(row.fields) ? (row.fields as ApplicationField[]) : [],
+    active: !!row.active,
+    allowedDiscordRoleIds: Array.isArray(row.allowed_discord_role_ids) ? row.allowed_discord_role_ids.filter((v): v is string => typeof v === "string") : [],
+    createdAt: row.created_at, updatedAt: row.updated_at,
+  };
+}
+
+export async function PATCH(request: Request, context: Ctx) {
+  const gate = await requireApplicationManage(request);
+  if (!gate.ok) return gate.response;
+  const db = createAdminClient();
+  if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
+  const { id } = await context.params;
+  const submission = await getSubmission(db, id);
+  if (!submission) return NextResponse.json({ error: "not_found" }, { status: 404 });
+
+  const formRes = await db
+    .from("application_forms")
+    .select("id,slug,title,subtitle,intro_en,intro_ar,fields,active,allowed_discord_role_ids,created_at,updated_at")
+    .eq("id", submission.formId)
+    .maybeSingle();
+  if (formRes.error || !formRes.data) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  const form = mapForm(formRes.data as unknown as FormRow);
+
+  const body = (await request.json().catch(() => ({}))) as unknown;
+  const parsed = validateReviewInput(form, body);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+
+  const updated = await updateSubmissionReview(db, id, {
+    status: parsed.status,
+    scores: parsed.scores,
+    totalScore: parsed.totalScore,
+    reviewerId: gate.session.userId,
+    reviewerName: gate.session.username || gate.session.userId,
+    reviewNote: parsed.reviewNote,
+  });
+  if (!updated) return NextResponse.json({ error: "update_failed" }, { status: 400 });
+
+  await logEvent({
+    discordId: gate.session.userId,
+    username: gate.session.username,
+    action: "application.submission.review",
+    details: { submissionId: id, formId: form.id, slug: form.slug, status: parsed.status, totalScore: parsed.totalScore },
+    page: "/staff/applications",
+    userAgent: gate.userAgent,
+  });
+
+  return NextResponse.json({ submission: updated });
+}
