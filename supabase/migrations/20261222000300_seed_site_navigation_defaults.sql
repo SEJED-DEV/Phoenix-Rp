@@ -7,14 +7,12 @@ alter table public.site_settings
     {"label":"The city","href":"/#city"},
     {"label":"Join","href":"/#join"},
     {"label":"Docs","href":"/docs"},
-    {"label":"Changelog","href":"/changelog"},
-    {"label":"Join Discord","href":"https://discord.gg/rapZCCQBv","external":true}
+    {"label":"Changelog","href":"/changelog"}
   ]'::jsonb,
   alter column context_menu set default '[
     {"id":"home","label":"Home","href":"/"},
     {"id":"join","label":"Join","href":"/#join"},
     {"id":"docs","label":"Docs","href":"/docs"},
-    {"id":"discord","label":"Join Discord","href":"https://discord.gg/rapZCCQBv","external":true},
     {"id":"copy","label":"Copy connect code","action":"copy_connect"},
     {"id":"top","label":"Back to top","action":"scroll_top"}
   ]'::jsonb;
