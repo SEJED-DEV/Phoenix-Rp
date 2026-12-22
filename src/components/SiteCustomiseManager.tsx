@@ -105,6 +105,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
   const [maintenanceTitle, setMaintenanceTitle] = useState(site.maintenanceTitle);
   const [maintenanceMessage, setMaintenanceMessage] = useState(site.maintenanceMessage);
   const [maintenanceEta, setMaintenanceEta] = useState(site.maintenanceEta);
+  const [siteUrl, setSiteUrl] = useState(site.siteUrl);
   const [discordUrl, setDiscordUrl] = useState(site.discordUrl);
   const [connectUrl, setConnectUrl] = useState(site.connectUrl);
   const [loginUrl, setLoginUrl] = useState(site.loginUrl);
@@ -135,7 +136,7 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
 
   function payloadFor(key: SectionKey) {
     if (key === "maintenance") return { section: key, maintenanceTitle, maintenanceMessage, maintenanceEta };
-    if (key === "links") return { section: key, discordUrl, connectUrl, loginUrl, botInviteUrl };
+    if (key === "links") return { section: key, siteUrl, discordUrl, connectUrl, loginUrl, botInviteUrl };
     if (key === "nav") return { section: key, navLinks };
     if (key === "context") return { section: key, contextMenu };
     if (key === "landing") {
@@ -205,12 +206,14 @@ export function SiteCustomiseManager({ site }: { site: SiteConfig }) {
       </SectionBlock>
 
       <SectionBlock kicker="Destinations" title="Site links & integrations" open={isOpen("links")} onToggle={() => toggle("links")} onSave={() => void save("links")} busy={isBusy("links")} message={msgFor("links")} preview={<>
+        <PreviewRow label="Website origin" value={siteUrl} />
         <PreviewRow label="Discord" value={discordUrl} />
         <PreviewRow label="Server connect" value={connectUrl} />
         <PreviewRow label="Login" value={loginUrl} />
         <PreviewRow label="Bot invite" value={botInviteUrl || "Not configured"} />
       </>}>
-        <p className="panel-muted" style={{ marginTop: 8 }}>These destinations power the header, footer, login action, landing-page buttons and bot invite. Changes are shared across desktop and mobile.</p>
+        <p className="panel-muted" style={{ marginTop: 8 }}>These destinations power the website metadata, header, footer, login action, landing-page buttons and bot invite. Changes are shared across desktop and mobile.</p>
+        <label className="cc-field" style={{ marginTop: 12 }}><span>Canonical website URL</span><input className="cc-input" value={siteUrl} onChange={(e) => setSiteUrl(e.target.value)} maxLength={200} placeholder="https://your-domain.example" /></label>
         <label className="cc-field" style={{ marginTop: 12 }}><span>Community Discord invite</span><input className="cc-input" value={discordUrl} onChange={(e) => setDiscordUrl(e.target.value)} maxLength={200} placeholder="https://discord.gg/..." /></label>
         <label className="cc-field" style={{ marginTop: 12 }}><span>FiveM connect URL</span><input className="cc-input" value={connectUrl} onChange={(e) => setConnectUrl(e.target.value)} maxLength={200} placeholder="fivem://connect/..." /></label>
         <label className="cc-field" style={{ marginTop: 12 }}><span>Login destination</span><input className="cc-input" value={loginUrl} onChange={(e) => setLoginUrl(e.target.value)} maxLength={200} placeholder="/api/auth/login" /></label>
