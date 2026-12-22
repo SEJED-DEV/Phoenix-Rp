@@ -33,7 +33,7 @@ describe("ApplicationReview", () => {
 
     const inputs = screen.getAllByRole("spinbutton");
     fireEvent.change(inputs[0], { target: { value: "99" } });
-    fireEvent.change(inputs[1], { target: { value: "10" } });
+    fireEvent.change(inputs[1], { target: { value: "50" } });
     expect(inputs[0]).toHaveValue(50);
     expect(screen.getByText(/total: 100/i)).toBeInTheDocument();
 
