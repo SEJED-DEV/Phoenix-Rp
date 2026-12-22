@@ -17,6 +17,10 @@ The page and both staff APIs require **every permission in the current `ALL_PERM
 
 Each incident records its source, severity, message, stack when available, route, environment, timestamp, occurrence count, and signed-in actor when available. Repeated matching errors within a short interval are grouped by fingerprint.
 
+## Errors Center rendering
+
+Incident timestamps are rendered in an explicit UTC ISO-like format. Do not use environment-dependent `toLocaleString()` output during the initial render of client components: server and browser locale/time-zone differences can produce a React hydration mismatch (including minified React error #418).
+
 ## One-minute activity report
 
 Use **Copy incident + 60s activity** on an incident card. The copied JSON contains the incident and recorded audit events from the 60 seconds immediately before its latest occurrence. Activity entries include the recorded actor, action, page, timestamp, and sanitized details.
