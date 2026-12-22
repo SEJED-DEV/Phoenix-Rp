@@ -100,7 +100,7 @@ export async function PATCH(request: Request) {
   const { data: saved, error } = await db
     .from("site_settings")
     .upsert({ id: true, ...patch }, { onConflict: "id" })
-    .select("id")
+    .select("*")
     .single();
   if (error || !saved) {
     return NextResponse.json({ error: error?.message || "site_settings_write_failed" }, { status: 400 });
@@ -121,5 +121,5 @@ export async function PATCH(request: Request) {
 
   revalidatePath("/", "layout");
   revalidatePath("/staff/settings", "page");
-  return NextResponse.json({ ok: true, warnings, values });
+  return NextResponse.json({ ok: true, warnings, values, persisted: saved });
 }
