@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NotificationBell } from "@/components/NotificationBell";
+import { useSiteConfig } from "@/components/SiteConfigProvider";
 
 type Props = {
   children: React.ReactNode;
@@ -31,6 +32,7 @@ const adminLinks = [
 
 export function StaffWorkspace({ children, username, avatar, canManageApplications, canManageRoles, canManageSettings, canManageUpdates }: Props) {
   const pathname = usePathname();
+  const site = useSiteConfig();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [updateStatus, setUpdateStatus] = useState<{ available: boolean; behind: number; ahead: number; localChangesCount: number } | null>(null);
@@ -67,8 +69,8 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
       <button className={`ops-mobile-scrim ${mobileOpen ? "is-visible" : ""}`} aria-label="Close navigation" onClick={() => setMobileOpen(false)} />
       <aside className={`ops-sidebar ${mobileOpen ? "is-open" : ""}`}>
         <Link href="/staff" className="ops-brand" onClick={() => setMobileOpen(false)}>
-          <span className="ops-brand-mark"><span>✦</span></span>
-          <span className="ops-brand-copy"><strong>PHOENIX</strong><small>OPERATIONS</small></span>
+          <span className="ops-brand-mark"><Image src={site.logoUrl} alt="" width={27} height={27} unoptimized /></span>
+          <span className="ops-brand-copy"><strong>{site.siteShortName.toUpperCase()}</strong><small>OPERATIONS</small></span>
         </Link>
         <div className="ops-sidebar-scroll">
           <div className="ops-nav-group">
@@ -95,7 +97,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
           <div className="ops-topbar-start">
             <button className="ops-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation">☰</button>
             <button className="ops-collapse" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"}>☷</button>
-            <div className="ops-breadcrumb"><span>PHOENIX RP</span><i>/</i><strong>STAFF OPERATIONS</strong></div>
+            <div className="ops-breadcrumb"><span>{site.siteShortName.toUpperCase()}</span><i>/</i><strong>STAFF OPERATIONS</strong></div>
           </div>
           <div className="ops-topbar-end">
             <span className="ops-environment"><span /> LIVE ENVIRONMENT</span>
@@ -114,7 +116,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
           </section>
         ) : null}
         <div className="ops-content">{children}</div>
-        <footer className="ops-footer"><span>PHOENIX RP OPERATIONS</span><span>SECURE STAFF WORKSPACE</span></footer>
+        <footer className="ops-footer"><span>{site.siteShortName.toUpperCase()} OPERATIONS</span><span>SECURE STAFF WORKSPACE</span></footer>
       </div>
     </div>
   );
