@@ -9,7 +9,6 @@ import {
   renewGlobalDiscordRoleSync, runDiscordRoleDirectoryScan,
 } from "@/lib/discord-role-sync";
 
-export const dynamic = "force-dynamic";
 export const maxDuration = 3600;
 
 async function runSync(db: NonNullable<ReturnType<typeof createAdminClient>>, actor: string, force: boolean) {
