@@ -133,7 +133,7 @@ export async function hasPendingSubmission(db: ApplicationDb, formId: string, di
     .select("id")
     .eq("form_id", formId)
     .eq("discord_id", discordId)
-    .eq("status", "pending")
+    .in("status", ["pending", "on_hold"])
     .maybeSingle();
   return !!res.data;
 }
