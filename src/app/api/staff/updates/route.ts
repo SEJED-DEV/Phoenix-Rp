@@ -16,7 +16,8 @@ async function git(args: string[]) {
   const { stdout } = await run("git", args, { cwd: process.cwd(), timeout: 20000, maxBuffer: 2 * 1024 * 1024 });
   return stdout.trim();
 }
-async function inspect() {
+async function inspect(force = false) {
+  if (force) cache = null;
   if (cache && Date.now() - cache.at < 45000) return { ...cache.value, job: await readJob() };
   const checkedAt = new Date().toISOString();
   try {
@@ -51,10 +52,10 @@ async function auth(ownerOnly=false) {
   if(ownerOnly&&(!isOwner(session.userId)||!access.permissions.includes(PERMISSIONS.UPDATES_MANAGE)))return null;
   return session;
 }
-export async function GET() {
+export async function GET(request: Request) {
   const session=await auth();
   if(!session)return NextResponse.json({error:"not_found"},{status:404});
-  const status=await inspect();
+  const status=await inspect(new URL(request.url).searchParams.get("refresh") === "1");
   if(!isOwner(session.userId))return NextResponse.json({status:{available:status.available,behind:status.behind,ahead:status.ahead,localChangesCount:status.localChangesCount,error:status.error}},{headers:{"Cache-Control":"no-store"}});
   return NextResponse.json({status},{headers:{"Cache-Control":"no-store"}});
 }
@@ -63,7 +64,8 @@ export async function POST(request:Request) {
   if(!session)return NextResponse.json({error:"not_found"},{status:404});
   const origin=request.headers.get("origin");
   if(origin){try{if(new URL(origin).host!==new URL(request.url).host)return NextResponse.json({error:"origin_mismatch"},{status:403});}catch{return NextResponse.json({error:"invalid_origin"},{status:403});}}
-  const status=await inspect();
+  cache = null;
+  const status=await inspect(true);
   if(!status.available)return NextResponse.json({error:status.error||"updater_unavailable"},{status:503});
   if(status.branch!=="main")return NextResponse.json({error:"The production checkout must be on main."},{status:409});
   if(status.localChangesCount||status.ahead)return NextResponse.json({error:"Local server changes were detected. Push them to a feature branch and open a pull request before updating."},{status:409});
