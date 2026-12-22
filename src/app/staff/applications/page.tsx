@@ -5,8 +5,6 @@ import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listFormCounts, listForms } from "@/lib/applications-db";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { ApplicationCreateForm } from "@/components/ApplicationsManager";
 
 export const metadata = { title: "Application Center" };
@@ -21,10 +19,8 @@ export default async function StaffApplicationsPage() {
   const [forms, counts] = db ? await Promise.all([listForms(db), listFormCounts(db)]) : [[], {}];
 
   return (
-    <>
-      <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
+      <main className="staff-page">
+        <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
               <p className="eyebrow"><Link href="/staff" style={{ color: "inherit", textDecoration: "none" }}>Staff &larr;</Link> / Application Center</p>
@@ -67,7 +63,5 @@ export default async function StaffApplicationsPage() {
           </section>
         </div>
       </main>
-      <SiteFooter />
-    </>
-  );
+    );
 }
