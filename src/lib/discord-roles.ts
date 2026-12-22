@@ -118,7 +118,6 @@ export async function fetchDiscordRoles() {
   }
 }
 
-
 export type DiscordRoleMember = {
   id: string;
   username: string;
@@ -126,51 +125,94 @@ export type DiscordRoleMember = {
   avatar: string;
 };
 
-export async function fetchDiscordRoleMembers(roleId: string) {
+export type DiscordGuildMember = {
+  id: string;
+  username: string;
+  displayName: string;
+  avatar: string;
+};
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function memberAvatar(userId: string, avatarHash: string | null | undefined) {
+  return avatarHash
+    ? `https://cdn.discordapp.com/avatars/${userId}/${avatarHash}.png?size=96`
+    : "https://cdn.discordapp.com/embed/avatars/0.png";
+}
+
+/**
+ * Fetch one Discord guild-member page. The caller advances using nextAfter.
+ * Discord 429 responses are retried only after Discord's retry_after value;
+ * callers also receive the bucket reset delay when the current page exhausts it.
+ */
+export async function fetchDiscordGuildMembersPage(after?: string | null) {
   const token = process.env.DISCORD_BOT_TOKEN?.trim();
   const guildId = process.env.DISCORD_GUILD_ID?.trim();
-  if (!token || !guildId) return { ok: false as const, error: "discord_not_configured", members: [] as DiscordRoleMember[] };
+  if (!token || !guildId) {
+    return { ok: false as const, error: "discord_not_configured", members: [] as DiscordGuildMember[] };
+  }
 
-  const members: DiscordRoleMember[] = [];
-  let after = "0";
-  try {
-    for (let page = 0; page < 100; page += 1) {
-      const url = new URL(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members`);
-      url.searchParams.set("limit", "1000");
-      if (after !== "0") url.searchParams.set("after", after);
+  const url = new URL(`https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members`);
+  url.searchParams.set("limit", "1000");
+  if (after && after !== "0") url.searchParams.set("after", after);
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
       const response = await fetch(url, {
         headers: { Authorization: `Bot ${token}` },
         cache: "no-store",
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(20000),
       });
-      if (response.status === 403) {
-        return { ok: false as const, error: "members_intent_required", members: [] as DiscordRoleMember[] };
+
+      if (response.status === 429) {
+        const payload = await response.json().catch(() => ({})) as { retry_after?: unknown };
+        const bodyDelay = typeof payload.retry_after === "number" ? payload.retry_after * 1000 : 0;
+        const headerDelay = Number(response.headers.get("retry-after") || 0) * 1000;
+        const retryAfterMs = Math.max(1000, Math.ceil(bodyDelay || headerDelay || 1000));
+        if (attempt === 3) {
+          return { ok: false as const, error: "discord_rate_limited", retryAfterMs, members: [] as DiscordGuildMember[] };
+        }
+        await wait(retryAfterMs + 150);
+        continue;
       }
-      if (!response.ok) return { ok: false as const, error: "discord_request_failed", members: [] as DiscordRoleMember[] };
+
+      if (response.status === 403) {
+        return { ok: false as const, error: "members_intent_required", members: [] as DiscordGuildMember[] };
+      }
+      if (!response.ok) {
+        return { ok: false as const, error: "discord_request_failed", members: [] as DiscordGuildMember[] };
+      }
+
       const batch = await response.json() as Array<{
         user?: { id?: string; username?: string; global_name?: string | null; avatar?: string | null };
-        roles?: string[];
       }>;
-      for (const entry of batch) {
+      const members = batch.flatMap((entry): DiscordGuildMember[] => {
         const user = entry.user;
-        if (!user?.id || !Array.isArray(entry.roles) || !entry.roles.includes(roleId)) continue;
-        const avatar = user.avatar
-          ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=64`
-          : `https://cdn.discordapp.com/embed/avatars/0.png`;
-        members.push({
+        if (!user?.id) return [];
+        const username = user.username || "Unknown user";
+        return [{
           id: user.id,
-          username: user.username || "Unknown user",
-          displayName: user.global_name || user.username || "Unknown user",
-          avatar,
-        });
-      }
-      if (batch.length < 1000) break;
-      const lastId = batch[batch.length - 1]?.user?.id;
-      if (!lastId || lastId === after) break;
-      after = lastId;
+          username,
+          displayName: user.global_name || username,
+          avatar: memberAvatar(user.id, user.avatar),
+        }];
+      });
+
+      const lastId = batch.length ? batch[batch.length - 1]?.user?.id : undefined;
+      const nextAfter = batch.length === 1000 && lastId && lastId !== after ? lastId : null;
+      const remaining = Number(response.headers.get("x-ratelimit-remaining"));
+      const resetAfter = Number(response.headers.get("x-ratelimit-reset-after"));
+      const waitMs = Number.isFinite(remaining) && remaining <= 0 && Number.isFinite(resetAfter)
+        ? Math.max(0, Math.ceil(resetAfter * 1000) + 150)
+        : 0;
+
+      return { ok: true as const, error: null, members, nextAfter, waitMs };
+    } catch {
+      return { ok: false as const, error: "discord_request_failed", members: [] as DiscordGuildMember[] };
     }
-    return { ok: true as const, error: null, members };
-  } catch {
-    return { ok: false as const, error: "discord_request_failed", members: [] as DiscordRoleMember[] };
   }
+
+  return { ok: false as const, error: "discord_rate_limited", retryAfterMs: 1000, members: [] as DiscordGuildMember[] };
 }

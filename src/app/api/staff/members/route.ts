@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PERMISSIONS, LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
 import { listStaffRoles } from "@/lib/staff/roles";
 import { logEvent } from "@/lib/audit";
+import { fetchDiscordGuildMembersPage } from "@/lib/discord-roles";
 
 type MemberRow = { discord_id: string; username: string; avatar: string | null; last_login_at: string | null };
 type AssignmentRow = { discord_id: string; role_id: string };
@@ -22,7 +23,7 @@ async function authorize() {
   return { ok: true as const, session, access };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const auth = await authorize();
   if (!auth.ok) return auth.response;
   const canView = has(auth.access.permissions, PERMISSIONS.MEMBERS_VIEW)
@@ -30,18 +31,41 @@ export async function GET() {
     || has(auth.access.permissions, PERMISSIONS.MEMBERS_ROLES_REMOVE);
   if (!canView) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
+  const after = new URL(request.url).searchParams.get("after")?.trim() || null;
+  if (after && !/^\d{15,22}$/.test(after)) {
+    return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
+  }
+
+  const discordPage = await fetchDiscordGuildMembersPage(after);
+  if (!discordPage.ok) {
+    const status = discordPage.error === "members_intent_required" ? 403
+      : discordPage.error === "discord_not_configured" ? 503
+      : discordPage.error === "discord_rate_limited" ? 429
+      : 502;
+    return NextResponse.json(
+      { error: discordPage.error, retryAfterMs: "retryAfterMs" in discordPage ? discordPage.retryAfterMs : undefined },
+      { status, headers: "retryAfterMs" in discordPage ? { "Retry-After": String(Math.ceil(discordPage.retryAfterMs / 1000)) } : undefined }
+    );
+  }
+
+  const memberIds = discordPage.members.map((member) => member.id);
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
 
   const [profilesRes, assignmentsRes, allRoles] = await Promise.all([
-    db.from("profiles").select("discord_id,username,avatar,last_login_at").order("username").limit(500),
-    db.from("staff_user_roles").select("discord_id,role_id"),
+    memberIds.length
+      ? db.from("profiles").select("discord_id,username,avatar,last_login_at").in("discord_id", memberIds)
+      : Promise.resolve({ data: [], error: null }),
+    memberIds.length
+      ? db.from("staff_user_roles").select("discord_id,role_id").in("discord_id", memberIds)
+      : Promise.resolve({ data: [], error: null }),
     listStaffRoles(db),
   ]);
   if (profilesRes.error || assignmentsRes.error) {
     return NextResponse.json({ error: profilesRes.error?.message || assignmentsRes.error?.message || "member_lookup_failed" }, { status: 400 });
   }
 
+  const profiles = new Map(((profilesRes.data ?? []) as MemberRow[]).map((profile) => [profile.discord_id, profile]));
   const roles = allRoles.filter((role) => role.is_active && role.name !== "Owner" && role.name !== "User" && !role.locked);
   const roleById = new Map(allRoles.map((role) => [role.id, role]));
   const assignments = new Map<string, string[]>();
@@ -51,23 +75,29 @@ export async function GET() {
     assignments.set(row.discord_id, list);
   }
 
-  const members = ((profilesRes.data ?? []) as MemberRow[])
-    .filter((member) => member.discord_id !== LOCKED_OWNER_DISCORD_ID)
-    .map((member) => {
-      const roleIds = assignments.get(member.discord_id) ?? [];
-      const memberRoles = roleIds.flatMap((id) => { const role = roleById.get(id); return role ? [role] : []; });
-      return {
-        discordId: member.discord_id,
-        username: member.username,
-        avatar: member.avatar || "",
-        lastLoginAt: member.last_login_at,
-        roles: memberRoles.map((role) => ({ id: role.id, name: role.name, color: role.color, icon: role.icon })),
-        isStaff: memberRoles.some((role) => role.is_active && role.permissions.includes(PERMISSIONS.PANEL_ACCESS)),
-      };
+  const members = discordPage.members.map((discordMember) => {
+    const profile = profiles.get(discordMember.id);
+    const roleIds = assignments.get(discordMember.id) ?? [];
+    const memberRoles = roleIds.flatMap((id) => {
+      const role = roleById.get(id);
+      return role ? [role] : [];
     });
+    return {
+      discordId: discordMember.id,
+      username: profile?.username || discordMember.displayName || discordMember.username,
+      handle: discordMember.username,
+      avatar: profile?.avatar || discordMember.avatar,
+      lastLoginAt: profile?.last_login_at || null,
+      roles: memberRoles.map((role) => ({ id: role.id, name: role.name, color: role.color, icon: role.icon })),
+      isStaff: memberRoles.some((role) => role.is_active && role.permissions.includes(PERMISSIONS.PANEL_ACCESS)),
+      isProtected: discordMember.id === LOCKED_OWNER_DISCORD_ID,
+    };
+  });
 
   return NextResponse.json({
     members,
+    nextAfter: discordPage.nextAfter,
+    waitMs: discordPage.waitMs,
     roles: roles.map((role) => ({ id: role.id, name: role.name, color: role.color, permissions: role.permissions })),
     capabilities: {
       view: canView,
