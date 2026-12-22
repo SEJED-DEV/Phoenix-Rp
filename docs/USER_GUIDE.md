@@ -152,7 +152,7 @@ Refresh once after the page finishes loading. On mobile, tap your avatar/name in
 
 ### I cannot submit an application
 
-Check that the form is open, that you are signed in to the correct Discord account, and that you meet the displayed role requirements. If you already have a pending submission, wait for staff review.
+Check that the form is open, that you are signed in to the correct Discord account, and that you meet the displayed role requirements. If you already have a pending or on-hold submission, wait for staff review.
 
 ### Notifications do not appear
 
