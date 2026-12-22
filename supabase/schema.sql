@@ -176,6 +176,7 @@ create table if not exists public.staff_roles (
   description text not null default '',
   is_system boolean not null default false,
   locked boolean not null default false,
+  is_active boolean not null default true,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );

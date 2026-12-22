@@ -48,6 +48,19 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (typeof body.color === "string") patch.color = cleanColor(body.color);
   if (typeof body.icon === "string") patch.icon = cleanIcon(body.icon);
   if (typeof body.description === "string") patch.description = cleanDesc(body.description);
+  if (typeof body.is_active === "boolean") {
+    if (role.name === "Owner" || role.name === "User" || role.locked) {
+      return NextResponse.json({ error: "role_locked" }, { status: 403 });
+    }
+    if (!body.is_active) {
+      const permissionsByRole = await listEditableAdminPermissionsByRole(db);
+      permissionsByRole[id] = [];
+      if (!canRemoveAdminCapability(role, permissionsByRole)) {
+        return NextResponse.json({ error: "must_keep_one_admin_role" }, { status: 400 });
+      }
+    }
+    patch.is_active = body.is_active;
+  }
 
   if (Object.keys(patch).length) {
     const { error } = await db.from("staff_roles").update(patch).eq("id", id);
@@ -67,7 +80,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
     }
   }
 
-  await logEvent({ discordId: auth.session.userId, username: auth.session.username, action: "staff.role.update", details: { roleId: id, name: role.name }, page: "/staff/settings", userAgent: auth.userAgent });
+  await logEvent({ discordId: auth.session.userId, username: auth.session.username, action: "staff.role.update", details: { roleId: id, name: role.name, isActive: typeof body.is_active === "boolean" ? body.is_active : role.is_active }, page: "/staff/settings", userAgent: auth.userAgent });
   return NextResponse.json({ ok: true });
 }
 
