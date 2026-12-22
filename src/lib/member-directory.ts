@@ -87,3 +87,28 @@ export async function saveDiscordMemberSnapshots(db: Db, members: DiscordGuildMe
 export async function saveDiscordMemberSnapshot(db: Db, member: DiscordGuildMember) {
   return saveDiscordMemberSnapshots(db, [member]);
 }
+
+/**
+ * Persist one Discord API page through the atomic database procedure.
+ * Directory snapshots, role history, and Discord-sourced role assignments either
+ * commit together or roll back together.
+ */
+export async function persistDiscordMemberPage(db: Db, members: DiscordGuildMember[], scanId: string) {
+  if (!members.length) return 0;
+  const payload = members.map((member) => ({
+    id: member.id,
+    username: member.username,
+    displayName: member.displayName,
+    avatar: member.avatar,
+    roleIds: member.roleIds,
+  }));
+  const { data, error } = await db.rpc("apply_discord_member_page", {
+    p_scan_id: scanId,
+    p_members: payload,
+  });
+  if (error) throw new Error(`directory_page_transaction: ${error.message}`);
+  if (typeof data !== "number" || data !== members.length) {
+    throw new Error("directory_page_transaction: database returned an unexpected member count");
+  }
+  return data;
+}
