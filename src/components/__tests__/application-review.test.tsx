@@ -7,8 +7,8 @@ const form: ApplicationForm = {
   id: "f1", slug: "whitelist", title: "Character Application", subtitle: "", introEn: "", introAr: "",
   active: true, allowedDiscordRoleIds: [], excludedDiscordRoleIds: [], requiredDiscordRoleIds: [], createdAt: "", updatedAt: "",
   fields: [
-    { key: "fullName", labelEn: "01. Full name", labelAr: "الاسم", type: "textarea", required: true, points: 5 },
-    { key: "story", labelEn: "02. Story", labelAr: "القصة", type: "textarea", required: true, points: 10 },
+    { key: "fullName", labelEn: "01. Full name", labelAr: "الاسم", type: "textarea", required: true, points: 50 },
+    { key: "story", labelEn: "02. Story", labelAr: "القصة", type: "textarea", required: true, points: 50 },
   ],
 };
 
@@ -34,8 +34,8 @@ describe("ApplicationReview", () => {
     const inputs = screen.getAllByRole("spinbutton");
     fireEvent.change(inputs[0], { target: { value: "99" } });
     fireEvent.change(inputs[1], { target: { value: "10" } });
-    expect(inputs[0]).toHaveValue(5);
-    expect(screen.getByText(/total: 15/i)).toBeInTheDocument();
+    expect(inputs[0]).toHaveValue(50);
+    expect(screen.getByText(/total: 100/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /^approve$/i }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
@@ -43,7 +43,7 @@ describe("ApplicationReview", () => {
     expect(url).toBe("/api/staff/applications/submissions/s1");
     expect(init?.method).toBe("PATCH");
     const body = JSON.parse(String(init?.body));
-    expect(body).toMatchObject({ status: "approved", scores: { fullName: 5, story: 10 }, totalScore: 15 });
+    expect(body).toMatchObject({ status: "approved", scores: { fullName: 50, story: 50 }, totalScore: 100 });
     vi.unstubAllGlobals();
   });
 });
