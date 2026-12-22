@@ -116,7 +116,7 @@ export function LogsExplorer({ initialRows, initialActions, initialCategories, i
         <div className="logs-toolbar">
           <div>
             <p className="section-kicker">Audit</p>
-            <h2 className="card-title" style={{ marginTop: 8 }}>All activity logs</h2>
+            <h2 className="card-title" style={{ marginTop: 8 }}>Website Logs</h2>
             <p className="panel-muted">{userVisible.length} shown of {total} loaded · {Object.keys(counts.categories).length} categories · {Object.keys(counts.actions).length} log types</p>
           </div>
           <div className="logs-toolbar-actions">
