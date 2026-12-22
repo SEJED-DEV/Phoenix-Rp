@@ -5,6 +5,7 @@ import { validateApplicationAnswers } from "@/lib/applications";
 import { getFormBySlug, insertSubmission } from "@/lib/applications-db";
 import { checkApplyEligibility } from "@/lib/applications-access";
 import { logEvent } from "@/lib/audit";
+import { notifyApplicationStaff } from "@/lib/application-notifications";
 
 type Ctx = { params: Promise<{ slug: string }> };
 
@@ -84,6 +85,8 @@ export async function POST(request: Request, context: Ctx) {
     page: `/apply/${form.slug}`,
     userAgent: request.headers.get("user-agent") || "",
   });
+
+  await notifyApplicationStaff(form.title, form.slug, result.id, session!.username || session!.userId);
 
   return NextResponse.json({ ok: true, id: result.id }, { status: 201 });
 }
