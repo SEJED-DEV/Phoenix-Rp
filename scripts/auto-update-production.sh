@@ -2,7 +2,6 @@
 set -Eeuo pipefail
 
 APP_DIR="${PHOENIX_APP_DIR:-/opt/phoenix-rp}"
-STATE_FILE="/var/lib/phoenix-rp-updater/status.json"
 LOG_DIR="/var/log/phoenix-rp"
 LOG_FILE="$LOG_DIR/auto-update.log"
 ATTEMPT_FILE="/var/lib/phoenix-rp-updater/last-auto-attempt"
@@ -25,13 +24,7 @@ if [[ "$(git branch --show-current)" != "main" ]]; then
   exit 0
 fi
 
-# Do not compete with an update requested from the owner Update Center.
-if [[ -f "$STATE_FILE" ]] && grep -Eq '"state"[[:space:]]*:[[:space:]]*"(queued|running)"' "$STATE_FILE"; then
-  log "Skipped: another deployment is already queued or running."
-  exit 0
-fi
-
-log "Checking origin/main for a new Phoenix RP release."
+# The systemd service holds the shared flock for the full check and deployment.\n# The lock, not the persisted status JSON, is authoritative after crashes/reboots.\n\nlog "Checking origin/main for a new Phoenix RP release."
 git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main
 
 dirty="$(git status --porcelain=v1 --untracked-files=all)"
