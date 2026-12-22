@@ -32,7 +32,7 @@ async function captureSyncFailure(
   const scanKey = scanId.replace(/-/g, "").slice(0, 12);
   console.error("[Phoenix RP] Discord member directory sync failed", { incidentId, action, message: detail, stack });
   try {
-    await db.from("error_incidents").insert({
+    const { error: insertError } = await db.from("error_incidents").insert({
       fingerprint: `discord-member-sync:${action}:${detail.slice(0, 180)}`,
       source: "api.server",
       severity: "error",
@@ -46,6 +46,7 @@ async function captureSyncFailure(
       first_seen_at: new Date().toISOString(),
       last_seen_at: new Date().toISOString(),
     });
+    if (insertError) console.error("[Phoenix RP] Could not persist Discord sync incident", insertError);
   } catch (loggingError) {
     console.error("[Phoenix RP] Could not persist Discord sync incident", loggingError);
   }
@@ -59,12 +60,13 @@ async function resolveSyncFailures(
 ) {
   try {
     const scanKey = scanId.replace(/-/g, "").slice(0, 12);
-    await db.from("error_incidents")
+    const { error } = await db.from("error_incidents")
       .update({ resolved_at: new Date().toISOString() })
       .eq("source", "api.server")
       .eq("route", "/staff/members")
       .contains("metadata", { endpoint: "/api/staff/members", method: "POST", action, scanKey })
       .is("resolved_at", null);
+    if (error) console.error("[Phoenix RP] Could not resolve recovered Discord sync incidents", error);
   } catch (error) {
     console.error("[Phoenix RP] Could not resolve recovered Discord sync incidents", error);
   }
@@ -182,7 +184,7 @@ export async function POST(request: Request) {
       });
       if (error) throw new Error(error.message);
     } catch (error) {
-      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_start", error);
+      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_start", scanId, error);
       await releaseGlobalDiscordRoleSync(db, scanId, false, "scan_start_failed").catch((releaseError) => console.error("[Phoenix RP] Could not release failed scan lease", releaseError));
       return NextResponse.json({ error: "sync_failed", incidentId }, { status: 500 });
     }
