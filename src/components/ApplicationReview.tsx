@@ -58,6 +58,34 @@ export function ApplicationReview({ form, submissions, canReview = true, current
     setScores((current) => ({ ...current, [key]: Math.round(capped * 100) / 100 }));
   }
 
+  async function saveScores() {
+    if (!selected || !canReview || isOwnApplication || busy) return;
+    setBusy(true);
+    setMessage(null);
+    setError(false);
+    try {
+      const res = await fetch(`/api/staff/applications/submissions/${selected.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save_scores", scores: activeScores, reviewNote }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; submission?: ApplicationSubmission };
+      if (!res.ok || !data.submission) {
+        setError(true);
+        setMessage(`Could not save scores: ${data.error || "unknown_error"}`);
+        return;
+      }
+      setScores(data.submission.scores ?? {});
+      setMessage("Scores and review note saved. They will remain available when you return to this submission.");
+      router.refresh();
+    } catch {
+      setError(true);
+      setMessage("Could not save scores. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(status: "approved" | "denied" | "on_hold") {
     if (!selected || !canReview || isOwnApplication) return;
     if (status === "approved" && total < 70) { setError(true); setMessage("A minimum score of 70/100 is required before approval."); return; }
@@ -177,6 +205,7 @@ export function ApplicationReview({ form, submissions, canReview = true, current
                   </label>
                   {isOwnApplication ? <p className="cc-msg is-error">You cannot review your own application.</p> : isStaffApplication && !fullStaffPermissions ? <p className="cc-msg is-error">This application belongs to a staff member. Approval is restricted to administrators with every staff permission.</p> : total < 70 ? <p className="panel-muted">Approval unlocks at 70/{maxPoints}. Current score: {total}/{maxPoints}.</p> : null}
                   {canReview ? <div className="app-admin-actions">
+                    <button type="button" className="btn btn-secondary" onClick={() => void saveScores()} disabled={busy || isOwnApplication}>Save scores</button>
                     <button type="button" className="btn btn-primary" onClick={() => submit("approved")} disabled={busy || !canApproveSelected}>Approve</button>
                     <button type="button" className="btn btn-secondary" onClick={() => submit("denied")} disabled={busy || isOwnApplication}>Deny</button>
                     <button type="button" className="btn btn-ghost" onClick={() => submit("on_hold")} disabled={busy || isOwnApplication}>Put on hold</button>
