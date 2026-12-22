@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireApplicationPermission } from "@/lib/staff/application-access";
-import { ALL_PERMISSIONS, PERMISSIONS } from "@/lib/staff/constants";
-import { LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, LOCKED_OWNER_DISCORD_ID, PERMISSIONS } from "@/lib/staff/constants";
 import { getSubmission, updateSubmissionReview } from "@/lib/applications-db";
 import { validateReviewInput, type ApplicationField, type ApplicationForm } from "@/lib/applications";
 import { logEvent } from "@/lib/audit";
