@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { requireApplicationPermission } from "@/lib/staff/application-access";
+import { requireApplicationAnyPermission } from "@/lib/staff/application-access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { getFormBySlug, listSubmissions } from "@/lib/applications-db";
 
 type Ctx = { params: Promise<{ slug: string }> };
 
 export async function GET(request: Request, context: Ctx) {
-  const gate = await requireApplicationPermission(request, PERMISSIONS.APPLICATIONS_VIEW);
+  const gate = await requireApplicationAnyPermission(request, [PERMISSIONS.APPLICATIONS_VIEW, PERMISSIONS.APPLICATIONS_REVIEW]);
   if (!gate.ok) return gate.response;
   const db = createAdminClient();
   if (!db) return NextResponse.json({ error: "db_not_configured" }, { status: 503 });
