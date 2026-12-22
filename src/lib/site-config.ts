@@ -139,15 +139,15 @@ export type SiteConfig = {
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   siteName: "Tunisian Phoenix RP",
   siteShortName: "Phoenix RP",
-  siteUrl: "https://phoenixrp.online",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL?.trim() || "",
   tagline: "Born from fire, built by the community.",
   metadataTitleSuffix: "FiveM Roleplay Community",
   metadataDescriptionPrefix: "{site} is a FiveM roleplay community.",
   metadataKeywords: ["FiveM", "GTA RP", "Tunisia", "roleplay"],
   locale: "en_US",
   uiLabels: DEFAULT_UI_LABELS,
-  discordUrl: "https://discord.gg/rapZCCQBv",
-  connectUrl: "fivem://connect/phoenixrp.venice-hosting.com",
+  discordUrl: "",
+  connectUrl: "",
   connectCode: "phoenixrp.venice-hosting.com",
   // Real Discord OAuth/login URL should be set in site_settings.login_url.
   loginUrl: "/api/auth/login",
@@ -250,13 +250,11 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     { label: "Join", href: "/#join" },
     { label: "Docs", href: "/docs" },
     { label: "Changelog", href: "/changelog" },
-    { label: "Join Discord", href: "https://discord.gg/rapZCCQBv", external: true },
   ],
   contextMenuItems: [
     { id: "home", label: "Home", href: "/" },
     { id: "join", label: "Join", href: "/#join" },
     { id: "docs", label: "Docs", href: "/docs" },
-    { id: "discord", label: "Join Discord", href: "https://discord.gg/rapZCCQBv", external: true },
     { id: "copy", label: "Copy connect code", action: "copy_connect" },
     { id: "top", label: "Back to top", action: "scroll_top" },
   ],
@@ -276,6 +274,10 @@ export function validSiteUrl(value: string): string {
   try {
     return new URL(value).toString().replace(/\/$/, "");
   } catch {
-    return DEFAULT_SITE_CONFIG.siteUrl;
+    const fallback = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    if (fallback) {
+      try { return new URL(fallback).toString().replace(/\\/$/, ""); } catch { /* use local development origin */ }
+    }
+    return "http://localhost:3000";
   }
 }
