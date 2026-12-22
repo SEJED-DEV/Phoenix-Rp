@@ -15,13 +15,13 @@ Repository: https://github.com/SEJED-DEV/Phoenix-Rp
 - **Apply Center (`/apply`, `/apply/whitelist`)** - DB-driven application hub with the exact Season III whitelist character form (12 bilingual questions, 100-point rubric), Discord login and configurable role eligibility, one pending application per form, and a staff Application Center (`/staff/applications`) to edit forms/eligibility and score, approve, or deny submissions. Approval is final and does not automatically assign Discord roles or send DMs.
 - **Docs (`/docs`)** — in-site documentation with a **User guide** / **Developer docs** toggle, covering the DB-backed site settings, login menu, and mobile bottom bar.
 - **Changelog (`/changelog`)** — on-site summary of notable changes.
-- **404 (`not-found`)** — themed interactive desert 404 (vendored from `SShehan716/shake-404`, MIT) that follows the active site theme.
-- **Dynamic site settings** — all public site data lives in the single-row `site_settings` Supabase table: name/short name, canonical URL, tagline, Discord/connect/login URLs, logo/favicon, hero video/poster, banner, server specs, footer year, metadata title/description/keywords, shared UI labels (JSONB), every landing-page heading/caption/CTA, the four city paths, three onboarding steps and tour itinerary (JSONB), taskbar links and quick-menu items (JSONB), maintenance copy, and optional bot info. Safe fallback defaults keep the site running before Supabase is configured. The favicon is served through `/icon` so it follows the configured logo and canonical URL. Only the legal footer sentence structure is fixed; its year and community name are configurable.
+- **404 (`not-found`)** — first-party responsive Phoenix RP not-found page with community branding and clear recovery links.
+- **Dynamic site settings** — all public site data lives in the single-row `site_settings` Supabase table: name/short name, canonical URL, tagline, Discord/connect/login URLs, logo/favicon, hero video/poster, banner, server specs, footer year, metadata title/description/keywords, shared UI labels (JSONB), every landing-page heading/caption/CTA, the four city paths, three onboarding steps and tour itinerary (JSONB), taskbar links and quick-menu items (JSONB), maintenance copy, and optional bot info. Safe fallback defaults keep the site running before Supabase is configured. The dynamic `/icon` route uses the configured uploaded logo and resolves relative media against the deployed application URL. Only the legal footer sentence structure is fixed; its year and community name are configurable.
 - **Privacy (`/privacy`)** and **Terms (`/terms`)** — kept up to date with actual behavior.
 - **Theme system** — 4 themes: `phoenix` (default), `light`, `dark`, `system` (follows device). Choice is saved to Supabase so it persists across device/browser resets. The header control is a dropdown (`ThemeSwitcher`) with a check mark on the active theme.
 - **Page transitions** — App Router navigation fades and blurs between pages via a named `page-swap` React `ViewTransition` in `src/app/template.tsx` with opacity/filter-only CSS (so fixed chrome stays anchored), a `.page-transition` no-JS fallback, and a broad reduced-motion override.
 - **Interface details** — a fixed, always-visible floating translucent pill navbar (takes no layout space), a background hero video (/videos/hero-loop.mp4, 12.4s silent loop) with poster fallback and hardened autoplay retry, a blurred banner backdrop behind the about section, a themed custom scrollbar, and an owner-configured right-click quick menu on desktop. Text inputs keep the native menu, and the custom menu is disabled on touch pointers.
-- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, `/staff/applications` Application Center, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. The owner-only `/staff/updates` center compares the live VPS checkout with GitHub `main`, previews missing commits, detects unpublished server changes, and can build/restart the systemd service only when the checkout is clean. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
+- **Staff & owner settings** — Discord login, `/staff` control center, `/staff/logs` audit explorer, `/staff/applications` Application Center, and `/staff/settings` for the locked owner to edit Site Customise maintenance/landing/tour copy, taskbar links, quick-menu items, roles, and Discord role imports. The owner-only `/staff/updates` center compares the live checkout with GitHub `main`, previews missing commits, detects unpublished server changes, and can build/restart the systemd service only when the checkout is clean. `/staff/*` pages and staff APIs return `404` for unauthenticated/non-staff users.
 
 ## Tech stack
 
@@ -50,6 +50,12 @@ Repository: https://github.com/SEJED-DEV/Phoenix-Rp
    ```
    Open http://localhost:3000.
 
+## Guides
+
+- [User Guide](./docs/USER_GUIDE.md) — how players, applicants, and staff use the website and its features.
+- [Self-Hosting Guide](./HOSTING.md) — complete steps to deploy an independent copy on your own Linux server, Supabase project, and hostname. It does not depend on the Phoenix RP production domain or infrastructure.
+- [Developer Guide](./docs/DEVELOPER_GUIDE.md) — architecture, code, APIs, and development workflow.
+
 ## Project structure
 
 ```text
@@ -61,11 +67,11 @@ src/
     api/theme/route.ts       # Theme preference API (GET/POST)
     icon.tsx                 # Dynamic favicon from site settings
     apply/page.tsx           # Public Apply Center hub
-    apply/whitelist/page.tsx # Whitelist application form
+    apply/[slug]/page.tsx    # Database-driven application form route\n    apply/whitelist/page.tsx # Whitelist application form
     staff/applications/page.tsx # Staff Application Center
     docs/page.tsx            # In-site docs (user/dev toggle)
     changelog/page.tsx       # On-site changelog
-    not-found.tsx            # Themed desert 404
+    not-found.tsx            # First-party branded 404 page
     privacy/page.tsx         # Privacy policy
     terms/page.tsx           # Terms of service
   components/
@@ -78,7 +84,7 @@ src/
     Reveal.tsx               # Scroll reveal observer
     SiteFooter.tsx           # Footer
     DocsContent.tsx          # User guide + developer docs content
-    Shake404.tsx             # Themed 404 wrapper (desert scene)
+    PublicSiteFrame.tsx      # Shared header/footer for every public route
   lib/
     theme.ts                 # Theme types/constants
     site.ts                  # Server-side site settings reader
