@@ -13,11 +13,11 @@ let lastSyncAt = 0;
 let syncInFlight: Promise<void> | null = null;
 const inFlight = new Map<string, Promise<void>>();
 
-async function publish(kind: string, title: string, body: string, link: string, audience: "staff" | "everyone") {
+async function publish(kind: string, title: string, body: string, link: string, audience: "staff" | "everyone"): Promise<boolean> {
   const db = createAdminClient();
-  if (!db) return;
+  if (!db) return false;
   const { data: profiles, error } = await db.from("profiles").select("discord_id");
-  if (error || !profiles?.length) return;
+  if (error || !profiles?.length) return false;
 
   let recipients = [...new Set(profiles.map((row: { discord_id: string }) => row.discord_id).filter(Boolean))];
   if (audience === "staff") {
@@ -31,12 +31,13 @@ async function publish(kind: string, title: string, body: string, link: string, 
     }));
     recipients = accessRows.filter((id): id is string => Boolean(id));
   }
-  if (!recipients.length) return;
+  if (!recipients.length) return false;
 
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT || "mailto:admin@phoenixrp.online";
 
+  let insertedAny = false;
   for (let offset = 0; offset < recipients.length; offset += 200) {
     const batch = recipients.slice(offset, offset + 200);
     const { data: existing, error: lookupError } = await db
@@ -52,7 +53,9 @@ async function publish(kind: string, title: string, body: string, link: string, 
     if (!rows.length) continue;
 
     const { error: insertError } = await db.from("notifications").insert(rows);
-    if (insertError || !publicKey || !privateKey) continue;
+    if (insertError) continue;
+    insertedAny = true;
+    if (!publicKey || !privateKey) continue;
 
     // Browser push is best-effort; the in-app inbox remains the durable source.
     try {
@@ -87,6 +90,7 @@ async function publish(kind: string, title: string, body: string, link: string, 
       // Push delivery must never prevent the in-app notification from being stored.
     }
   }
+  return insertedAny;
 }
 
 function once(key: string, task: () => Promise<void>) {
