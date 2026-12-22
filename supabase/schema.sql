@@ -150,7 +150,7 @@ set context_menu = context_menu || jsonb_build_array(
 where id = true
   and not exists (select 1 from jsonb_array_elements(context_menu) item where item->>'id' = 'discord');
 alter table public.site_settings enable row level security;
-create policy "Anyone can read site settings" on public.site_settings for select to anon using (true);
+create policy "Anyone can read site settings" on public.site_settings for select to anon, authenticated using (true);
 
 -- Track when public settings were last changed (updated by trigger on write).
 create or replace function public.touch_site_settings_updated_at()
