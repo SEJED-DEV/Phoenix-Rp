@@ -80,6 +80,25 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
     return () => { active = false; window.clearInterval(timer); };
   }, [canManageUpdates]);
 
+  useEffect(() => {
+    let active = true;
+    const checkCounts = async () => {
+      try {
+        const response = await fetch("/api/staff/sidebar-counts", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (active) setSidebarCounts({
+          applicationsPending: Number(data.applicationsPending) || 0,
+          applicationsOnHold: Number(data.applicationsOnHold) || 0,
+          deploymentFailed: data.deploymentFailed === true,
+        });
+      } catch { /* sidebar counts are non-critical */ }
+    };
+    void checkCounts();
+    const timer = window.setInterval(() => void checkCounts(), 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+
   // Refresh the active staff route without a full browser reload. This keeps server-rendered
   // counts, submissions, member data, audit events, and settings state current.
   useEffect(() => {
