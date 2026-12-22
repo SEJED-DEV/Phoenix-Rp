@@ -8,7 +8,9 @@ STATE_DIR="/var/lib/phoenix-rp-updater"
 STATE_FILE="$STATE_DIR/status.json"
 LOG_DIR="/var/log/phoenix-rp"
 PREVIOUS_SHA=""
+# Keep updater output outside the application checkout and retain only the latest approved run.
 mkdir -p "$STATE_DIR" "$LOG_DIR"
+: > "$LOG_DIR/update.log"
 exec >>"$LOG_DIR/update.log" 2>&1
 write_state(){
   local state="$1" stage="$2" progress="$3" message="$4"
