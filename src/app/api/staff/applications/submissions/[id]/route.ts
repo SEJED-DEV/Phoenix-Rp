@@ -72,9 +72,10 @@ export async function PATCH(request: Request, context: Ctx) {
       row.staff_roles?.is_active !== false && (row.staff_roles?.staff_role_permissions ?? []).some((permission) => permission.permission_key === PERMISSIONS.PANEL_ACCESS)
     );
     if (applicantIsStaff) {
-      const reviewerHasFullPermissions = ALL_PERMISSIONS.every((permission) => gate.access.permissions.includes(permission));
+      const reviewerIsAdmin = gate.session.userId === LOCKED_OWNER_DISCORD_ID || gate.access.roles.some((role) => /admin/i.test(role.name));
+      const reviewerHasFullPermissions = reviewerIsAdmin && ALL_PERMISSIONS.every((permission) => gate.access.permissions.includes(permission));
       if (!reviewerHasFullPermissions) {
-        return NextResponse.json({ error: "full_permissions_required_for_staff_applicant", message: "Only staff administrators with every permission can approve an application submitted by a staff member." }, { status: 403 });
+        return NextResponse.json({ error: "full_permissions_required_for_staff_applicant", message: "Only an administrator with every staff permission can approve an application submitted by a staff member." }, { status: 403 });
       }
     }
   }
