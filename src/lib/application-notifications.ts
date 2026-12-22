@@ -44,5 +44,5 @@ export async function notifyApplicant(discordId: string, status: "submitted" | "
     discord_id: discordId, title: copy.title,
     body: note ? `${copy.body} Staff note: ${note.slice(0, 300)}` : copy.body,
     link: "/profile", kind,
-  }], { onConflict: "discord_id,kind", ignoreDuplicates: true });
+  }]);
 }
