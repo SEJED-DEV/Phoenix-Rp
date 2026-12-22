@@ -33,11 +33,14 @@ async function captureSyncFailure(
   const stageMatch = failure.message.match(/^(discord_fetch|directory_snapshot_save|directory_read|directory_upsert|role_events_insert|role_assignments_sync|role_mapping_read|role_assignments_read|role_assignments_delete|role_assignments_upsert):?/);
   const stage = stageMatch?.[1] ?? null;
   const network = networkCause ? {
-    name: typeof networkCause.name === "string" ? redactDiagnosticText(networkCause.name, 80) : null,
+    name: typeof cause?.name === "string" ? redactDiagnosticText(cause.name, 80) : null,
     message: typeof networkCause.message === "string" ? redactDiagnosticText(networkCause.message, 240) : null,
-    causeName: typeof cause?.name === "string" ? redactDiagnosticText(cause.name, 80) : null,
-    code: typeof networkCause.code === "string" ? redactDiagnosticText(networkCause.code, 80) : null,
-    syscall: typeof networkCause.syscall === "string" ? redactDiagnosticText(networkCause.syscall, 80) : null,
+    causeName: typeof networkCause.name === "string" ? redactDiagnosticText(networkCause.name, 80)
+      : typeof cause?.causeName === "string" ? redactDiagnosticText(cause.causeName, 80) : null,
+    code: typeof networkCause.code === "string" ? redactDiagnosticText(networkCause.code, 80)
+      : typeof cause?.code === "string" ? redactDiagnosticText(cause.code, 80) : null,
+    syscall: typeof networkCause.syscall === "string" ? redactDiagnosticText(networkCause.syscall, 80)
+      : typeof cause?.syscall === "string" ? redactDiagnosticText(cause.syscall, 80) : null,
   } : null;
   const detail = redactDiagnosticText(failure.message, 3000);
   const stack = redactDiagnosticText(failure.stack ?? "", 10000);
