@@ -105,7 +105,7 @@ export function ClientErrorMonitor() {
             try {
               const body = typeof args[1]?.body === "string" ? JSON.parse(args[1].body) as { action?: unknown; discordId?: unknown; roleId?: unknown } : null;
               if (body?.action === "assign" || body?.action === "remove") action = body.action;
-              if (typeof body?.discordId === "string" && /^\\d{15,22}$/.test(body.discordId)) targetDiscordId = body.discordId;
+              if (typeof body?.discordId === "string" && /^\d{15,22}$/.test(body.discordId)) targetDiscordId = body.discordId;
               if (typeof body?.roleId === "string" && /^[0-9a-f-]{36}$/i.test(body.roleId)) roleId = body.roleId;
             } catch { /* Request bodies are never copied into diagnostics. */ }
           }
