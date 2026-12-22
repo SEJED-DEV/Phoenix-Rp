@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { calculateTotalScore, displayFieldLabel, type ApplicationForm, type ApplicationSubmission } from "@/lib/applications";
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
 type Filter = "all" | "pending" | "on_hold" | "approved" | "denied";
 
 export function ApplicationReview({ form, submissions, canReview = true }: Props) {
+  const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(submissions.find((s) => s.status === "pending" || s.status === "on_hold")?.id ?? submissions[0]?.id ?? null);
   const [scores, setScores] = useState<Record<string, number>>({});
@@ -68,6 +70,7 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
         return;
       }
       setMessage(`Application ${status === "on_hold" ? "placed on hold" : status}.${sendDiscordDm ? data.discordDmSent ? " Discord DM sent." : " Decision saved, but the Discord DM could not be sent." : ""}`);
+      router.refresh();
     } finally {
       setBusy(false);
     }
