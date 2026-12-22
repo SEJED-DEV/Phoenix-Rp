@@ -36,10 +36,10 @@ The project is built with Next.js, React, TypeScript, and Supabase. Its site con
 - Discord OAuth sign-in and profile page.
 - Public application hub with configurable application forms and eligibility rules.
 - Whitelist application flow with staff review.
-- Application status and review tools for authorised staff.
+- Application status and review tools for authorised staff, with a 70/100 approval threshold, self-review prevention, and elevated approval requirements for staff applicants.
 
 ### Staff workspace
-- Permission-based staff control center.
+- Permission-based staff control center with automatic background refresh of server-rendered staff data.
 - Role and permission management.
 - Application review and moderation tools.
 - Audit/activity logs.
