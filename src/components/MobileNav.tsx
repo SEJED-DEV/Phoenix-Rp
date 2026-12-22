@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSiteConfig } from "./SiteConfigProvider";
 import { ThemeSwitcher } from "./ThemeSwitcher";
@@ -9,38 +10,84 @@ import { clientLog } from "@/lib/client-log";
 import { NotificationBell } from "./NotificationBell";
 
 export function MobileNav({ user }: { user: AuthUser | null }) {
-  const ref = useRef<HTMLDetailsElement>(null);
+  const pathname = usePathname();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const site = useSiteConfig();
 
-  const close = () => { if (ref.current) ref.current.open = false; };
+  const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!accountOpen) return;
-    const onDown = (e: PointerEvent) => { if (!accountRef.current?.contains(e.target as Node)) setAccountOpen(false); };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
+    const onPointerDown = (event: PointerEvent) => {
+      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAccountOpen(false);
+        accountButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [accountOpen]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setAccountOpen(false);
+  }, [pathname]);
 
   return (
     <div className="mobile-bottom-bar" aria-label={site.uiLabels.mobileNav}>
       {user ? (
         <div className="mobile-account-wrap" ref={accountRef}>
           <button
+            ref={accountButtonRef}
             type="button"
             className="mobile-bottom-login mobile-bottom-account"
             aria-label={`${user.username} account`}
-            aria-haspopup="menu"
             aria-expanded={accountOpen}
-            onClick={() => { const next = !accountOpen; void clientLog("mobile.account.toggle", { open: next }); setAccountOpen(next); }}
+            aria-controls="mobile-account-menu"
+            onClick={() => {
+              const next = !accountOpen;
+              if (next) setMenuOpen(false);
+              void clientLog("mobile.account.toggle", { open: next });
+              setAccountOpen(next);
+            }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={user.avatar} alt="" className="mobile-account-avatar" width={26} height={26} />
             <span className="mobile-account-name">{user.username}</span>
           </button>
           {accountOpen && (
-            <div className="mobile-account-menu" role="menu" aria-label="Account">
+            <div id="mobile-account-menu" className="mobile-account-menu" role="menu" aria-label="Account">
               <Link role="menuitem" className="mobile-account-menu-item" href="/profile" onClick={() => { void clientLog("nav.click", { target: "profile", area: "mobile_account" }); setAccountOpen(false); }}>Profile</Link>
               {user.isStaff ? (
                 <Link role="menuitem" className="mobile-account-menu-item" href="/staff" onClick={() => { void clientLog("nav.click", { target: "staff", area: "mobile_account" }); setAccountOpen(false); }}>Staff Panel</Link>
@@ -61,28 +108,52 @@ export function MobileNav({ user }: { user: AuthUser | null }) {
 
       {user ? <NotificationBell enabled={!!user} tone="mobile" /> : null}
 
-      <details className="nav-mobile" ref={ref}>
-        <summary aria-label={site.uiLabels.openMenu} onClick={() => void clientLog("mobile.menu.toggle", { area: "mobile_bottom" })}>
+      <div className={`nav-mobile${menuOpen ? " is-open" : ""}`} ref={rootRef}>
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className="nav-mobile-toggle"
+          aria-label={menuOpen ? "Close navigation" : site.uiLabels.openMenu}
+          aria-expanded={menuOpen}
+          aria-controls="public-mobile-navigation"
+          onClick={() => {
+            const next = !menuOpen;
+            if (next) setAccountOpen(false);
+            void clientLog("mobile.menu.toggle", { area: "mobile_bottom", open: next });
+            setMenuOpen(next);
+          }}
+        >
           <span aria-hidden="true" />
           <span aria-hidden="true" />
           <span aria-hidden="true" />
-        </summary>
-        <div className="nav-mobile-panel" onClick={(e) => {
-          const target = e.target as HTMLElement;
-          if (target.closest(".theme-menu")) return;
-          close();
-        }}>
-          {site.navLinks.map((item) => item.external ? (
-            <a key={`${item.label}-${item.href}`} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => { void clientLog("nav.click", { target: item.href, area: "mobile_menu" }); close(); }}>{item.label}</a>
-          ) : (
-            <Link key={`${item.label}-${item.href}`} href={item.href} onClick={() => { void clientLog("nav.click", { target: item.href, area: "mobile_menu" }); close(); }}>{item.label}</Link>
-          ))}
-          <div className="mobile-menu-theme">
-            <span className="mobile-menu-theme-label">{site.uiLabels.theme}</span>
-            <ThemeSwitcher />
-          </div>
-        </div>
-      </details>
+        </button>
+        {menuOpen ? (
+          <nav id="public-mobile-navigation" className="nav-mobile-panel" aria-label={site.uiLabels.mobileNav}>
+            <div className="nav-mobile-panel-head">
+              <span>EXPLORE PHOENIX</span>
+              <span className="nav-mobile-panel-status"><i /> LIVE</span>
+            </div>
+            <div className="nav-mobile-links">
+              {site.navLinks.map((item) => {
+                const active = !item.external && (pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")));
+                return item.external ? (
+                  <a key={`${item.label}-${item.href}`} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => { void clientLog("nav.click", { target: item.href, area: "mobile_menu" }); closeMenu(); }}>
+                    <span>{item.label}</span><span className="nav-mobile-link-arrow" aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <Link key={`${item.label}-${item.href}`} href={item.href} aria-current={active ? "page" : undefined} className={active ? "is-active" : ""} onClick={() => { void clientLog("nav.click", { target: item.href, area: "mobile_menu" }); closeMenu(); }}>
+                    <span>{item.label}</span><span className="nav-mobile-link-arrow" aria-hidden="true">→</span>
+                  </Link>
+                );
+              })}
+            </div>
+            <div className="mobile-menu-theme">
+              <span className="mobile-menu-theme-label">{site.uiLabels.theme}</span>
+              <ThemeSwitcher />
+            </div>
+          </nav>
+        ) : null}
+      </div>
     </div>
   );
 }
