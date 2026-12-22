@@ -26,8 +26,17 @@ async function captureSyncFailure(
   scanId: string,
   error: unknown,
 ) {
-  const detail = redactDiagnosticText(error instanceof Error ? error.message : String(error ?? "Unknown sync failure"), 3000);
-  const stack = redactDiagnosticText(error instanceof Error ? error.stack ?? "" : "", 10000);
+  const failure = error instanceof Error ? error : new Error(String(error ?? "Unknown sync failure"));
+  const cause = failure.cause && typeof failure.cause === "object" ? failure.cause as Record<string, unknown> : null;
+  const network = cause ? {
+    name: typeof cause.name === "string" ? redactDiagnosticText(cause.name, 80) : null,
+    message: typeof cause.message === "string" ? redactDiagnosticText(cause.message, 240) : null,
+    causeName: typeof cause.causeName === "string" ? redactDiagnosticText(cause.causeName, 80) : null,
+    code: typeof cause.code === "string" ? redactDiagnosticText(cause.code, 80) : null,
+    syscall: typeof cause.syscall === "string" ? redactDiagnosticText(cause.syscall, 80) : null,
+  } : null;
+  const detail = redactDiagnosticText(failure.message, 3000);
+  const stack = redactDiagnosticText(failure.stack ?? "", 10000);
   const incidentId = crypto.randomUUID();
   const scanKey = scanId.replace(/-/g, "").slice(0, 12);
   console.error("[Phoenix RP] Discord member directory sync failed", { incidentId, action, message: detail, stack });
@@ -42,7 +51,7 @@ async function captureSyncFailure(
       actor_discord_id: actor.userId,
       actor_username: actor.username,
       environment: process.env.NODE_ENV || "unknown",
-      metadata: { endpoint: "/api/staff/members", method: "POST", action, scanKey, incidentId },
+      metadata: { endpoint: "/api/staff/members", method: "POST", action, scanKey, incidentId, ...(network ? { network } : {}) },
       first_seen_at: new Date().toISOString(),
       last_seen_at: new Date().toISOString(),
     });
@@ -213,7 +222,8 @@ export async function POST(request: Request) {
     if (after && !/^\d{15,22}$/.test(after)) return NextResponse.json({ error: "invalid_cursor" }, { status: 400 });
     const page = await fetchDiscordGuildMembersPage(after);
     if (!page.ok) {
-      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_page", scanId, new Error(page.error));
+      const incidentError = new Error(page.error, "diagnostic" in page ? { cause: page.diagnostic } : undefined);
+      const incidentId = await captureSyncFailure(db, { userId: auth.session.userId, username: auth.session.username }, "scan_page", scanId, incidentError);
       const status = page.error === "members_intent_required" ? 403 : page.error === "discord_not_configured" ? 503
         : page.error === "discord_rate_limited" ? 429 : 502;
       const retryAfterMs = "retryAfterMs" in page && typeof page.retryAfterMs === "number" ? page.retryAfterMs : undefined;
