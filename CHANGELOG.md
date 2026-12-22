@@ -2,6 +2,13 @@
 
 ## 2026-12-22
 
+- Added automatic production deployments: a persistent systemd timer checks GitHub `main` approximately every two minutes and runs the guarded update pipeline when new commits are published.
+- Added a shared non-blocking deployment lock so scheduled and owner-triggered updates cannot run concurrently.
+- Automatic releases preserve approved server-only media/binaries, refuse to overwrite unpublished application changes or local-only commits, apply pending migrations, build, restart the Phoenix RP app service, verify local health, and attempt rollback on failure.
+- Reworked the owner Update Center to report automatic updater status and live deployment progress instead of requiring a manual deployment confirmation.
+- Fresh self-hosted installations now enable the automatic update timer as part of setup; the hosting guide documents the service, logs, monitoring, and one-time installation procedure.
+
+
 - Centralized the public header, mobile bottom bar, account dropdown, and footer in a shared root frame so application pages, dynamic application forms, documentation, profile, legal pages, and the custom 404 receive consistent public navigation. Staff routes keep their dedicated workspace navigation.
 - Added database-driven `/apply/[slug]` routing so every active form listed by the Apply Center can open its own application page, not only the legacy whitelist form.
 - Replaced the old 404 scene with a first-party responsive Phoenix RP not-found page, using the configured community logo and direct links back to the homepage and documentation.
