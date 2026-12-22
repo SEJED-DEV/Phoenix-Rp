@@ -3,6 +3,7 @@ set -Eeuo pipefail
 APP_DIR="${PHOENIX_APP_DIR:-/opt/phoenix-rp}"
 SERVICE="${PHOENIX_SYSTEMD_SERVICE:-phoenix-rp.service}"
 PORT="${PHOENIX_APP_PORT:-3010}"
+APPROVED_SHA="${PHOENIX_APPROVED_SHA:-}"
 STATE_DIR="/var/lib/phoenix-rp-updater"
 STATE_FILE="$STATE_DIR/status.json"
 LOG_DIR="/var/log/phoenix-rp"
@@ -33,6 +34,9 @@ cd "$APP_DIR"
 [[ -d .git ]] || { write_state "blocked" "checking" 100 "Production folder is not a Git checkout."; exit 2; }
 git fetch origin +refs/heads/main:refs/remotes/origin/main
 [[ "$(git branch --show-current)" == "main" ]] || { write_state "blocked" "checking" 100 "Production checkout is not on main. No files changed."; exit 3; }
+[[ "$APPROVED_SHA" =~ ^[a-f0-9]{40}$ ]] || { write_state "blocked" "checking" 100 "A valid owner-approved release SHA was not supplied. No deployment was performed."; exit 6; }
+git cat-file -e "$APPROVED_SHA^{commit}" || { write_state "blocked" "checking" 100 "The owner-approved release commit is unavailable locally. Refresh the Update Center and approve again."; exit 7; }
+git merge-base --is-ancestor "$APPROVED_SHA" origin/main || { write_state "blocked" "checking" 100 "The owner-approved commit is no longer part of GitHub main. Review the current release and approve again."; exit 8; }
 
 # A legacy untracked favicon.ico overrides Next.js' dynamic /icon route.
 # Preserve it outside the checkout, then remove it so the uploaded site logo is used.
@@ -58,9 +62,9 @@ while IFS= read -r entry; do
   exit 4
 done <<< "$unpublished"
 PREVIOUS_SHA="$(git rev-parse HEAD)"
-git merge-base --is-ancestor "$PREVIOUS_SHA" origin/main || { write_state "blocked" "checking" 100 "Checkout cannot fast-forward to main."; exit 5; }
-write_state "running" "pulling" 22 "Pulling the latest approved release from GitHub."
-git merge --ff-only origin/main
+git merge-base --is-ancestor "$PREVIOUS_SHA" "$APPROVED_SHA" || { write_state "blocked" "checking" 100 "The approved release cannot fast-forward the production checkout."; exit 5; }
+write_state "running" "pulling" 22 "Installing the exact release commit reviewed and approved by the owner."
+git merge --ff-only "$APPROVED_SHA"
 write_state "running" "installing" 38 "Installing production dependencies."
 npm install --legacy-peer-deps
 write_state "running" "migrating" 53 "Checking and applying any pending database migrations before building Phoenix RP."
