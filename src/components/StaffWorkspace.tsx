@@ -65,7 +65,10 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
   const [sidebarCounts, setSidebarCounts] = useState<{ applicationsPending: number; applicationsOnHold: number; deploymentFailed: boolean; openErrors: number }>({ applicationsPending: 0, applicationsOnHold: 0, deploymentFailed: false, openErrors: 0 });
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const profileMenuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileProfileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileProfileButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!canManageUpdates) return;
@@ -124,12 +127,30 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
   useEffect(() => { setMobileOpen(false); setProfileMenuOpen(false); }, [pathname]);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        mobileMenuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  useEffect(() => {
     if (!profileMenuOpen) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!profileMenuRef.current?.contains(target) && !mobileProfileMenuRef.current?.contains(target)) setProfileMenuOpen(false);
     };
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setProfileMenuOpen(false); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const mobileHasFocus = !!mobileProfileMenuRef.current?.contains(document.activeElement);
+      setProfileMenuOpen(false);
+      if (mobileHasFocus) mobileProfileButtonRef.current?.focus();
+      else profileMenuButtonRef.current?.focus();
+    };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => { document.removeEventListener("pointerdown", onPointerDown); document.removeEventListener("keydown", onKeyDown); };
@@ -148,8 +169,8 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
 
   return (
     <div className={`phoenix-ops phoenix-command ${collapsed ? "is-collapsed" : ""}`}>
-      <button className={`ops-mobile-scrim pc-scrim ${mobileOpen ? "is-visible" : ""}`} aria-label="Close navigation" onClick={() => setMobileOpen(false)} />
-      <aside className={`ops-sidebar pc-sidebar ${mobileOpen ? "is-open" : ""}`}>
+      <button className={`ops-mobile-scrim pc-scrim ${mobileOpen ? "is-visible" : ""}`} aria-label="Close navigation" aria-hidden={!mobileOpen} tabIndex={mobileOpen ? 0 : -1} onClick={() => setMobileOpen(false)} />
+      <aside id="staff-workspace-navigation" className={`ops-sidebar pc-sidebar ${mobileOpen ? "is-open" : ""}`} aria-label="Staff workspace navigation">
         <Link href="/staff" className="ops-brand pc-brand">
           <span className="ops-brand-mark pc-brand-mark"><Image src={site.logoUrl} alt="" width={34} height={34} unoptimized /></span>
           <span className="ops-brand-copy pc-brand-copy"><strong>{site.siteShortName}</strong><small>OPERATIONS SUITE</small></span>
@@ -166,7 +187,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
                 <span className="ops-group-label pc-group-label"><span>{group.hint}</span><b>0{index + 1}</b></span>
                 <nav aria-label={group.label}>
                   {items.map((item) => (
-                    <Link key={item.href} href={item.href} title={collapsed ? item.label : undefined} className={`ops-nav-link pc-nav-link ${isActive(item.href, item.exact) ? "is-active" : ""}`}>
+                    <Link key={item.href} href={item.href} title={collapsed ? item.label : undefined} aria-current={isActive(item.href, item.exact) ? "page" : undefined} className={`ops-nav-link pc-nav-link ${isActive(item.href, item.exact) ? "is-active" : ""}`}>
                       <span className="ops-nav-icon pc-nav-icon"><WorkspaceIcon name={item.icon} /></span>
                       <span className="ops-nav-label">{item.label}</span>
                       {item.href === "/staff/applications" && sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold > 0 ? <span className="pc-nav-count" aria-label={`${sidebarCounts.applicationsPending} pending, ${sidebarCounts.applicationsOnHold} on hold`}>{sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold > 99 ? "99+" : sidebarCounts.applicationsPending + sidebarCounts.applicationsOnHold}</span> : null}
@@ -191,7 +212,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
       <div className="ops-main pc-main">
         <header className="ops-topbar pc-topbar">
           <div className="ops-topbar-start pc-topbar-start">
-            <button className="ops-mobile-menu pc-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><WorkspaceIcon name="menu" /></button>
+            <button ref={mobileMenuButtonRef} className="ops-mobile-menu pc-mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="staff-workspace-navigation"><WorkspaceIcon name="menu" /></button>
             <button className="ops-collapse pc-collapse" onClick={() => setCollapsed((value) => !value)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}><WorkspaceIcon name="panel" /></button>
             <div className="pc-crumb"><span>PHOENIX</span><i>/</i><strong>{title}</strong></div>
           </div>
@@ -199,9 +220,28 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
             <span className="pc-secure-label"><i /> SECURE SESSION</span>
             {canManageUpdates ? <Link href="/staff/updates" className="pc-release-link"><span>↻</span> Update center</Link> : null}
             <NotificationBell enabled />
-            <div className="ops-profile pc-user">
-              {avatar ? <Image src={avatar} alt="" width={38} height={38} unoptimized /> : <span className="ops-avatar-fallback">{username.slice(0, 1).toUpperCase()}</span>}
-              <span className="ops-profile-copy pc-user-copy"><strong>{username}</strong><small>{canManageUpdates ? "Owner account" : "Staff account"}</small></span>
+            <div className="pc-user-menu" ref={profileMenuRef}>
+              <button
+                ref={profileMenuButtonRef}
+                type="button"
+                className={"ops-profile pc-user pc-user-trigger " + (profileMenuOpen ? "is-open" : "")}
+                aria-label={"Account options for " + username}
+                aria-haspopup="menu"
+                aria-expanded={profileMenuOpen}
+                aria-controls="staff-account-menu-desktop"
+                onClick={() => setProfileMenuOpen((open) => !open)}
+              >
+                {avatar ? <Image src={avatar} alt="" width={38} height={38} unoptimized /> : <span className="ops-avatar-fallback">{username.slice(0, 1).toUpperCase()}</span>}
+                <span className="ops-profile-copy pc-user-copy"><strong>{username}</strong><small>{canManageUpdates ? "Owner account" : "Staff account"}</small></span>
+                <span className="pc-user-caret" aria-hidden="true">⌄</span>
+              </button>
+              {profileMenuOpen ? (
+                <div id="staff-account-menu-desktop" className="pc-profile-dropdown pc-profile-dropdown-desktop" role="menu" aria-label="Staff account menu">
+                  <Link href="/profile" role="menuitem" onClick={() => setProfileMenuOpen(false)}>My profile <span>↗</span></Link>
+                  <Link href="/staff" role="menuitem" onClick={() => setProfileMenuOpen(false)}>Staff console <span>↗</span></Link>
+                  <form action="/api/auth/logout" method="post"><button type="submit" role="menuitem" onClick={() => setProfileMenuOpen(false)}>Log out <span>↗</span></button></form>
+                </div>
+              ) : null}
             </div>
           </div>
         </header>
@@ -218,17 +258,17 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
         <footer className="ops-footer pc-footer"><span>{site.siteShortName.toUpperCase()} / OPERATIONS</span><span>SECURE STAFF ENVIRONMENT · ACTIVITY IS LOGGED</span></footer>
 
         <nav className="pc-mobile-bottom" aria-label="Staff quick navigation">
-          <Link href="/staff" className={isActive("/staff", true) ? "is-active" : ""}><WorkspaceIcon name="grid" /><span>Home</span></Link>
-          {canManageApplications ? <Link href="/staff/applications" className={isActive("/staff/applications") ? "is-active" : ""}><WorkspaceIcon name="inbox" /><span>Applications</span></Link> : null}
-          {canManageMembers ? <Link href="/staff/members" className={isActive("/staff/members") ? "is-active" : ""}><WorkspaceIcon name="users" /><span>Members</span></Link> : null}
-          {canManageUpdates ? <Link href="/staff/updates" className={isActive("/staff/updates") ? "is-active" : ""}><WorkspaceIcon name="rocket" /><span>Updates</span></Link> : null}
-          {canViewErrors ? <Link href="/staff/errors" className={isActive("/staff/errors") ? "is-active" : ""}><WorkspaceIcon name="bug" /><span>Errors</span></Link> : null}
+          <Link href="/staff" aria-current={isActive("/staff", true) ? "page" : undefined} className={isActive("/staff", true) ? "is-active" : ""}><WorkspaceIcon name="grid" /><span>Home</span></Link>
+          {canManageApplications ? <Link href="/staff/applications" aria-current={isActive("/staff/applications") ? "page" : undefined} className={isActive("/staff/applications") ? "is-active" : ""}><WorkspaceIcon name="inbox" /><span>Applications</span></Link> : null}
+          {canManageMembers ? <Link href="/staff/members" aria-current={isActive("/staff/members") ? "page" : undefined} className={isActive("/staff/members") ? "is-active" : ""}><WorkspaceIcon name="users" /><span>Members</span></Link> : null}
+          {canManageUpdates ? <Link href="/staff/updates" aria-current={isActive("/staff/updates") ? "page" : undefined} className={isActive("/staff/updates") ? "is-active" : ""}><WorkspaceIcon name="rocket" /><span>Updates</span></Link> : null}
+          {canViewErrors ? <Link href="/staff/errors" aria-current={isActive("/staff/errors") ? "page" : undefined} className={isActive("/staff/errors") ? "is-active" : ""}><WorkspaceIcon name="bug" /><span>Errors</span></Link> : null}
           <div className="pc-mobile-profile" ref={mobileProfileMenuRef}>
-            <button type="button" aria-haspopup="menu" aria-expanded={profileMenuOpen} className={profileMenuOpen ? "is-active" : ""} onClick={() => setProfileMenuOpen((open) => !open)}>
+            <button ref={mobileProfileButtonRef} type="button" aria-haspopup="menu" aria-expanded={profileMenuOpen} aria-controls="staff-account-menu-mobile" className={profileMenuOpen ? "is-active" : ""} onClick={() => setProfileMenuOpen((open) => !open)}>
               {avatar ? <Image src={avatar} alt="" width={24} height={24} unoptimized /> : <span className="ops-avatar-fallback">{username.slice(0, 1).toUpperCase()}</span>}
               <span>Account</span>
             </button>
-            {profileMenuOpen ? <div className="pc-profile-dropdown pc-profile-dropdown-mobile" role="menu" aria-label="Account menu">
+            {profileMenuOpen ? <div id="staff-account-menu-mobile" className="pc-profile-dropdown pc-profile-dropdown-mobile" role="menu" aria-label="Account menu">
               <Link href="/profile" role="menuitem" onClick={() => setProfileMenuOpen(false)}>My profile</Link>
               <Link href="/staff" role="menuitem" onClick={() => setProfileMenuOpen(false)}>Staff console</Link>
               <form action="/api/auth/logout" method="post"><button type="submit" role="menuitem">Log out <span>↗</span></button></form>
