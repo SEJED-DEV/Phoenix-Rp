@@ -126,18 +126,17 @@ supabase/
 
 ## Production deployment
 
-Routine releases are deployed automatically after a commit is pushed to GitHub `main`. The host setup enables `phoenix-rp-auto-update.timer`, which checks for updates approximately every two minutes. See [HOSTING.md](./HOSTING.md#automatic-deployments-from-github-main) for the update lifecycle and monitoring commands.
+Releases are never deployed automatically. The owner reviews incoming commits in `/staff/updates` and explicitly approves each production deployment. See [HOSTING.md](./HOSTING.md#owner-approved-production-deployments) for the approval and deployment lifecycle.
 
 The reference host runs this app as a **systemd** service and exposes it through its own reverse proxy/tunnel. A persistent systemd timer polls GitHub `main` and deploys new releases automatically. Each installation must configure its own domain, tunnel, database, and credentials; the self-hosting guide does not depend on the reference host.
 
 ```bash
-# one command on a fresh Linux host (installs Node if missing, builds, starts systemd, enables automatic updates)
+# one command on a fresh Linux host (installs Node if missing, builds, and starts systemd)
 APP_PORT=3010 bash scripts/setup-host.sh
 
-# monitor the app and automatic release timer
+# monitor the app
 curl -sI http://127.0.0.1:3010 | head -1
-systemctl list-timers phoenix-rp-auto-update.timer --no-pager
-journalctl -u phoenix-rp-auto-update.service -n 50 --no-pager
+journalctl -u phoenix-rp.service -n 50 --no-pager
 ```
 
 Routing a hostname to the app:
