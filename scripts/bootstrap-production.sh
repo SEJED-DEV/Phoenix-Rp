@@ -63,9 +63,6 @@ done
 if curl -fsS --max-time 5 "http://127.0.0.1:$PORT/icon" -o "$STATE_DIR/site-logo"; then
   curl -fsSI --max-time 5 "http://127.0.0.1:$PORT/icon" | grep -i '^content-type:' | tail -n 1 | sed -E 's/^[^:]+:[[:space:]]*//; s/\r$//' > "$STATE_DIR/site-logo.type"
 fi
-if [[ -f "$APP_DIR/scripts/install-auto-update.sh" ]]; then
-  PHOENIX_APP_DIR="$APP_DIR" PHOENIX_APP_PORT="$PORT" bash "$APP_DIR/scripts/install-auto-update.sh"
-fi
 trap - ERR
-write_state "success" "complete" 100 "Phoenix RP is updated, the database is migrated, the application passed its local health check, and automatic GitHub deployments are enabled."
+write_state "success" "complete" 100 "Phoenix RP production bootstrap completed, database migrations were checked, and the application passed its local health check."
 echo "Phoenix RP production bootstrap completed successfully."
