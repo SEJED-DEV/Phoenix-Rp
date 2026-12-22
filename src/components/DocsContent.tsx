@@ -134,6 +134,7 @@ function UserDocs({ site }: { site: SiteConfig }) {
           <div className="docs-card"><h3 className="docs-card-title">Application Center</h3><p className="docs-card-text">Authorized reviewers can open submissions, read answers, apply review scores, and record a decision. Approval requires 70/100 or higher; self-review is blocked, and staff applicants can only be approved by the locked Owner or an Admin with every staff permission. Reviewers can place applications on hold while arranging a conversation. Applicants receive in-site status notifications, and reviewers can optionally send a Discord DM. Form managers can edit questions and eligibility rules when those permissions are assigned.</p></div>
           <div className="docs-card"><h3 className="docs-card-title">Roles &amp; access</h3><p className="docs-card-text">Authorized managers can assign website permissions to staff roles, choose from an expanded icon library, and enable, disable, or delete eligible roles. Disabled roles remain assigned for record keeping but no longer grant permissions. Protected Owner/User roles and the last active admin-capable role cannot be disabled. Application permissions remain separate capabilities.</p></div>
           <div className="docs-card"><h3 className="docs-card-title">Site configuration</h3><p className="docs-card-text">The owner and authorized settings managers can update supported public-site content and navigation. Each settings section has its own save action; check the confirmation message after saving.</p></div>
+          <div className="docs-card"><h3 className="docs-card-title">Manage Site Roles &amp; Discord sync</h3><p className="docs-card-text">The owner can import supported Discord roles from Staff → Settings → Manage Site Roles, configure their Phoenix permissions, and start a full member directory scan. The system also performs a scheduled scan about every 24 hours. Scans share one global lock and respect Discord rate limits. When a member leaves Discord, automatically imported Phoenix roles are removed while manually assigned site roles remain. Role changes are kept in history, and restoration is an explicit action.</p></div>
           <div className="docs-card"><h3 className="docs-card-title">Deployment Center</h3><p className="docs-card-text">Owner-only tool for reviewing the latest GitHub release and deploying it to the production server. A deployment may briefly interrupt the website. Follow the live deployment status page after confirming an update.</p></div>
         </div>
         <p className="docs-text">You may not see every section listed above. Navigation items and API actions are restricted by your assigned permissions. If a tool is missing, ask the owner to review your role rather than attempting to access another staff member's account.</p>
@@ -358,6 +359,14 @@ SITE_MAINTENANCE=1   # optional: 1 forces maintenance, 0 forces it off`}</code><
       </section>
 
       <section className="docs-section">
+        <p className="docs-section-kicker">Staff operations</p>
+        <h2 className="docs-heading">Discord role and member directory sync</h2>
+        <p className="docs-text">The owner-only <code className="docs-code">Staff → Settings → Manage Site Roles</code> page imports supported Discord roles and maps them to Phoenix site roles. Login-time synchronization assigns matching imported roles while preserving manual assignments. Managed/integration roles and <code className="docs-code">@everyone</code> are not imported as ordinary assignable site roles.</p>
+        <p className="docs-text">A full scan is available on demand and runs automatically about every 24 hours. All full scans share a database-backed global lease, including scans started from the member directory, so only one scan runs at a time. Discord pagination is sequential and rate-limit retries are respected. The member directory stores role snapshots and append-only role events. When a member leaves the guild, automatic Discord-derived Phoenix roles are removed, but manual assignments remain. Restoring a Discord role creates a new history event and remains subject to the bot's permissions and role hierarchy.</p>
+        <p className="docs-text">The internal <code className="docs-code">PUT /api/internal/discord-role-sync</code> endpoint requires the server-only <code className="docs-code">PHOENIX_DISCORD_SYNC_SECRET</code>. The systemd timer installed by <code className="docs-code">scripts/install-discord-role-sync-timer.sh</code> triggers data synchronization only; it does not deploy application releases. Database migrations <code className="docs-code">20261222000600</code> and <code className="docs-code">20261222000700</code> create the member history, scheduler lock, and deliberate-import exclusions.</p>
+      </section>
+
+      <section className="docs-section">
         <p className="docs-section-kicker">API</p>
         <h2 className="docs-heading">Theme API</h2>
         <div className="docs-api">
@@ -441,7 +450,9 @@ supabase/schema.sql              # DB schema (theme_preferences + site_settings)
 
       <section className="docs-section">
         <p className="docs-section-kicker">Hosting</p>
-        <h2 className="docs-heading">Production deployment (Linux VPS)</h2>
+        <h2 className="docs-heading">Production deployment and machine requirements</h2>
+        <p className="docs-text">Recommended production machine: <strong>2 vCPU, 4 GB RAM, and 40 GB SSD</strong> on Ubuntu 22.04/24.04 or Debian 12/13. The minimum evaluation size is 1 vCPU, 2 GB RAM, and 20 GB SSD, but production builds may need more memory. If the same VPS also hosts Supabase/PostgreSQL, use at least 4 vCPU, 8–16 GB RAM, and 80 GB SSD with off-machine backups.</p>
+        <p className="docs-text">The full application needs a Node.js server or container. A Linux VPS is the best fit for the included systemd updater and daily role-sync timer. Railway, Render, and Fly.io can run the app with changes to scheduling and deployment automation. Vercel is possible only after moving long-running Discord scans to a background worker and replacing VPS-specific systemd tasks. Static-only hosting (for example GitHub Pages) cannot run the server APIs, OAuth callback, staff tools, or scheduled synchronization. See <code className="docs-code">HOSTING.md</code> for the detailed compatibility table and current provider references.</p>
         <p className="docs-text">
           The reference server runs the app as a systemd service on <code className="docs-code">127.0.0.1:3010</code> and
           publishes it through a Cloudflare Tunnel. The existing site stack on port <code className="docs-code">3000</code> is left
