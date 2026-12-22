@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 APP_DIR="${PHOENIX_APP_DIR:-/opt/phoenix-rp}"
+STATE_DIR="/var/lib/phoenix-rp-updater"
 LOG_DIR="/var/log/phoenix-rp"
 LOG_FILE="$LOG_DIR/auto-update.log"
 ATTEMPT_FILE="/var/lib/phoenix-rp-updater/last-auto-attempt"
@@ -71,6 +72,20 @@ fi
 
 printf '%s %s\n' "$target_sha" "$now" > "$ATTEMPT_FILE.tmp"
 mv "$ATTEMPT_FILE.tmp" "$ATTEMPT_FILE"
-log "Found $behind new commit(s) at $target_sha. Starting the guarded production updater."
-bash "$APP_DIR/scripts/update-production.sh"
-log "Automatic deployment completed."
+log "Found $behind new commit(s) at $target_sha. Preparing the matching production updater from that exact main revision."
+UPDATER_SCRIPT="$(mktemp "$STATE_DIR/update-production.XXXXXX.sh")"
+if ! git show "$target_sha:scripts/update-production.sh" > "$UPDATER_SCRIPT"; then
+  rm -f "$UPDATER_SCRIPT"
+  log "Failed: the target release does not contain scripts/update-production.sh."
+  exit 1
+fi
+chmod 700 "$UPDATER_SCRIPT"
+if bash "$UPDATER_SCRIPT"; then
+  rm -f "$UPDATER_SCRIPT"
+  log "Automatic deployment completed."
+else
+  result="$?"
+  rm -f "$UPDATER_SCRIPT"
+  log "Automatic deployment failed with exit code $result."
+  exit "$result"
+fi
