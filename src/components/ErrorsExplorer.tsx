@@ -19,6 +19,11 @@ type Incident = {
   resolved_at: string | null;
 };
 
+function formatTimestamp(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Unknown time" : `${date.toISOString().replace("T", " ").slice(0, 19)} UTC`;
+}
+
 export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Incident[] }) {
   const [incidents, setIncidents] = useState(initialIncidents);
   const [filter, setFilter] = useState<"all" | "open" | "fatal">("all");
@@ -90,7 +95,7 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
           <article className="error-incident-card" key={incident.id}>
             <div className="error-incident-top">
               <span className={`error-severity severity-${incident.severity}`}>{incident.severity}</span>
-              <span className="error-incident-time">{new Date(incident.last_seen_at).toLocaleString()}</span>
+              <span className="error-incident-time">{formatTimestamp(incident.last_seen_at)}</span>
               <span className={`error-state ${incident.resolved_at ? "is-resolved" : "is-open"}`}>{incident.resolved_at ? "Resolved" : "Unresolved"}</span>
             </div>
             <h2>{incident.message}</h2>
@@ -98,7 +103,7 @@ export function ErrorsExplorer({ initialIncidents }: { initialIncidents: Inciden
             <div className="error-incident-meta">
               <span>{incident.actor_username || (incident.actor_discord_id ? `Discord ${incident.actor_discord_id}` : "Anonymous visitor")}</span>
               <span>{incident.occurrences} occurrence{incident.occurrences === 1 ? "" : "s"}</span>
-              <span>First seen {new Date(incident.first_seen_at).toLocaleString()}</span>
+              <span>First seen {formatTimestamp(incident.first_seen_at)}</span>
             </div>
             <details className="error-stack-details">
               <summary>Technical details</summary>
