@@ -334,7 +334,7 @@ export async function PATCH(request: Request) {
   // Discord role mapping. Apply the Discord change first so the UI never reports a
   // successful website-only assignment as a completed role change.
   const discordRoleId = role.discord_role_id
-    || role.description.match(/Imported from Discord role (\\d{15,22})/)?.[1]
+    || role.description.match(/Imported from Discord role ([0-9]{15,22})/)?.[1]
     || null;
   if (!discordRoleId) {
     return NextResponse.json({ error: "discord_role_not_linked" }, { status: 409 });
