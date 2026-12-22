@@ -33,7 +33,6 @@ function getEntries(siteName: string): Entry[] {
           "Migration 20261222000800_error_incident_logger.sql and dedicated monitoring documentation."
           "Server-side Discord member scan diagnostics with sanitized exception details, safe operation labels, and correlation IDs.",
           "Automatic recovery of server-recorded sync incidents only after the matching scan operation succeeds.",
-          "Request-time site settings reads under Next.js Cache Components to avoid Supabase fetches continuing after prerender completion."
         ]
       },
       {
