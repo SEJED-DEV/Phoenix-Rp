@@ -149,6 +149,7 @@ export function ApplicationReview({ form, submissions, canReview = true }: Props
                         step={1}
                         value={activeScores[field.key] ?? 0}
                         onChange={(e) => setScore(field.key, field.points, Number(e.target.value))}
+                        disabled={busy || !canReview}
                         aria-label={`Score for ${displayFieldLabel(field, field.key)}`}
                       />
                     </label>
