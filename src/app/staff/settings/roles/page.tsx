@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { DiscordSettingsManager } from "@/components/DiscordSettingsManager";
 import { RolesManager } from "@/components/RolesManager";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import { fetchDiscordRoles, fetchDiscordStatus } from "@/lib/discord-roles";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
@@ -25,10 +23,8 @@ export default async function StaffRolesSettingsPage() {
   const roles = withDefaultRoles(db ? await listStaffRoles(db) : []);
 
   return (
-    <>
-      <SiteHeader />
-      <main className="page-main">
-        <div className="container section-stack">
+      <main className="staff-page">
+        <div className="container section-stack staff-page-inner">
           <section className="cc-hero">
             <div>
               <p className="eyebrow">
@@ -52,7 +48,5 @@ export default async function StaffRolesSettingsPage() {
           <RolesManager initialRoles={roles} discordRoles={discordRolesResult.roles} />
         </div>
       </main>
-      <SiteFooter />
-    </>
-  );
+    );
 }
