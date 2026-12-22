@@ -6,6 +6,7 @@ describe("staff role defaults", () => {
     const roles = withDefaultRoles([]);
 
     expect(roles.map((role) => role.name)).toEqual(["Owner", "Admin", "User"]);
+    expect(roles.map((role) => role.sort_order)).toEqual([0, 1, 2]);
     expect(roles[0]).toMatchObject({
       icon: "crown",
       locked: true,
@@ -24,6 +25,7 @@ describe("staff role defaults", () => {
       description: "",
       locked: false,
       is_system: false,
+      sort_order: 4,
       permissions: ["panel.access"],
     };
 

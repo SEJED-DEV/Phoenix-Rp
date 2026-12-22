@@ -25,6 +25,14 @@ describe("mapRoleRows", () => {
     expect(mapped[0].icon).toBe("shield");
   });
 
+  it("preserves sort_order when mapping role rows", () => {
+    const mapped = mapRoleRows([{
+      id: "r1", name: "Moderator", color: "#5865f2", icon: "shield",
+      description: "", locked: false, is_system: false, sort_order: 7,
+    }], []);
+    expect(mapped[0].sort_order).toBe(7);
+  });
+
   it("uses sensible default icons when icon is missing", () => {
     const mapped = mapRoleRows([
       { id: "o", name: "Owner", color: "#fff", icon: null, description: "", locked: true, is_system: true },

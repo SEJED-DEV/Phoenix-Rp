@@ -10,6 +10,7 @@ export type StaffRoleRow = {
   description: string;
   locked: boolean;
   is_system: boolean;
+  sort_order: number;
   permissions: string[];
 };
 
@@ -21,6 +22,7 @@ type RoleDbRow = {
   description: string | null;
   locked: boolean | null;
   is_system: boolean | null;
+  sort_order?: number | null;
 };
 
 type PermissionDbRow = {
@@ -50,6 +52,7 @@ export function mapRoleRows(roles: RoleDbRow[], permissions: PermissionDbRow[]):
     description: role.description || "",
     locked: !!role.locked,
     is_system: !!role.is_system,
+    sort_order: role.sort_order ?? 0,
     permissions: permissionsByRole.get(role.id) ?? [],
   }));
 }
@@ -65,6 +68,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
       description: "Locked owner",
       locked: true,
       is_system: true,
+      sort_order: 0,
       permissions: ["panel.access", "roles.manage", "members.manage", "settings.manage", "notifications.manage"],
     },
     {
@@ -75,6 +79,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
       description: "",
       locked: false,
       is_system: true,
+      sort_order: 1,
       permissions: ["panel.access"],
     },
     {
@@ -85,6 +90,7 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
       description: "",
       locked: false,
       is_system: true,
+      sort_order: 2,
       permissions: [],
     },
   ];
@@ -93,7 +99,8 @@ export function withDefaultRoles(roles: StaffRoleRow[]): StaffRoleRow[] {
 export async function listStaffRoles(db: DbClient): Promise<StaffRoleRow[]> {
   const rolesRes = await db
     .from("staff_roles")
-    .select("id,name,color,icon,description,locked,is_system")
+    .select("id,name,color,icon,description,locked,is_system,sort_order")
+    .order("sort_order")
     .order("name");
   if (rolesRes.error) return [];
 
