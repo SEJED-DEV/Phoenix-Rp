@@ -40,11 +40,12 @@ The Phoenix RP production updater applies new files in `supabase/migrations/` au
    chmod 600 /etc/phoenix-rp/update.env
    ```
 
-The updater loads this file through systemd and never stores the database password in Git or the deployment status page. Keep the URI private and rotate the database password if it is exposed.
+The updater and production prebuild hook load this file through systemd / the migration runner and never store the database password in Git or the deployment status page. Keep the URI private and rotate the database password if it is exposed.
 
 ### How it works
 
 - SQL files are discovered from `supabase/migrations/*.sql` and applied in lexical (timestamp) order.
+- A production-only `prebuild` hook is also included. This makes the first rollout safe even when the VPS is still executing an older updater script: the migration check runs before Next.js builds. Local developer builds outside `/opt/phoenix-rp` do not connect to production.
 - `public.phoenix_schema_migrations` records successful migrations.
 - Each SQL file and its ledger record run in one PostgreSQL transaction. A failed migration stops the release before the application build/restart.
 - Existing Phoenix production databases are detected by their application/staff tables. On the first run, known historical migrations through `20261221000003` are baselined so they are not replayed against live tables; newer migrations are applied. A fresh database runs the full migration history.
