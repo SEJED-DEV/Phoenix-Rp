@@ -9,7 +9,7 @@ LOG_FILE="$LOG_DIR/auto-update.log"
 mkdir -p "$LOG_DIR"
 exec >>"$LOG_FILE" 2>&1
 
-log() { printf '[%s] %s\\n' "$(date -Is)" "$*"; }
+log() { printf '[%s] %s\n' "$(date -Is)" "$*"; }
 blocked_asset() {
   case "$1" in
     bin/*|media-src/*|public/videos/hero.f140.m4a|public/videos/hero.f617.mp4|src/app/favicon.ico) return 0 ;;
