@@ -1,6 +1,30 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
+import * as webpush from "web-push";
+import { decryptString } from "@/lib/crypto";
+
+type NoticeRow = { discord_id: string; title: string; body: string; link: string; kind: string };
+
+async function sendBrowserPush(db: NonNullable<ReturnType<typeof createAdminClient>>, rows: NoticeRow[]) {
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!publicKey || !privateKey || !rows.length) return;
+  try {
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:admin@phoenixrp.online", publicKey, privateKey);
+    const { data: subscriptions } = await db.from("push_subscriptions").select("discord_id,endpoint,p256dh_enc,auth_enc").in("discord_id", [...new Set(rows.map((row) => row.discord_id))]);
+    for (const sub of (subscriptions ?? []) as { discord_id: string; endpoint: string; p256dh_enc: string; auth_enc: string }[]) {
+      const notice = rows.find((row) => row.discord_id === sub.discord_id);
+      if (!notice) continue;
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: decryptString(sub.p256dh_enc), auth: decryptString(sub.auth_enc) } }, JSON.stringify({ title: notice.title, body: notice.body, url: notice.link }));
+      } catch (error) {
+        const code = (error as { statusCode?: number }).statusCode;
+        if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+      }
+    }
+  } catch { /* durable inbox notifications must not depend on browser push */ }
+}
 
 export async function notifyApplicationStaff(formTitle: string, slug: string, submissionId: string, applicant: string) {
   const db = createAdminClient();
@@ -24,7 +48,10 @@ export async function notifyApplicationStaff(formTitle: string, slug: string, su
   const { data: existing } = await db.from("notifications").select("discord_id").eq("kind", rows[0].kind).in("discord_id", recipients);
   const sent = new Set((existing ?? []).map((row: { discord_id: string }) => row.discord_id));
   const pending = rows.filter((row) => !sent.has(row.discord_id));
-  if (pending.length) await db.from("notifications").insert(pending);
+  if (pending.length) {
+    const { error } = await db.from("notifications").insert(pending);
+    if (!error) await sendBrowserPush(db, pending);
+  }
 }
 
 export async function notifyApplicant(discordId: string, status: "submitted" | "approved" | "denied" | "on_hold", formTitle: string, submissionId: string, note?: string | null) {
