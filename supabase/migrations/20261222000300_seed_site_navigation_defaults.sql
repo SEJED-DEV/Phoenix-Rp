@@ -1,3 +1,12 @@
+-- Site configuration is public content. Allow both anonymous visitors and
+-- signed-in Supabase sessions to read the same live configuration.
+drop policy if exists "Anyone can read site settings" on public.site_settings;
+create policy "Anyone can read site settings"
+  on public.site_settings
+  for select
+  to anon, authenticated
+  using (true);
+
 -- The original site-settings migration added navigation columns with empty-array
 -- defaults after the singleton row had already been created. Seed only rows that
 -- still have those untouched empty values; preserve any owner-customized links.
