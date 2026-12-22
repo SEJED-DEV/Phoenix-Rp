@@ -103,7 +103,7 @@ export function StaffUpdateCenter() {
       {error ? <div className="staff-update-error" role="alert">{error}</div> : null}
       {running ? <div className="staff-update-progress"><strong>Approved deployment in progress</strong><p>{status.job?.message || "Preparing the production update…"}</p><a href="/staff/updates/logs">Follow deployment progress ↗</a></div> : null}
       {recentlySucceeded ? <div className="staff-update-success">The approved update completed and passed its health check.</div> : null}
-      {status.job?.state === "failed" || status.job?.state === "blocked" ? <div className="staff-update-error"><strong>Last deployment did not complete</strong><p>{status.job.message}</p><a href="/deployment-status/">View deployment details ↗</a></div> : null}
+      {status.job?.state === "failed" || status.job?.state === "blocked" ? <div className="staff-update-error"><strong>Last deployment did not complete</strong><p>{status.job.message}</p><a href="/staff/updates/logs">View deployment details ↗</a></div> : null}
 
       <section className="staff-update-panel">
         <div className="staff-update-panel-head"><div><small>OWNER-APPROVED DEPLOYMENTS</small><h2>Production deployment control</h2></div><b>MANUAL APPROVAL</b></div>
