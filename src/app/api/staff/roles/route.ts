@@ -35,7 +35,13 @@ export async function POST(req: Request) {
   const icon = cleanIcon(body.icon);
   const description = cleanDesc(body.description);
   const permissions = cleanPerms(body.permissions);
-  const { data, error } = await db.from("staff_roles").insert({ name, color, icon, description, is_system: false, locked: false }).select("id,name").single();
+  const maxRes = await db.from("staff_roles").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+  const nextSortOrder = ((maxRes.data as { sort_order?: number | null } | null)?.sort_order ?? -1) + 1;
+  const { data, error } = await db
+    .from("staff_roles")
+    .insert({ name, color, icon, description, is_system: false, locked: false, sort_order: nextSortOrder })
+    .select("id,name")
+    .single();
   if (error || !data) return NextResponse.json({ error: error?.message || "create_failed" }, { status: 400 });
   if (permissions.length) {
     await db.from("staff_role_permissions").insert(permissions.map((permission_key) => ({ role_id: data.id, permission_key })));

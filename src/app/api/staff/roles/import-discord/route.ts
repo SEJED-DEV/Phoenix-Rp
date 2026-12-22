@@ -48,15 +48,20 @@ export async function POST(request: Request) {
     ((existing ?? []) as { name: string }[]).map((row) => row.name.toLowerCase())
   );
 
+  const maxRes = await db.from("staff_roles").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+  const baseSort = ((maxRes.data as { sort_order?: number | null } | null)?.sort_order ?? -1) + 1;
+
   const toInsert = roles
     .filter((role) => !existingNames.has(role.name.toLowerCase()))
-    .map((role) => ({
+    .sort((a, b) => b.position - a.position)
+    .map((role, index) => ({
       name: role.name,
       color: role.color,
       icon: "user",
       description: `Imported from Discord role ${role.id}`,
       is_system: false,
       locked: false,
+      sort_order: baseSort + index,
     }));
 
   if (toInsert.length) {
