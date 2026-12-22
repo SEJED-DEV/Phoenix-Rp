@@ -59,6 +59,7 @@ if [[ -n "$migration_changes" ]]; then
   write_state "running" "migrating" 53 "Applying approved database migrations before building Phoenix RP."
   [[ -f "$APP_DIR/scripts/migrate-production.sh" ]] || { echo "Database migrations changed but the migration runner is missing."; exit 24; }
   bash "$APP_DIR/scripts/migrate-production.sh"
+  export PHOENIX_MIGRATIONS_ALREADY_RUN=1
 else
   echo "No new SQL migration files in this release. Database migration step skipped."
 fi
