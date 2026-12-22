@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b10"><title>Phoenix RP — Deployment Status</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#11151d;--line:rgba(255,255,255,.09);--muted:#929baa;--ink:#f4f6fb;--accent:#e34b42;--green:#42c58a;--amber:#e8ad52}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,rgba(227,75,66,.16),transparent 55%),var(--bg);color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:28px}
+main{width:min(760px,100%)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:34px}.mark{width:42px;height:42px;border:1px solid rgba(227,75,66,.5);border-radius:13px;display:grid;place-items:center;color:#ff766c;font-weight:900;letter-spacing:-2px;background:rgba(227,75,66,.1)}.brand strong{display:block;letter-spacing:.13em;font-size:12px}.brand span{color:var(--muted);font-size:12px}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 45%),var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,42px);box-shadow:0 28px 90px #0008}.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:800;color:#ff8178}.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--muted);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 14px currentColor}.dot.success{background:var(--green)}.dot.failed{background:var(--accent)}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.04em;margin:18px 0 10px}p{color:var(--muted);margin:0}.progress-head{display:flex;justify-content:space-between;gap:14px;align-items:center;margin:34px 0 12px;font-size:13px}.progress-head strong{font-variant-numeric:tabular-nums}.track{height:8px;background:#252b36;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#b9322d,#ff756b);border-radius:99px;transition:width .5s ease}.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:0}.steps li{display:flex;gap:13px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.045);color:#737d8d;font-size:13px}.steps li:last-child{border:0}.step-icon{width:22px;height:22px;flex:none;border:1px solid #343b48;border-radius:50%;display:grid;place-items:center;font-size:11px}.steps li.active{color:var(--ink)}.steps li.active .step-icon{border-color:var(--accent);color:#ff8178;box-shadow:0 0 18px #e34b4230}.steps li.done{color:#a9b5c4}.steps li.done .step-icon{background:#153c2e;border-color:#28684e;color:var(--green)}.message{margin-top:24px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#0c1017;color:#b6bfcc;font-size:13px}.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px;color:#687384;font-size:11px}.actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}a.btn{display:inline-block;padding:10px 15px;border-radius:10px;text-decoration:none;font-weight:700;font-size:13px;background:#202733;color:var(--ink)}a.btn.primary{background:var(--accent);color:white}.hidden{display:none!important}
+@media(max-width:520px){body{padding:16px}.card{border-radius:17px}.progress-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main>
+<div class="brand"><div class="mark">P</div><div><strong>PHOENIX RP</strong><span>Production deployment monitor</span></div></div>
+<section class="card">
+<div class="eyebrow">LIVE SYSTEM UPDATE</div>
+<div class="status" id="pill"><i class="dot" id="dot"></i><span id="state">Connecting to updater…</span></div>
+<h1 id="headline">Preparing your experience.</h1>
+<p id="intro">Phoenix RP is applying a production update. This page will stay available while the application restarts.</p>
+<div class="progress-head"><span id="stage">Waiting for deployment status</span><strong id="percent">0%</strong></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<ul class="steps" id="steps">
+<li data-stage="preparing"><span class="step-icon">1</span><span>Preparing deployment</span></li>
+<li data-stage="checking"><span class="step-icon">2</span><span>Checking production files</span></li>
+<li data-stage="pulling"><span class="step-icon">3</span><span>Pulling the latest release</span></li>
+<li data-stage="installing"><span class="step-icon">4</span><span>Installing dependencies</span></li>
+<li data-stage="building"><span class="step-icon">5</span><span>Building Phoenix RP</span></li>
+<li data-stage="restarting"><span class="step-icon">6</span><span>Restarting the application</span></li>
+<li data-stage="health"><span class="step-icon">7</span><span>Verifying production health</span></li>
+</ul>
+<div class="message" id="message">Waiting for the updater to publish its first status.</div>
+<div class="meta"><span id="updated">Last checked —</span><span>Auto-refreshes every 2 seconds</span></div>
+<div class="actions"><a class="btn primary hidden" id="return" href="/">Return to Phoenix RP</a><a class="btn" href="/staff/updates">Staff update center</a></div>
+</section></main>
+<script>
+const order=["preparing","checking","pulling","installing","building","restarting","health"];
+const $=id=>document.getElementById(id);
+function render(data){
+ const state=data.state||"queued",stage=data.stage||"preparing",progress=Number(data.progress)||0;
+ $("state").textContent=state==="success"?"Update complete":state==="failed"?"Update failed":state==="blocked"?"Update blocked":state==="queued"?"Update queued":"Deployment in progress";
+ $("dot").className="dot "+(state==="success"?"success":(["failed","blocked"].includes(state)?"failed":""));
+ $("headline").textContent=state==="success"?"Phoenix RP is back online.":state==="failed"?"The update needs attention.":state==="blocked"?"Deployment was stopped safely.":"A new Phoenix RP release is on its way.";
+ $("intro").textContent=state==="success"?"The production update completed and the application passed its health check.":state==="failed"?"The updater encountered a problem. The previous version was restored where possible.":state==="blocked"?"The updater stopped before changing production. Please review the message below.":"This page is independent of the application and will remain available during its restart.";
+ $("stage").textContent=stage.replace(/-/g," ").replace(/^./,c=>c.toUpperCase());$("percent").textContent=progress+"%";$("fill").style.width=progress+"%";
+ document.querySelectorAll("#steps li").forEach(li=>{const i=order.indexOf(li.dataset.stage),current=order.indexOf(stage);li.className=i<current||state==="success"?"done":i===current&&state!=="failed"&&state!=="blocked"?"active":"";li.querySelector(".step-icon").textContent=li.classList.contains("done")?"✓":String(i+1)});
+ $("message").textContent=data.message||"Waiting for deployment details."; $("updated").textContent="Last updated "+(data.updatedAt?new Date(data.updatedAt).toLocaleTimeString():"—");
+ $("return").classList.toggle("hidden",state!=="success");
+}
+async function poll(){try{const r=await fetch("/deployment-status/status.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("Status endpoint unavailable ("+r.status+")");render(await r.json())}catch(e){$("state").textContent="Reconnecting";$("message").textContent="The status feed is temporarily unavailable. The page will retry automatically.";}}
+poll();setInterval(poll,2000);
+</script></body></html>
