@@ -99,7 +99,7 @@ export function StaffWorkspace({ children, username, avatar, canManageApplicatio
     || (permission === "roles" && canManageRoles)
     || (permission === "settings" && canManageSettings)
     || (permission === "updates" && canManageUpdates)
-    || (permission === "updateLogs" && canViewUpdateLogs);
+    || (permission === "updateLogs" && canViewUpdateLogs && sidebarCounts.deploymentFailed);
   const activeItem = groups.flatMap((group) => group.items).find((item) => isActive(item.href, item.exact));
   const title = activeItem?.label || "Staff workspace";
 
