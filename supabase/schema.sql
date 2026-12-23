@@ -169,7 +169,7 @@ before update on public.site_settings
 for each row execute function public.touch_site_settings_updated_at();
 
 -- Staff panel, profiles, notifications, push subscriptions
--- Adds DB-managed roles/permissions. Owner 985444871722631199 is locked.
+-- Adds DB-managed roles/permissions. The locked owner is configured server-side.
 
 create table if not exists public.profiles (
   discord_id text primary key,
@@ -269,18 +269,6 @@ from public.staff_roles r
 cross join (values ('panel.access'),('roles.manage'),('members.manage'),('settings.manage'),('notifications.manage')) as p(permission_key)
 where r.name = 'Admin'
 on conflict do nothing;
-
--- Seed locked owner profile placeholder; real username/avatar updated on login.
-insert into public.profiles (discord_id, username, avatar)
-values ('985444871722631199', 'sejed.dev', '')
-on conflict (discord_id) do nothing;
-
-insert into public.staff_user_roles (discord_id, role_id)
-select '985444871722631199', r.id
-from public.staff_roles r
-where r.name = 'Owner'
-on conflict do nothing;
-
 
 
 -- Audit logs (server-side). No public policies.
