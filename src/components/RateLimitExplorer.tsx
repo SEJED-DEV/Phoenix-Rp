@@ -12,6 +12,7 @@ type RateLimitEvent = {
   window_started_at: string;
   window_seconds: number;
   request_limit: number;
+  blocked_count: number;
   blocked_at: string;
   environment: string;
 };
@@ -71,7 +72,7 @@ export function RateLimitExplorer({ initialEvents }: { initialEvents: RateLimitE
           <p className="error-incident-route"><code>{event.source}</code><span>·</span>{event.environment}</p>
           <div className="error-incident-meta">
             <span>{event.actor_username || (event.actor_discord_id ? `Discord ${event.actor_discord_id}` : event.identity_kind === "visitor" ? "Anonymous visitor" : "Signed-in user")}</span>
-            <span>{event.request_limit} requests / {event.window_seconds}s limit</span>
+            <span>{event.request_limit} requests / {event.window_seconds}s limit · {event.blocked_count} blocked</span>
             <span>{event.identity_kind === "user" ? "Authenticated" : "Visitor bucket"}</span>
           </div>
           <p className="error-center-notice">Window began {timestamp(event.window_started_at)}.</p>
