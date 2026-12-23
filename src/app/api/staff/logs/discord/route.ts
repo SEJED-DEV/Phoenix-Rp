@@ -3,27 +3,11 @@ import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
 import { PERMISSIONS } from "@/lib/staff/constants";
 import { discordApiFetch } from "@/lib/discord-roles";
+import { getDiscordLogChannels, type DiscordLogSource } from "@/lib/discord-log-channels";
 
-const SOURCES = {
-  discord: [
-    { id: "1537457796755493065", name: "all-logs" },
-    { id: "1537457797728444537", name: "message-logs" },
-    { id: "1537457798919626752", name: "channel-logs" },
-    { id: "1537457800148553758", name: "guild-logs" },
-    { id: "1537457801344057480", name: "role-logs" },
-    { id: "1537457803143417948", name: "voice-logs" },
-    { id: "1537457805517398016", name: "member-logs" },
-  ],
-  fivem: [
-    { id: "1581385719694491869", name: "anticheat-ban" },
-    { id: "1581385792591503521", name: "anticheat-warn" },
-    { id: "1581385819707678801", name: "anticheat-kick" },
-    { id: "1581385880021766175", name: "anticheat-aimbot" },
-    { id: "1583410963468656790", name: "anticheat-silentaim" },
-  ],
-} as const;
+const SOURCES = getDiscordLogChannels();
 
-type Source = keyof typeof SOURCES;
+type Source = DiscordLogSource;
 type RawComponent = {
   type?: number;
   content?: string;
@@ -102,6 +86,7 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const source = url.searchParams.get("source") as Source | null;
   if (!source || !(source in SOURCES)) return NextResponse.json({ error: "invalid_source" }, { status: 400 });
+  if (!SOURCES[source].length) return NextResponse.json({ error: "discord_log_channels_not_configured" }, { status: 503 });
   const channelId = url.searchParams.get("channel") || SOURCES[source][0].id;
   const channel = SOURCES[source].find((item) => item.id === channelId);
   if (!channel) return NextResponse.json({ error: "invalid_channel" }, { status: 400 });
