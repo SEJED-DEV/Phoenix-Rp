@@ -62,6 +62,7 @@ export function DiscordLogsExplorer({ source, channels }: { source: "discord" | 
         const errors: Record<string, string> = {
           discord_bot_token_missing: "Discord logs are unavailable: DISCORD_BOT_TOKEN is missing from the server environment.",
           discord_channel_forbidden: "The Discord bot needs View Channel and Read Message History access to this channel.",
+          discord_log_channels_not_configured: "No log channels are configured. Set DISCORD_LOG_CHANNELS_JSON on the server."
         };
         throw new Error(errors[data.error] || data.message || data.error || "Could not load Discord logs.");
       }
