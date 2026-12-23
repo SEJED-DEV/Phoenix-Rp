@@ -135,7 +135,7 @@ cp .env.example .env.local
 nano .env.local
 ```
 
-Set the following values:
+Set the following values. `PHOENIX_OWNER_DISCORD_ID` is the Discord user ID of this installation owner. It is required for owner-only controls and must remain server-side; never expose it through a `NEXT_PUBLIC_` variable.
 
 ```dotenv
 # Supabase
@@ -145,6 +145,9 @@ SUPABASE_SERVICE_ROLE_KEY=YOUR_PRIVATE_SERVICE_ROLE_KEY
 
 # Public address of this installation
 NEXT_PUBLIC_SITE_URL=https://YOUR-HOSTNAME
+
+# Owner account (server-side only)
+PHOENIX_OWNER_DISCORD_ID=YOUR_OWNER_DISCORD_USER_ID
 
 # Discord OAuth
 DISCORD_CLIENT_ID=YOUR_DISCORD_CLIENT_ID
