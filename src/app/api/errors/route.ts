@@ -4,29 +4,6 @@ import { getSession } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redactDiagnosticText, safeDiagnosticRoute, sanitizeDiagnosticValue } from "@/lib/errors/sanitize";
 
-const intakeWindows = new Map<string, { startedAt: number; count: number }>();
-const recordedRateLimitWindows = new Map<string, number>();
-
-function rateLimitKey(sessionId: string | undefined, request: Request) {
-  if (sessionId) return `user:${sessionId}`;
-  const trustedProxyIp = request.headers.get("cf-connecting-ip")?.trim();
-  return `visitor:${trustedProxyIp ? fingerprintFor("ip", trustedProxyIp, "", "") : "shared"}`;
-}
-
-function rateLimitDecision(key: string) {
-  const now = Date.now();
-  let current = intakeWindows.get(key);
-  if (!current || now - current.startedAt >= 60_000) {
-    current = { startedAt: now, count: 1 };
-    intakeWindows.set(key, current);
-    if (intakeWindows.size > 2000) {
-      for (const [entry, value] of intakeWindows) if (now - value.startedAt >= 60_000) intakeWindows.delete(entry);
-    }
-  } else {
-    current.count += 1;
-  }
-  return { limited: current.count > 20, windowStartedAt: new Date(current.startedAt).toISOString() };
-}
 
 type ErrorPayload = {
   source?: unknown;
@@ -63,31 +40,37 @@ export async function POST(request: Request) {
   if (!db) return NextResponse.json({ ok: false, error: "diagnostics_unavailable" }, { status: 503 });
 
   const session = await getSession().catch(() => null);
-  const identityKey = rateLimitKey(session?.userId, request);
-  const decision = rateLimitDecision(identityKey);
-  if (decision.limited) {
-    const eventKey = createHash("sha256").update(`error-intake|${identityKey}|${decision.windowStartedAt}`).digest("hex");
-    const lastRecorded = recordedRateLimitWindows.get(eventKey);
-    if (!lastRecorded) {
-      recordedRateLimitWindows.set(eventKey, Date.now());
-      if (recordedRateLimitWindows.size > 4000) {
-        for (const [key, recordedAt] of recordedRateLimitWindows) if (Date.now() - recordedAt > 120_000) recordedRateLimitWindows.delete(key);
-      }
-      const { error: rateLimitWriteError } = await db.from("rate_limit_events").upsert({
-        event_key: eventKey,
-        source: "error-intake",
-        route: "/api/errors",
-        actor_discord_id: session?.userId ?? null,
-        actor_username: session?.username ?? null,
-        identity_kind: session?.userId ? "user" : "visitor",
-        window_started_at: decision.windowStartedAt,
-        window_seconds: 60,
-        request_limit: 20,
-        blocked_at: new Date().toISOString(),
-        environment: process.env.NODE_ENV || "unknown",
-      }, { onConflict: "event_key", ignoreDuplicates: true });
-      if (rateLimitWriteError) console.error("[rate-limit-center] Could not record an error-intake limit event", rateLimitWriteError);
-    }
+  const identity = session?.userId
+    ? `user:${session.userId}`
+    : `visitor:${request.headers.get("cf-connecting-ip")?.trim() || "shared"}`;
+  const bucketKey = createHash("sha256").update(`phoenix-rate-limit|error-intake|${identity}`).digest("hex");
+  const { data: limitRows, error: limitError } = await db.rpc("consume_rate_limit", {
+    p_bucket_key: bucketKey,
+    p_window_seconds: 60,
+    p_request_limit: 20,
+  });
+  if (limitError || !Array.isArray(limitRows) || !limitRows[0]) {
+    console.error("[rate-limit-center] Durable limiter unavailable", limitError);
+    return NextResponse.json({ ok: false, error: "rate_limit_unavailable" }, { status: 503 });
+  }
+  const decision = limitRows[0] as { allowed: boolean; request_count: number; window_started_at: string };
+  if (!decision.allowed) {
+    const eventKey = createHash("sha256").update(`error-intake|${bucketKey}|${decision.window_started_at}`).digest("hex");
+    const { error: eventError } = await db.from("rate_limit_events").upsert({
+      event_key: eventKey,
+      source: "error-intake",
+      route: "/api/errors",
+      actor_discord_id: session?.userId ?? null,
+      actor_username: session?.username ?? null,
+      identity_kind: session?.userId ? "user" : "visitor",
+      window_started_at: decision.window_started_at,
+      window_seconds: 60,
+      request_limit: 20,
+      blocked_count: 1,
+      blocked_at: new Date().toISOString(),
+      environment: process.env.NODE_ENV || "unknown",
+    }, { onConflict: "event_key", ignoreDuplicates: true });
+    if (eventError) console.error("[rate-limit-center] Could not record an error-intake limit event", eventError);
     return NextResponse.json({ ok: false }, { status: 202 });
   }
   const source = redactDiagnosticText(body.source || "client", 80) || "client";
