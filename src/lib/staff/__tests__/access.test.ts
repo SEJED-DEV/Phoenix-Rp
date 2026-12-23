@@ -20,7 +20,7 @@ describe("owner settings access", () => {
     const previous = process.env.PHOENIX_OWNER_DISCORD_ID;
     delete process.env.PHOENIX_OWNER_DISCORD_ID;
     try {
-      expect(isOwner("985444871722631199")).toBe(false);
+      expect(isOwner("some-discord-user-id")).toBe(false);
     } finally {
       if (previous !== undefined) process.env.PHOENIX_OWNER_DISCORD_ID = previous;
     }
