@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { ALL_PERMISSIONS, LOCKED_OWNER_DISCORD_ID, PERMISSIONS } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, getLockedOwnerDiscordId, PERMISSIONS } from "@/lib/staff/constants";
 import { getUserAccess } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getFormBySlug, listSubmissions } from "@/lib/applications-db";
@@ -23,10 +23,10 @@ export default async function ApplicationSubmissionsPage({ params }: Props) {
   if (!form) notFound();
   const submissions = await listSubmissions(db, form.id);
   const canReview = permissions.includes(PERMISSIONS.APPLICATIONS_MANAGE) || permissions.includes(PERMISSIONS.APPLICATIONS_REVIEW);
-  const reviewerIsAdmin = session.userId === LOCKED_OWNER_DISCORD_ID || (access?.roles ?? []).some((role) => /admin/i.test(role.name));
+  const reviewerIsAdmin = session.userId === getLockedOwnerDiscordId() || (access?.roles ?? []).some((role) => /admin/i.test(role.name));
   const fullStaffPermissions = reviewerIsAdmin && ALL_PERMISSIONS.every((permission) => permissions.includes(permission));
   const applicantIds = [...new Set(submissions.map((item) => item.discordId))];
-  const staffApplicantIds = new Set<string>(applicantIds.filter((discordId) => discordId === LOCKED_OWNER_DISCORD_ID));
+  const staffApplicantIds = new Set<string>(applicantIds.filter((discordId) => discordId === getLockedOwnerDiscordId()));
   if (applicantIds.length) {
     const roleResult = await db.from("staff_user_roles")
       .select("discord_id,staff_roles(is_active,staff_role_permissions(permission_key))")
