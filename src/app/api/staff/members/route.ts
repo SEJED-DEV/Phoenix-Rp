@@ -3,7 +3,7 @@ import { redactDiagnosticText } from "@/lib/errors/sanitize";
 import { getSession } from "@/lib/auth";
 import { getUserAccess, isOwner } from "@/lib/staff/access";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PERMISSIONS, LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
+import { PERMISSIONS, getLockedOwnerDiscordId } from "@/lib/staff/constants";
 import { listStaffRoles } from "@/lib/staff/roles";
 import { logEvent } from "@/lib/audit";
 import { discordApiFetch, fetchDiscordGuildMembersPage } from "@/lib/discord-roles";
@@ -199,7 +199,7 @@ export async function GET(request: Request) {
         firstSeenAt: member.first_seen_at, lastSeenAt: member.last_seen_at, lastRoleSyncAt: member.last_role_sync_at,
         roles: memberRoles.map((role) => ({ id: role.id, name: role.name, color: role.color, icon: role.icon })),
         isStaff: memberRoles.some((role) => role.is_active && role.permissions.includes(PERMISSIONS.PANEL_ACCESS)),
-        isProtected: member.discord_id === LOCKED_OWNER_DISCORD_ID,
+        isProtected: member.discord_id === getLockedOwnerDiscordId(),
       };
     }),
     total: members.length,
@@ -336,7 +336,7 @@ export async function PATCH(request: Request) {
   if (!discordId || !roleId || !action || reason.length < 3) {
     return NextResponse.json({ error: "invalid_request", message: "A reason of at least 3 characters is required." }, { status: 400 });
   }
-  if (discordId === LOCKED_OWNER_DISCORD_ID) return NextResponse.json({ error: "protected_member" }, { status: 403 });
+  if (discordId === getLockedOwnerDiscordId()) return NextResponse.json({ error: "protected_member" }, { status: 403 });
   const required = action === "assign" ? PERMISSIONS.MEMBERS_ROLES_ASSIGN : PERMISSIONS.MEMBERS_ROLES_REMOVE;
   if (!has(auth.access.permissions, required)) return NextResponse.json({ error: "permission_required", permission: required }, { status: 403 });
   const selfTarget = discordId === auth.session.userId;
