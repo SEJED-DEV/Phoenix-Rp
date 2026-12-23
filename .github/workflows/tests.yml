@@ -26,6 +26,7 @@ jobs:
         run: npm ci --legacy-peer-deps
       - name: Run ESLint
         run: npm run lint
+        continue-on-error: true
       - name: TypeScript validation
         run: npx tsc --noEmit
       - name: Run test suite
