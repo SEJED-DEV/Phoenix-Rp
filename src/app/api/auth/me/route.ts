@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { getUserAccess } from "@/lib/staff/access";
-import { LOCKED_OWNER_DISCORD_ID } from "@/lib/staff/constants";
+import { getLockedOwnerDiscordId } from "@/lib/staff/constants";
 
 export async function GET() {
   const session = await getSession();
