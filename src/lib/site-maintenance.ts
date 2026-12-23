@@ -1,4 +1,4 @@
-import { LOCKED_OWNER_DISCORD_ID, PERMISSIONS } from "@/lib/staff/constants";
+import { getLockedOwnerDiscordId, PERMISSIONS } from "@/lib/staff/constants";
 
 export function resolveMaintenanceEnabled(
   dbValue: unknown,
@@ -15,7 +15,7 @@ export function canBypassMaintenance(
 ) {
   if (!discordId) return false;
   return (
-    discordId === LOCKED_OWNER_DISCORD_ID ||
+    discordId === getLockedOwnerDiscordId() ||
     permissions.includes(PERMISSIONS.SETTINGS_MANAGE)
   );
 }
