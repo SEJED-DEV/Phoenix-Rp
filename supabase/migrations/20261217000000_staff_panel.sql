@@ -1,5 +1,5 @@
 -- Staff panel, profiles, notifications, push subscriptions
--- Adds DB-managed roles/permissions. Owner 985444871722631199 is locked.
+-- Adds DB-managed roles/permissions. The locked owner is configured server-side.
 
 create table if not exists public.profiles (
   discord_id text primary key,
