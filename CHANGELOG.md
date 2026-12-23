@@ -1,3 +1,12 @@
+## 2026-12-23 — Security hardening and configurable deployment
+
+- Restricted browser push subscription endpoints to known HTTPS push providers, validated subscription key sizes, and prevented endpoint ownership from being reassigned between accounts.
+- Bounded push test payloads and notification navigation URLs; removed the hardcoded VAPID contact fallback.
+- Reduced public diagnostic intake limits and stopped trusting arbitrary `X-Forwarded-For` values for visitor rate-limit identity.
+- Required an Origin header for owner-approved deployment requests.
+- Expanded GitHub Actions to run lint, TypeScript, tests, production build, and dependency vulnerability audit on pushes and pull requests.
+- Added required Discord owner and integration environment variables to installation documentation.
+
 ## 2026-12-23 — Configurable installation owner
 
 - Removed the hardcoded Discord owner ID from application authorization and fresh-install SQL seeding.
