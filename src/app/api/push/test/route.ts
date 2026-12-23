@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   if (raw.length > 4096) return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
   const body = (() => { try { return JSON.parse(raw) as { title?: string; body?: string; url?: string }; } catch { return {}; } })();
   const requestedUrl = typeof body.url === "string" ? body.url : "/profile";
-  const safeUrl = requestedUrl.startsWith("/") && !requestedUrl.startsWith("//") && !requestedUrl.includes("\\\\") ? requestedUrl.slice(0, 500) : "/profile";
+  const safeUrl = requestedUrl.startsWith("/") && !requestedUrl.startsWith("//") && !requestedUrl.includes("\\") ? requestedUrl.slice(0, 500) : "/profile";
   const payload = JSON.stringify({ title: typeof body.title === "string" ? body.title.slice(0, 100) : "Phoenix RP", body: typeof body.body === "string" ? body.body.slice(0, 500) : "Test notification", url: safeUrl });
   let sent = 0;
   for (const s of subs) {
