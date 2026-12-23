@@ -25,6 +25,7 @@ const groups: { label: string; hint: string; items: { href: string; label: strin
     { href: "/staff", label: "Overview", icon: "grid", exact: true },
     { href: "/staff/logs", label: "Logs", icon: "activity" },
     { href: "/staff/errors", label: "Errors & incidents", icon: "bug", permission: "errors" },
+    { href: "/staff/rate-limits", label: "Rate Limit Center", icon: "activity", permission: "errors" },
   ] },
   { label: "Management", hint: "COMMUNITY", items: [
     { href: "/staff/applications", label: "Applications", icon: "inbox", permission: "applications" },
