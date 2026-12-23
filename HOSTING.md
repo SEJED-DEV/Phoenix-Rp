@@ -306,7 +306,7 @@ The reference status-page helper is part of the production deployment setup, not
 ## 10. Backups and security
 
 - Set `PHOENIX_OWNER_DISCORD_ID` before first production start. The owner is no longer seeded in source or SQL; the configured Discord account receives the locked Owner role on its next successful login. If this value is missing, owner-only controls remain unavailable. Keep it server-side and never prefix it with `NEXT_PUBLIC_`.
-- Set `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID` only when Discord bot features are enabled. Keep the bot token server-side.
+- Set `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID` only when Discord bot features are enabled. Keep the bot token server-side. Configure the Discord and FiveM log allow-lists with `DISCORD_LOG_CHANNELS_JSON`; each entry needs a numeric Discord channel ID and a lowercase channel name. The same server-only configuration drives both the log navigation and API allow-list.
 - Configure `VAPID_SUBJECT` explicitly when browser push is enabled; it must be a valid `mailto:` or HTTPS contact URI.
 
 - Back up your Supabase database regularly.
