@@ -10,8 +10,8 @@ export async function POST(req: Request) {
   if (!session) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const priv = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT || "mailto:admin@phoenixrp.online";
-  if (!pub || !priv) {
+  const subject = process.env.VAPID_SUBJECT?.trim();
+  if (!pub || !priv || !subject) {
     await logEvent({ discordId: session.userId, username: session.username, action: "push.test.not_configured", page: "/profile", userAgent: req.headers.get("user-agent") || "" });
     return NextResponse.json({ error: "push_not_configured" }, { status: 503 });
   }
@@ -27,8 +27,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, sent: 0 });
   }
   webpush.setVapidDetails(subject, pub, priv);
-  const body = (await req.json().catch(() => ({}))) as { title?: string; body?: string; url?: string };
-  const payload = JSON.stringify({ title: body.title || "Phoenix RP", body: body.body || "Test notification", url: body.url || "/profile" });
+  const raw = await req.text();
+  if (raw.length > 4096) return NextResponse.json({ error: "payload_too_large" }, { status: 413 });
+  const body = (() => { try { return JSON.parse(raw) as { title?: string; body?: string; url?: string }; } catch { return {}; } })();
+  const requestedUrl = typeof body.url === "string" ? body.url : "/profile";
+  const safeUrl = requestedUrl.startsWith("/") && !requestedUrl.startsWith("//") && !requestedUrl.includes("\\\\") ? requestedUrl.slice(0, 500) : "/profile";
+  const payload = JSON.stringify({ title: typeof body.title === "string" ? body.title.slice(0, 100) : "Phoenix RP", body: typeof body.body === "string" ? body.body.slice(0, 500) : "Test notification", url: safeUrl });
   let sent = 0;
   for (const s of subs) {
     try {
