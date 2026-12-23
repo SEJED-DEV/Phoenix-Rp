@@ -17,7 +17,7 @@ export async function GET() {
 
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await db.from("rate_limit_events")
-    .select("id,source,route,actor_discord_id,actor_username,identity_kind,window_started_at,window_seconds,request_limit,blocked_at,environment")
+    .select("id,source,route,actor_discord_id,actor_username,identity_kind,window_started_at,window_seconds,request_limit,blocked_count,blocked_at,environment")
     .gte("blocked_at", since)
     .order("blocked_at", { ascending: false })
     .limit(500);
