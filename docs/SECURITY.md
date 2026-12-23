@@ -6,6 +6,10 @@ Set `PHOENIX_OWNER_DISCORD_ID` in the server-only application environment. It mu
 
 The configured account receives the locked Owner role on successful login. With the variable unset, the application grants no implicit owner access. For an existing installation, apply migration `20261223000100_configurable_owner.sql`; it removes the legacy seeded Owner-role assignment so the configured account can be bootstrapped on its next login.
 
+## Server-specific Discord configuration
+
+The owner Discord user ID is configured with `PHOENIX_OWNER_DISCORD_ID`. Discord and FiveM log channel IDs are configured through `DISCORD_LOG_CHANNELS_JSON`, a JSON object with `discord` and `fivem` arrays of `{ "id": "numeric-channel-id", "name": "lowercase-channel-name" }` objects. The same server-side allow-list powers the staff UI and the message API. Keep both values in the private server environment, not source control or client variables.
+
 ## Push subscriptions
 
 The subscription API accepts HTTPS endpoints only from supported browser push providers, checks P-256 and authentication key lengths, and rejects attempts to claim another account's endpoint. Push test payloads are bounded and navigation targets are restricted to same-origin relative paths.
