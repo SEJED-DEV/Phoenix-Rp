@@ -101,7 +101,8 @@ export async function POST(request:Request) {
   const session=await auth(true);
   if(!session)return NextResponse.json({error:"not_found"},{status:404});
   const origin = request.headers.get("origin");
-  if (origin) {
+  if (!origin) return NextResponse.json({ error: "origin_required" }, { status: 403 });
+  {
     try {
       const originHost = new URL(origin).host.toLowerCase();
       // Behind Cloudflare/reverse proxies, request.url may contain the internal
