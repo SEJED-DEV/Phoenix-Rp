@@ -16,7 +16,7 @@ The subscription API accepts HTTPS endpoints only from supported browser push pr
 
 ## Diagnostic intake
 
-The public error intake limits request size and per-key request frequency. It does not treat arbitrary `X-Forwarded-For` values as trusted identity. For deployments with multiple app instances, replace the in-process limiter with a shared rate-limit store at the edge or in the database.
+The public error intake limits request size and per-identity frequency through the atomic `consume_rate_limit` PostgreSQL function. Counters and event records are stored in Supabase; no process-local maps or in-memory counters are used. Visitor identity keys are SHA-256 hashed before storage. If the database limiter is unavailable, intake fails closed with HTTP 503. The Rate Limit Center displays the blocked windows recorded in `rate_limit_events`.
 
 ## Deployment request protection
 
