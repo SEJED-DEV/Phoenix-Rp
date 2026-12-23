@@ -146,7 +146,8 @@ export async function getUserAccess(discordId: string) {
     return { id: r?.id || row.role_id, name: r?.name || "Role", color: r?.color || "#8aa0b8", icon: r?.icon || (r?.name === 'Owner' ? 'crown' : r?.name === 'Admin' ? 'shield' : 'user'), description: r?.description || "", locked: !!r?.locked, is_system: !!r?.is_system, permissions: r?.is_active === false ? [] : perms };
   });
   // locked owner always has all permissions
-  const isLockedOwner = discordId === LOCKED_OWNER_DISCORD_ID;
+  const ownerId = getLockedOwnerDiscordId();
+  const isLockedOwner = Boolean(ownerId) && discordId === ownerId;
   const permissions = Array.from(new Set(roles.flatMap((r) => r.permissions)));
   const allPerms = Object.values(PERMISSIONS) as PermissionKey[];
   const finalPerms = isLockedOwner ? allPerms : permissions;
