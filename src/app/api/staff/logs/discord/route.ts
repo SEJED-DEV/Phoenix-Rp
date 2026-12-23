@@ -85,7 +85,7 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const source = url.searchParams.get("source") as Source | null;
-  if (!source || !(source in SOURCES)) return NextResponse.json({ error: "invalid_source" }, { status: 400 });
+  if (!source || !Object.hasOwn(SOURCES, source)) return NextResponse.json({ error: "invalid_source" }, { status: 400 });
   if (!SOURCES[source].length) return NextResponse.json({ error: "discord_log_channels_not_configured" }, { status: 503 });
   const channelId = url.searchParams.get("channel") || SOURCES[source][0].id;
   const channel = SOURCES[source].find((item) => item.id === channelId);
