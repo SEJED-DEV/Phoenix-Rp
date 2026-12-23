@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { LOCKED_OWNER_DISCORD_ID, PERMISSIONS, type PermissionKey } from "./constants";
+import { getLockedOwnerDiscordId, PERMISSIONS, type PermissionKey } from "./constants";
 import { discordApiFetch } from "@/lib/discord-roles";
 
 export type StaffRole = { id: string; name: string; color: string; icon: string; description: string; locked: boolean; is_system: boolean; permissions: PermissionKey[] };
@@ -87,7 +87,7 @@ export async function upsertProfile(input: { discordId: string; username: string
   const ownerRoleId = roleByName.get("Owner");
 
   // lock owner
-  if (input.discordId === LOCKED_OWNER_DISCORD_ID && ownerRoleId) {
+  if (Boolean(getLockedOwnerDiscordId()) && input.discordId === getLockedOwnerDiscordId() && ownerRoleId) {
     await db.from("staff_user_roles").upsert({ discord_id: input.discordId, role_id: ownerRoleId }, { onConflict: "discord_id,role_id" });
   }
   // ensure at least User role
@@ -122,7 +122,7 @@ export async function getUserAccess(discordId: string) {
   const db = createAdminClient();
   if (!db) {
     // fallback: locked owner env-only bootstrap
-    const isOwner = discordId === LOCKED_OWNER_DISCORD_ID;
+    const isOwner = Boolean(getLockedOwnerDiscordId()) && discordId === getLockedOwnerDiscordId();
     return {
       roles: isOwner ? [{ id: "owner", name: "Owner", color: "#d86a4a", icon: "crown", description: "", locked: true, is_system: true, permissions: Object.values(PERMISSIONS) }] : [],
       permissions: isOwner ? Object.values(PERMISSIONS) : [],
@@ -166,7 +166,7 @@ export async function requireStaffPermission(discordId: string | undefined, perm
 }
 
 export function isOwner(discordId: string | undefined | null) {
-  return discordId === LOCKED_OWNER_DISCORD_ID;
+  return Boolean(getLockedOwnerDiscordId()) && discordId === getLockedOwnerDiscordId();
 }
 
 export function canSeeOwnerSettings(discordId: string | undefined | null, permissions: string[]) {
