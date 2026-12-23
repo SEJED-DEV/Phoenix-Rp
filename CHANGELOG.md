@@ -1,3 +1,8 @@
+## 2026-12-23 — Configurable Discord log channels
+
+- Removed Discord and FiveM channel IDs from the API and page source. A single server-only `DISCORD_LOG_CHANNELS_JSON` configuration now drives the UI channel list and API allow-list.
+- Added safe parsing and validation for configured channel IDs and names; an unconfigured source fails closed instead of exposing arbitrary channel access.
+
 ## 2026-12-23 — Security hardening and configurable deployment
 
 - Restricted browser push subscription endpoints to known HTTPS push providers, validated subscription key sizes, and prevented endpoint ownership from being reassigned between accounts.
