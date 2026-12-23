@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireApplicationPermission } from "@/lib/staff/application-access";
-import { ALL_PERMISSIONS, LOCKED_OWNER_DISCORD_ID, PERMISSIONS } from "@/lib/staff/constants";
+import { ALL_PERMISSIONS, getLockedOwnerDiscordId, PERMISSIONS } from "@/lib/staff/constants";
 import { getSubmission, saveSubmissionScores, updateSubmissionReview } from "@/lib/applications-db";
 import { validateReviewInput, type ApplicationField, type ApplicationForm } from "@/lib/applications";
 import { logEvent } from "@/lib/audit";
@@ -105,11 +105,11 @@ export async function PATCH(request: Request, context: Ctx) {
       return NextResponse.json({ error: "applicant_staff_check_unavailable", message: "The applicant's staff status could not be verified. Please retry after the staff directory is available." }, { status: 503 });
     }
     const roleRows = (applicantRoles.data ?? []) as unknown as Array<{ staff_roles: { is_active?: boolean | null; staff_role_permissions?: Array<{ permission_key: string }> | null } | null }>;
-    const applicantIsStaff = submission.discordId === LOCKED_OWNER_DISCORD_ID || roleRows.some((row) =>
+    const applicantIsStaff = submission.discordId === getLockedOwnerDiscordId() || roleRows.some((row) =>
       row.staff_roles?.is_active !== false && (row.staff_roles?.staff_role_permissions ?? []).some((permission) => permission.permission_key === PERMISSIONS.PANEL_ACCESS)
     );
     if (applicantIsStaff) {
-      const reviewerIsAdmin = gate.session.userId === LOCKED_OWNER_DISCORD_ID || reviewerAccess.roles.some((role) => /admin/i.test(role.name));
+      const reviewerIsAdmin = gate.session.userId === getLockedOwnerDiscordId() || reviewerAccess.roles.some((role) => /admin/i.test(role.name));
       const reviewerHasFullPermissions = reviewerIsAdmin && ALL_PERMISSIONS.every((permission) => reviewerAccess.permissions.includes(permission));
       if (!reviewerHasFullPermissions) {
         return NextResponse.json({ error: "full_permissions_required_for_staff_applicant", message: "Only an administrator with every staff permission can approve an application submitted by a staff member." }, { status: 403 });
