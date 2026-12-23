@@ -1,5 +1,6 @@
 export function getLockedOwnerDiscordId(): string {
-  return process.env.PHOENIX_OWNER_DISCORD_ID?.trim() || "";
+  const value = process.env.PHOENIX_OWNER_DISCORD_ID?.trim() || "";
+  return /^\\d{15,22}$/.test(value) ? value : "";
 }
 
 export const PERMISSIONS = {
