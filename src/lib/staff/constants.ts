@@ -1,4 +1,6 @@
-export const LOCKED_OWNER_DISCORD_ID = "985444871722631199";
+export function getLockedOwnerDiscordId(): string {
+  return process.env.PHOENIX_OWNER_DISCORD_ID?.trim() || "";
+}
 
 export const PERMISSIONS = {
   PANEL_ACCESS: "panel.access",
