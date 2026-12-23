@@ -1,3 +1,10 @@
+## 2026-12-23 — Configurable installation owner
+
+- Removed the hardcoded Discord owner ID from application authorization and fresh-install SQL seeding.
+- Added server-only `PHOENIX_OWNER_DISCORD_ID`; the configured account receives the locked Owner role on login. With the setting absent, no account receives implicit owner access.
+- Added a forward migration that clears the legacy seeded Owner-role assignment so the configured owner can be bootstrapped cleanly.
+- Documented the required owner setting in `.env.example` and `HOSTING.md`.
+
 ## 2026-12-23 — Dedicated Discord and FiveM channel views
 
 - Replaced the single channel dropdown with a dedicated channel navigation grid in both Discord Logs and FiveM Logs. Each channel has a distinct selectable view and active-channel state; switching channels clears the previous channel's messages and resets its filters before loading the selected channel.
