@@ -305,6 +305,10 @@ The reference status-page helper is part of the production deployment setup, not
 
 ## 10. Backups and security
 
+- Set `PHOENIX_OWNER_DISCORD_ID` before first production start. The owner is no longer seeded in source or SQL; the configured Discord account receives the locked Owner role on its next successful login. If this value is missing, owner-only controls remain unavailable. Keep it server-side and never prefix it with `NEXT_PUBLIC_`.
+- Set `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID` only when Discord bot features are enabled. Keep the bot token server-side.
+- Configure `VAPID_SUBJECT` explicitly when browser push is enabled; it must be a valid `mailto:` or HTTPS contact URI.
+
 - Back up your Supabase database regularly.
 - Keep a protected backup of `.env.local` and `/etc/phoenix-rp/update.env`.
 - Never commit secrets, OAuth credentials, bot tokens, database passwords, or encryption keys.
