@@ -243,7 +243,7 @@
 
 - Added Discord bot login flow for `next.phoenixrp.online` (`/api/auth/login`, callback, logout, session) using the same bot credentials pattern as the main site.
 - Replaced login button with Discord avatar + username after authentication (desktop + mobile), with logout menu.
-- Added staff Control Center (`/staff`) with DB-managed roles/permissions, locked Owner bootstrap for `sejed.dev` (985444871722631199), and staff-only access checks.
+- Added staff Control Center (`/staff`) with DB-managed roles/permissions, configurable locked Owner bootstrap, and staff-only access checks.
 - Added `/staff/roles` and `/staff/members` pages with role icons/colors and member role tags.
 - Added profile page (`/profile`) with account/role info and device push-notification controls.
 - Added in-header notification bell + dropdown (mark read / mark all read) with empty-state UI.
