@@ -7,8 +7,8 @@ const intakeWindows = new Map<string, { startedAt: number; count: number }>();
 
 function rateLimitKey(sessionId: string | undefined, request: Request) {
   if (sessionId) return `user:${sessionId}`;
-  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anonymous";
-  return `visitor:${fingerprintFor("ip", ip, "", "")}`;
+  const trustedProxyIp = request.headers.get("cf-connecting-ip")?.trim();
+  return `visitor:${trustedProxyIp ? fingerprintFor("ip", trustedProxyIp, "", "") : "shared"}`;
 }
 
 function rateLimited(key: string) {
@@ -22,7 +22,7 @@ function rateLimited(key: string) {
     return false;
   }
   current.count += 1;
-  return current.count > 60;
+  return current.count > 20;
 }
 
 type ErrorPayload = {
