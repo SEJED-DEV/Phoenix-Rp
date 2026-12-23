@@ -50,6 +50,12 @@ export async function POST(req: Request) {
   if (existing && existing.discord_id !== session.userId) {
     return NextResponse.json({ error: "subscription_already_owned" }, { status: 409 });
   }
+  if (!existing) {
+    const { count, error: countError } = await db
+      .from("push_subscriptions").select("id", { count: "exact", head: true }).eq("discord_id", session.userId);
+    if (countError) return NextResponse.json({ error: "subscription_limit_check_failed" }, { status: 503 });
+    if ((count ?? 0) >= 10) return NextResponse.json({ error: "subscription_limit_reached" }, { status: 429 });
+  }
 
   const values = {
     discord_id: session.userId,
